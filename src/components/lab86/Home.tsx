@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Compare } from "@/components/ui/compare";
 import { InkText } from "@/components/ui/ink-text";
 import { PixelText } from "@/components/ui/pixel-text";
+import { cn } from "@/lib/utils";
 import albatross from "@/assets/lab86/albatross.webp";
 import jakob from "@/assets/lab86/jakob.webp";
 import music from "@/assets/lab86/music.webp";
@@ -13,18 +14,25 @@ import statpearlsNew from "@/assets/lab86/statpearls-new.webp";
 import statpearlsOld from "@/assets/lab86/statpearls-old.webp";
 import { Name } from "./Name";
 import { Bird, Cards, Mark, Note, Pack, Transceiver } from "./Objects";
-import { DETAILS } from "./details";
-import { sideways, usePages, type PageColors } from "./use-pages";
+import { DETAILS, type Detail } from "./details";
+import { usePages, type PageColors } from "./use-pages";
 
 const COLORS: PageColors[] = [
   { bg: "#cbe2b8", ink: "#163a19", soft: "#2f7a2c" },
-  { bg: "#2f3a1a", ink: "#f4f9de", soft: "#c6ea4b", name: "#ff7a59" },
+  {
+    bg: "#2f3a1a",
+    ink: "#f4f9de",
+    soft: "#c6ea4b",
+    name: "#ff7a59",
+    line: "#10170a",
+  },
   {
     bg: "#9cc9f5",
     ink: "#0a1838",
     soft: "#1746a8",
     role: "#f0371f",
     name: "#1257f0",
+    line: "#0a1838",
   },
   { bg: "#e2f3ee", ink: "#0b2f4f", soft: "#016eb8" },
   { bg: "#1d43c6", ink: "#ffffff", soft: "#b3c8ff" },
@@ -32,6 +40,23 @@ const COLORS: PageColors[] = [
   { bg: "#ffb43d", ink: "#3a1704", soft: "#8a3207" },
   { bg: "#17331b", ink: "#eaf6dd", soft: "#a4d68e" },
 ];
+
+/** The bar at the bottom. The numbers are the pages above. */
+const INDEX: [page: number, id: string, name: string][] = [
+  [1, "music", "Music"],
+  [2, "albatross", "Albatross"],
+  [3, "statpearls", "StatPearls"],
+  [4, "cardhunt", "CardHunt"],
+  [5, "wethehobby", "WeTheHobby"],
+  [6, "precision", "Precision Optical"],
+  [7, "jakob", "Jakob"],
+];
+
+/** The colours of each page, then of the pages to the side of it. */
+const TONES: PageColors[][] = COLORS.map((cover, i) => [
+  cover,
+  ...(DETAILS[INDEX[i - 1]?.[1]] ?? []).map((d) => ({ ...cover, ...d.tone })),
+]);
 
 /** Each kind of work has its own lettering: Lab86 products bubble, consulting is inked, jobs are pixels. */
 const LETTERING = {
@@ -60,21 +85,10 @@ const vars = ({ bg, ink, soft, role, name }: PageColors) =>
     "--name": name ?? ink,
   }) as CSSProperties;
 
-/** The bar at the bottom. The numbers are the pages above. */
-const INDEX: [page: number, id: string, name: string][] = [
-  [1, "music", "Music"],
-  [2, "albatross", "Albatross"],
-  [3, "statpearls", "StatPearls"],
-  [4, "cardhunt", "CardHunt"],
-  [5, "wethehobby", "WeTheHobby"],
-  [6, "precision", "Precision Optical"],
-  [7, "jakob", "Jakob"],
-];
-
 export default function Home() {
   const main = useRef<HTMLElement>(null);
   const ground = useRef<HTMLCanvasElement>(null);
-  const at = usePages(main, ground, COLORS);
+  const at = usePages(main, ground, TONES);
   const shown = (i: number) =>
     at.paged ? at.active === i : at.seen.includes(i);
 
@@ -94,15 +108,16 @@ export default function Home() {
   };
   const project = (i: number, id: string, name: string) => ({
     id,
-    colors: COLORS[i],
+    tones: TONES[i],
     side: at.side[i] ?? 0,
+    turn: at.turn,
     kind: ROLES[i]!.split(" ")[0].toLowerCase(),
     title: (
       <Title
         id={id}
         role={ROLES[i]!}
         name={name}
-        ground={COLORS[i].bg}
+        outline={COLORS[i].line}
         show={shown(i)}
         roleShow={role(i)}
       />
@@ -132,7 +147,7 @@ export default function Home() {
         >
           <div className="view">
             <h1 aria-label="Lab86">
-              <Name show={shown(0)} ground={COLORS[0].bg} bubble="#48a83a">
+              <Name show={shown(0)} bubble="#48a83a">
                 Lab
                 <br />
                 86
@@ -226,7 +241,7 @@ export default function Home() {
               Puts Google, Microsoft, iCloud and IMAP accounts in one place.
             </li>
             <li>
-              Its assistant works through more than 150 typed tools to triage,
+              Its assistant works through more than 200 typed tools to triage,
               summarize, draft, label and plan.
             </li>
           </ul>
@@ -266,7 +281,7 @@ export default function Home() {
               </div>
             </div>
           }
-          more="What I’ve built"
+          more="What I built"
         >
           <p className="when">Software engineer, June 2026 to now</p>
           <p className="lead">
@@ -408,12 +423,7 @@ export default function Home() {
         >
           <div className="view">
             <h2 id="jakob-t" aria-label="Jakob Langtry">
-              <Name
-                show={shown(7)}
-                ground={COLORS[7].bg}
-                bubble="#6fc257"
-                stagger={0.065}
-              >
+              <Name show={shown(7)} bubble="#6fc257" stagger={0.065}>
                 Jakob Langtry
               </Name>
             </h2>
@@ -471,14 +481,16 @@ export default function Home() {
             <a key={id} href={`#${id}`}>
               {name}
               {at.near === page && n > 0 && (
-                <span className="ticks" aria-hidden>
-                  {Array.from({ length: n + 1 }, (_, i) => (
-                    <i
-                      key={i}
-                      data-on={(at.side[page] ?? 0) === i || undefined}
-                    />
-                  ))}
-                </span>
+                <i
+                  className="way"
+                  aria-hidden
+                  style={
+                    {
+                      "--of": n + 1,
+                      "--at": at.side[page] ?? 0,
+                    } as CSSProperties
+                  }
+                />
               )}
             </a>
           );
@@ -492,19 +504,20 @@ function Title({
   id,
   role,
   name,
-  ground,
+  outline,
   show,
   roleShow,
 }: {
   id: string;
   role: Role;
   name: string;
-  ground: string;
+  /** for bubble lettering */
+  outline?: string;
   show: boolean;
   roleShow: { show: boolean; instant: boolean };
 }) {
   const Lettering = LETTERING[role];
-  const extra = Lettering === BubbleText ? { ground, swell: 0.03 } : {};
+  const extra = Lettering === BubbleText ? { outline, swell: 0.035 } : {};
   return (
     <h2 id={`${id}-t`} aria-label={`${role} ${name}`}>
       <span className="role">
@@ -526,11 +539,29 @@ function Title({
   );
 }
 
+const name = (d: Detail) => d.title.filter(Boolean).join(" ");
+
+/** How wide each letter of the headlines is, in hundredths of an em. */
+const LETTERS: Record<string, number> = Object.fromEntries(
+  "a51b60c51d61e51f39g53h61i33j35k66l34m93n61o57p61q61r47s45t39u60v54w84x58y53z48A85B74C76D84E68F65G83H81I40J57K84L64M97N84O82P69Q82R79S62T70U83V81W114X81Y79Z70’31,32.32 23"
+    .match(/\D\d+/g)!
+    .map((s) => [s[0], +s.slice(1)]),
+);
+const wide = (s: string) =>
+  [...s].reduce((w, c) => w + (LETTERS[c] ?? 58) - 1.5, 0) / 100;
+/** Lets a headline be as big as the room it gets: on one line, and with each part on its own. */
+const widths = ([a, b = ""]: Detail["title"]) =>
+  ({
+    "--one": wide(b ? `${a} ${b}` : a).toFixed(2),
+    "--two": Math.max(wide(a), wide(b)).toFixed(2),
+  }) as CSSProperties;
+
 /** One project: a cover, and pages to the side that go into detail. */
 function Project({
   id,
-  colors,
+  tones,
   side,
+  turn,
   kind,
   title,
   charm,
@@ -540,9 +571,11 @@ function Project({
   children,
 }: {
   id: string;
-  colors: PageColors;
+  /** the colours of the cover, then of each page beside it */
+  tones: PageColors[];
   /** which page across is showing; 0 is the cover */
   side: number;
+  turn: (by: number) => void;
   kind: string;
   title: ReactNode;
   /** a small soft object that sits at the end of the title */
@@ -553,20 +586,18 @@ function Project({
   go?: ReactNode;
   children: ReactNode;
 }) {
-  const track = useRef<HTMLDivElement>(null);
   const details = DETAILS[id];
   const next = details[side];
-  const turn = (by: number) => track.current && sideways(track.current, by);
   return (
     <section
       className={`page project ${kind}`}
       id={id}
       data-page
-      style={vars(colors)}
+      style={vars(tones[0])}
       aria-labelledby={`${id}-t`}
     >
       <div className="view">
-        <div className="track" ref={track}>
+        <div className="track">
           <div className="panel cover">
             <div className="band">
               {title}
@@ -583,15 +614,19 @@ function Project({
             </div>
             <div className="stage">{stage}</div>
           </div>
-          {details.map((d) => (
+          {details.map((d, i) => (
             <article
               key={d.id}
               id={d.id}
-              className="panel detail"
+              className={cn("panel detail", d.look)}
+              style={{ ...vars(tones[i + 1]), ...widths(d.title) }}
               aria-labelledby={`${d.id}-t`}
             >
+              <h3 id={`${d.id}-t`} data-fade>
+                <span>{d.title[0]}</span>{" "}
+                {d.title[1] && <span>{d.title[1]}</span>}
+              </h3>
               <div className="text" data-fade>
-                <h3 id={`${d.id}-t`}>{d.title}</h3>
                 {d.text}
               </div>
               <div className="figure" data-fade>
@@ -600,7 +635,7 @@ function Project({
             </article>
           ))}
         </div>
-        <div className="pager" data-fade>
+        <div className="pager" data-fade style={vars(tones[side])}>
           <Button
             aria-label="Previous page"
             disabled={!side}
@@ -609,11 +644,11 @@ function Project({
             <Chevron d="M12.5 4 6.5 10l6 6" />
           </Button>
           <Button
-            aria-label={next ? `Next page: ${next.title}` : "Next page"}
+            aria-label={next ? `Next page: ${name(next)}` : "Next page"}
             disabled={!next}
             onClick={() => turn(1)}
           >
-            {next && <span>{next.title}</span>}
+            {next && <span>{name(next)}</span>}
             <Chevron d="M7.5 4 13.5 10l-6 6" />
           </Button>
         </div>

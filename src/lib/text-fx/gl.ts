@@ -17,7 +17,7 @@ in vec2 vL; out vec4 o;
 uniform sampler2D uF, uArt; uniform vec4 uBox; uniform vec4 uArtBox;
 uniform vec4 uD[20]; uniform int uN;
 uniform float uM, uK, uR, uAA, uShadow, uAlpha, uSize;
-uniform vec4 uDent; uniform vec3 uCol, uBounce; uniform vec2 uTilt; uniform float uHasArt;
+uniform vec4 uDent; uniform vec3 uCol, uBounce, uLine; uniform vec2 uTilt; uniform float uHasArt, uFlat;
 
 float smax(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return max(a,b)+h*h*k*.25; }
 // cubic filtering in four taps, so slopes stay smooth when the field is enlarged
@@ -56,7 +56,22 @@ vec2 F(vec2 p){
 }
 float box(vec2 p,vec2 c,vec2 b,float f){ vec2 q=abs(p-c)-b; return 1.-smoothstep(-f,f,max(q.x,q.y)); }
 
+// Flat bubble lettering: one colour, an outline, and one stroke of light at the top left.
+vec4 flat2d(vec2 p){
+  float d=F(p).x, line=uSize*.03;
+  float a=smoothstep(-uAA,uAA,d+line)*uAlpha; if(a<=0.) return vec4(0.);
+  float e=uSize*.02;
+  vec2 g=vec2(F(p+vec2(e,0.)).x-F(p-vec2(e,0.)).x,F(p+vec2(0.,e)).x-F(p-vec2(0.,e)).x)/(2.*e);
+  float side=dot(g/max(length(g),1e-3),vec2(.62,.785));
+  vec2 uv=p/uBox.zw+.5;
+  float w=uSize*.0135*smoothstep(.62,.86,side)*smoothstep(.46,.36,max(uv.x*.9,uv.y));
+  float shine=smoothstep(uAA,-uAA,abs(d-uSize*.056)-w)*step(uSize*.004,w);
+  vec3 c=mix(mix(uLine,uCol,smoothstep(-uAA,uAA,d)),vec3(1.),shine);
+  return vec4(c*a,a);
+}
+
 void main(){
+  if(uFlat>0.){ o=flat2d(vL); if(o.a<=0.) discard; return; }
   if(uShadow>0.){
     float s=0.; vec2 p=vL;
     for(int i=0;i<7;i++){ float t=float(i)*.8976; vec2 q=i==0?vec2(0.):vec2(cos(t),sin(t))*uSize*.055;

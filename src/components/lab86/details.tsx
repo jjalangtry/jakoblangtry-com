@@ -29,30 +29,67 @@ import {
   Steps,
   Times,
 } from "./Figures";
+import {
+  Bill,
+  Chat,
+  Coupon,
+  Desk,
+  Forecast,
+  Seats,
+  Switches,
+  Till,
+  Tries,
+} from "./Money";
+import { Owed, Painting, Records, Scan, Wall, Wheel } from "./More";
+import type { PageColors } from "./use-pages";
 
 export interface Detail {
   id: string;
-  title: string;
+  /** One line or two. Two join up where they fit side by side. */
+  title: [string, string?];
+  /** colours of its own; anything left out is the project's */
+  tone?: Partial<PageColors>;
+  /**
+   * Where the headline goes: across the page over text and figure, in a column beside the
+   * figure, or across the page with the figure on the floor.
+   */
+  look?: "beside" | "floor";
   text: ReactNode;
   figure: ReactNode;
 }
+
+/** The colours the pages are printed in. */
+const TONE = {
+  navy: { bg: "#0b2f4f", ink: "#eef8ff", soft: "#8fd3ff" },
+  blue: { bg: "#0061b0", ink: "#ffffff", soft: "#cde8ff" },
+  sky: { bg: "#9cc9f5", ink: "#0a1838", soft: "#123f9c" },
+  butter: { bg: "#ffd75e", ink: "#2f2104", soft: "#7a4300" },
+  coral: { bg: "#ff8268", ink: "#330a04", soft: "#7c1608" },
+  pink: { bg: "#ffb3cf", ink: "#3d0a22", soft: "#96104a" },
+  mint: { bg: "#86dfbc", ink: "#06301f", soft: "#08583a" },
+  lilac: { bg: "#cbbcff", ink: "#1d1045", soft: "#4a2cab" },
+  forest: { bg: "#14613b", ink: "#f6ffe6", soft: "#d8f26a" },
+  lime: { bg: "#c6ea4b", ink: "#1b2607", soft: "#3f5a08" },
+  tomato: { bg: "#c8301c", ink: "#fff6ea", soft: "#ffeedd" },
+  night: { bg: "#101b3c", ink: "#eef3ff", soft: "#ffc933" },
+};
 
 /** The pages to the side of each project, in reading order. */
 export const DETAILS: Record<string, Detail[]> = {
   music: [
     {
       id: "music-match",
-      title: "Finding the same recording",
+      title: ["Finding the", "same recording"],
+      tone: TONE.lime,
       text: (
         <>
           <p>
-            The hard part is telling a song apart from its live take, its remix
-            and every cover with the same name.
+            Most recordings carry an ID called an ISRC. When two services have
+            the same one, the match is exact.
           </p>
           <p>
-            Most recordings carry an ID called an ISRC. When two services have
-            the same one, the match is exact. The rest go through the checks
-            here, and every result says how sure it is.
+            The rest go through the checks here, and every result says how sure
+            it is.
           </p>
         </>
       ),
@@ -71,12 +108,12 @@ export const DETAILS: Record<string, Detail[]> = {
             },
             {
               name: "Close, but not the same?",
-              line: "A small AI model compares the two and turns down live takes, remixes and covers.",
+              line: "A small AI model compares the two.",
               end: "Matched or refused",
             },
             {
               name: "Still not sure?",
-              line: "It shows you what it found and lets you pick.",
+              line: "It shows you what it found.",
               end: "Your call",
             },
           ]}
@@ -84,22 +121,40 @@ export const DETAILS: Record<string, Detail[]> = {
       ),
     },
     {
-      id: "music-links",
-      title: "One link for everyone",
+      id: "music-versions",
+      title: ["Not the", "karaoke one"],
+      tone: TONE.tomato,
+      look: "beside",
       text: (
         <>
           <p>
-            Every song gets its own page with a link for each service. Send that
-            one link, and your friend opens the song wherever they listen.
+            A song shares its title with its live take, its remix and every
+            cover. The model has to be at least 90% sure before it picks one for
+            you.
+          </p>
+          <p>
+            I wrote 16 trick cases and ran each one twice. The new matcher got
+            all 32 right. The scoring it replaced got 13.
+          </p>
+        </>
+      ),
+      figure: <Records />,
+    },
+    {
+      id: "music-links",
+      title: ["One link", "for everyone"],
+      tone: TONE.butter,
+      look: "beside",
+      text: (
+        <>
+          <p>
+            Every song, album and artist gets its own page with a link for each
+            service and a 30-second preview. Your friend opens it wherever they
+            listen.
           </p>
           <p>
             An iPhone Shortcut does the same from the share sheet. There’s a
-            public API too, free and without a key:
-          </p>
-          <p>
-            <code className="url">music.lab86.io/api/shortcut?url=…</code>
-          </p>
-          <p>
+            public API too, free and without a key.{" "}
             <a href="https://music.lab86.io/link/spotify/track/4cOdK2wGLETKBW3PvgPWqT">
               Open this song’s page
             </a>
@@ -117,29 +172,50 @@ export const DETAILS: Record<string, Detail[]> = {
     },
     {
       id: "music-playlists",
-      title: "Whole playlists",
+      title: ["Whole", "playlists"],
+      tone: TONE.forest,
       text: (
         <>
           <p>
             Sign in to a service, choose a playlist and send it to another.
-            Songs show up one by one as they’re matched, and anything it
-            couldn’t place is left for you to match by hand.
+            Songs show up one by one as they’re matched, and you place the ones
+            it couldn’t.
           </p>
           <p>
             You can also share a public playlist without an account. The link
-            lasts 48 hours, and whoever opens it can add the songs to their own
-            library.
+            lasts 48 hours.
           </p>
         </>
       ),
       figure: <Services />,
+    },
+    {
+      id: "music-scan",
+      title: ["Point a", "phone at it"],
+      tone: { bg: "#ff7a59", ink: "#2b0b03", soft: "#6d1a06" },
+      look: "beside",
+      text: (
+        <>
+          <p>
+            Every link page has its own QR code, so a song can go from your
+            laptop to somebody’s phone across a table. This one opens the site.
+          </p>
+          <p>
+            You don’t need a link to start. Type the name of a song and it finds
+            it. Your last ten stay in your browser and nowhere else.
+          </p>
+        </>
+      ),
+      figure: <Scan />,
     },
   ],
 
   albatross: [
     {
       id: "albatross-brief",
-      title: "A brief each morning",
+      title: ["A brief", "each morning"],
+      tone: TONE.butter,
+      look: "beside",
       text: (
         <>
           <p>
@@ -148,8 +224,7 @@ export const DETAILS: Record<string, Detail[]> = {
           </p>
           <p>
             It starts with what needs you: the person waiting on an answer, the
-            invoice that’s late, the meeting to prepare for. You can reply right
-            from the page.
+            invoice that’s late, the meeting to prepare for.
           </p>
         </>
       ),
@@ -164,19 +239,38 @@ export const DETAILS: Record<string, Detail[]> = {
       ),
     },
     {
+      id: "albatross-needs",
+      title: ["What you", "owe people"],
+      tone: { bg: "#1257f0", ink: "#ffffff", soft: "#e4ecff" },
+      text: (
+        <>
+          <p>
+            A mail app counts messages. This page counts promises: one line for
+            each thing somebody is waiting on, whether it came by mail, Slack or
+            Jira.
+          </p>
+          <p>
+            It replaces the notification for every new email, and it’s built to
+            interrupt you four times an hour at most.
+          </p>
+        </>
+      ),
+      figure: <Owed />,
+    },
+    {
       id: "albatross-jobs",
-      title: "Jobs it can finish",
+      title: ["Jobs it", "can finish"],
+      tone: { bg: "#f0523c", ink: "#2a0503", soft: "#430502" },
+      look: "beside",
       text: (
         <>
           <p>
             Give it a job, like signing you up for a first aid class. Albatross
-            makes a plan, opens the website and works through the steps. You can
-            change its mind while it works.
+            makes a plan, opens the website and works through the steps.
           </p>
           <p>
-            It checks your calendar before it picks a date, asks when there’s a
-            choice to make, and fills in the form with your details. Paying is
-            always yours to do.
+            It checks your calendar before it picks a date and asks when there’s
+            a choice to make. Paying is always yours to do.
           </p>
         </>
       ),
@@ -204,8 +298,53 @@ export const DETAILS: Record<string, Detail[]> = {
       ),
     },
     {
+      id: "albatross-color",
+      title: ["Pick any", "color"],
+      tone: {
+        bg: "oklch(0.84 0.105 12)",
+        ink: "oklch(0.25 0.06 12)",
+        soft: "oklch(0.42 0.12 261)",
+      },
+      look: "beside",
+      text: (
+        <>
+          <p>
+            One wheel recolors the whole app. Its three colors turn together, so
+            buttons, headings and badges always suit each other.
+          </p>
+          <p>
+            How light each one is never changes, so the text stays readable at
+            all 20 stops. Turn it, and this page changes the same way.
+          </p>
+        </>
+      ),
+      figure: <Wheel />,
+    },
+    {
+      id: "albatross-art",
+      title: ["A painting", "every day"],
+      tone: { bg: "#17351f", ink: "#f5f2dc", soft: "#e9c46a" },
+      look: "beside",
+      text: (
+        <>
+          <p>
+            Every brief hangs a different picture, and everyone sees the same
+            one that day. There are 409 so far, from four museums that give
+            their art away.
+          </p>
+          <p>
+            Each one gets a frame from its own time. I drew 16 of the 21 frames
+            in code.
+          </p>
+        </>
+      ),
+      figure: <Painting />,
+    },
+    {
       id: "albatross-apps",
-      title: "Mac and iPhone too",
+      title: ["Mac and", "iPhone too"],
+      tone: TONE.lilac,
+      look: "beside",
       text: (
         <>
           <p>
@@ -214,10 +353,8 @@ export const DETAILS: Record<string, Detail[]> = {
             the others right away.
           </p>
           <p>
-            Ask it to watch a conversation and it tells you when the answer
-            you’re waiting for arrives, even with every app closed. Every tool
-            it uses has its own rule for what needs your approval and what can
-            be undone.
+            Codes that arrive by email fill themselves in on both, and a widget
+            shows who is waiting.
           </p>
         </>
       ),
@@ -245,66 +382,179 @@ export const DETAILS: Record<string, Detail[]> = {
   statpearls: [
     {
       id: "statpearls-new",
-      title: "What’s new",
+      title: ["What I built"],
+      tone: TONE.navy,
+      look: "floor",
       text: (
-        <>
-          <p>
-            One old ASP.NET site runs everything: the articles, the learners’
-            dashboard, the editors’ tools and the store. The new one replaces
-            all of it.
-          </p>
-          <p>
-            These are the biggest parts I built. I also worked on checkout and
-            renewals with Stripe, the record of every email StatPearls sends,
-            and invoices for contributors.
-          </p>
-        </>
+        <p>
+          One old ASP.NET site runs all of StatPearls. The new one replaces it.
+          These are my biggest parts, starting with the ones that bring in
+          money.
+        </p>
       ),
       figure: (
         <Contents
-          items={[
+          groups={[
             {
-              href: "#statpearls-question",
-              name: "Question of the Day",
-              line: "Answer straight from the email",
+              name: "Selling",
+              items: [
+                ["statpearls-checkout", "Checkout"],
+                ["statpearls-renewals", "Renewals"],
+                ["statpearls-forecast", "The forecast"],
+                ["statpearls-codes", "Discount codes"],
+                ["statpearls-seats", "Seats for schools"],
+                ["statpearls-desk", "The front desk"],
+              ],
             },
             {
-              href: "#statpearls-pubmed",
-              name: "PubMed publishing",
-              line: "Check, send and follow every article",
+              name: "Reading and learning",
+              items: [
+                ["statpearls-question", "Question of the Day"],
+                ["statpearls-welcome", "A guided welcome"],
+                ["statpearls-app", "A phone app"],
+              ],
             },
             {
-              href: "#statpearls-welcome",
-              name: "A guided welcome",
-              line: "A profile, one question at a time",
-            },
-            {
-              href: "#statpearls-app",
-              name: "A phone app",
-              line: "Study with no signal",
-            },
-            {
-              href: "#statpearls-ai",
-              name: "AI for editors",
-              line: "Grades with reasons, edits to accept",
-            },
-            {
-              href: "#statpearls-data",
-              name: "Moving in",
-              line: "The old site’s records, every night",
-            },
-            {
-              href: "#statpearls-speed",
-              name: "Speed",
-              line: "The next question in 11 ms",
+              name: "Running it",
+              items: [
+                ["statpearls-invoices", "Invoices"],
+                ["statpearls-mail", "Email"],
+                ["statpearls-assistant", "The assistant"],
+                ["statpearls-ai", "AI for editors"],
+                ["statpearls-pubmed", "PubMed"],
+                ["statpearls-data", "Moving in"],
+                ["statpearls-speed", "Speed"],
+              ],
             },
           ]}
         />
       ),
     },
     {
+      id: "statpearls-checkout",
+      title: ["One page", "to pay"],
+      tone: TONE.butter,
+      look: "beside",
+      text: (
+        <>
+          <p>
+            Checkout is one page, and it turns into the receipt. I built the
+            payments behind it with Stripe: cards, Apple Pay, Google Pay and
+            discount codes.
+          </p>
+          <p>
+            You can buy without an account and claim the purchase later. Readers
+            abroad pay in their own currency. Walk away, and the order keeps its
+            price for an hour.
+          </p>
+        </>
+      ),
+      figure: <Till />,
+    },
+    {
+      id: "statpearls-renewals",
+      title: ["Three", "more tries"],
+      tone: TONE.coral,
+      look: "floor",
+      text: (
+        <>
+          <p>
+            Cards expire, and a subscription shouldn’t end because of it. When a
+            renewal fails, it’s tried three more times over a week, and the
+            reader keeps their access while that goes on.
+          </p>
+          <p>
+            Nobody is charged by surprise either. A reminder goes out at least a
+            day ahead, and if it wasn’t sent, the card isn’t charged.
+          </p>
+        </>
+      ),
+      figure: <Tries />,
+    },
+    {
+      id: "statpearls-forecast",
+      title: ["Next year’s", "renewals"],
+      tone: TONE.blue,
+      look: "floor",
+      text: (
+        <>
+          <p>
+            Staff can see twelve months of renewals before they happen. Each
+            month shows what’s on track and what’s at risk, because a charge
+            failed or the card runs out first.
+          </p>
+          <p>
+            The same page gives refunds, in full or in part, and lists every
+            charge that’s coming up.
+          </p>
+        </>
+      ),
+      figure: <Forecast />,
+    },
+    {
+      id: "statpearls-codes",
+      title: ["A code for", "anyone"],
+      tone: TONE.pink,
+      look: "beside",
+      text: (
+        <>
+          <p>
+            Sales makes its own discount codes, without asking an engineer.
+            Percent or dollars off, which products, which professions, until
+            when and how many times.
+          </p>
+          <p>
+            Checkout works the price out itself, so a code can’t be stretched
+            past what it was made for.
+          </p>
+        </>
+      ),
+      figure: <Coupon />,
+    },
+    {
+      id: "statpearls-seats",
+      title: ["Save me", "a seat"],
+      tone: TONE.mint,
+      text: (
+        <>
+          <p>
+            Schools and hospitals buy a number of seats. An invitation used to
+            go out even with no seat free, and the person found out when they
+            tried to join.
+          </p>
+          <p>
+            Now an invitation holds its seat from the moment it’s sent until
+            it’s accepted, canceled or runs out.
+          </p>
+        </>
+      ),
+      figure: <Seats />,
+    },
+    {
+      id: "statpearls-desk",
+      title: ["The front", "desk"],
+      tone: TONE.lilac,
+      look: "beside",
+      text: (
+        <>
+          <p>
+            Sales inquiries, contact messages and problem reports land in one
+            inbox. Each is new, answered or closed, and has one person’s name on
+            it.
+          </p>
+          <p>
+            They show up in that person’s task list too, so a school asking for
+            a price doesn’t wait in somebody’s spam folder.
+          </p>
+        </>
+      ),
+      figure: <Desk />,
+    },
+    {
       id: "statpearls-question",
-      title: "Question of the Day",
+      title: ["Question", "of the Day"],
+      tone: TONE.sky,
+      look: "beside",
       text: (
         <>
           <p>
@@ -313,67 +563,29 @@ export const DETAILS: Record<string, Detail[]> = {
             it.
           </p>
           <p>
-            A wrong answer is crossed out and you try again. Once you’re right
-            you see why each choice is right or wrong, how other readers did,
-            and the article behind it.
-          </p>
-          <p>
-            Readers choose their specialty, or two of them in one email. Staff
-            see who answered, preview the week ahead and swap questions out.
+            Then you see why each choice is right or wrong, how other readers
+            did, and the article behind it. Staff preview the week ahead and
+            swap questions out.
           </p>
         </>
       ),
       figure: <Question />,
     },
     {
-      id: "statpearls-pubmed",
-      title: "Publishing to PubMed",
-      text: (
-        <>
-          <p>
-            StatPearls articles are also on PubMed and the NCBI Bookshelf, and
-            each update has to be sent there. That was the job of a separate C#
-            program. I moved it into the new site.
-          </p>
-          <p>
-            Every article is checked and compared with the copy PubMed already
-            has. One button sends what passed, and the page follows it from
-            upload to live.
-          </p>
-          <p>
-            When NCBI writes back, the email lands on the same page, next to the
-            article it’s about.
-          </p>
-        </>
-      ),
-      figure: (
-        <Shot
-          src={spPubmed.src}
-          width={1190}
-          height={815}
-          alt="The PubMed publishing page. Two publishes are shown as five steps: uploaded, received, email confirmed, live on PubMed and problems."
-          note="Sample data."
-        />
-      ),
-    },
-    {
       id: "statpearls-welcome",
-      title: "A guided welcome",
+      title: ["A guided", "welcome"],
+      tone: TONE.tomato,
+      look: "beside",
       text: (
         <>
           <p>
-            New accounts start with one question a screen. Each answer is saved
-            as you give it and appears on a card beside the question, so you can
-            stop halfway and pick it up later.
+            New accounts start with one question a screen, and only the ones
+            their profession needs. Stop halfway and pick it up later.
           </p>
           <p>
-            It only asks what your profession needs. It looks up your NPI, the
-            ID number US clinicians carry, and says what’s missing before you
-            can claim credit.
-          </p>
-          <p>
-            Contributors get their own version for their byline, training and
-            disclosure. It can fill in their history from a CV.
+            It looks up your NPI, the ID number US clinicians carry, and says
+            what’s missing before you can claim credit. Contributors can fill
+            theirs in from a CV.
           </p>
         </>
       ),
@@ -389,7 +601,9 @@ export const DETAILS: Record<string, Detail[]> = {
     },
     {
       id: "statpearls-app",
-      title: "A phone app",
+      title: ["Study on", "a plane"],
+      tone: TONE.butter,
+      look: "beside",
       text: (
         <>
           <p>
@@ -397,13 +611,9 @@ export const DETAILS: Record<string, Detail[]> = {
             in React Native. It isn’t in the app stores yet.
           </p>
           <p>
-            Learners can download up to 100 questions, study on a plane, and
-            have their answers sent once they’re back online. Search takes plain
+            Download up to 100 questions, answer them with no signal, and they
+            send themselves once you’re back online. Search takes plain
             questions and forgives typos.
-          </p>
-          <p>
-            It also has the articles, continuing education, certificates and the
-            assignments a school sets.
           </p>
         </>
       ),
@@ -431,36 +641,119 @@ export const DETAILS: Record<string, Detail[]> = {
       ),
     },
     {
-      id: "statpearls-ai",
-      title: "AI for editors",
+      id: "statpearls-invoices",
+      title: ["Invoices that", "fill themselves in"],
+      tone: TONE.mint,
       text: (
         <>
           <p>
-            Every new question gets a grade when it reaches an editor’s queue,
-            with the reasons under it. A C or lower also brings suggested edits.
+            Contributors bill StatPearls for their work. The site already knows
+            what they did, so the invoice opens with every line on it. Change
+            what’s wrong right on the page, and send it.
           </p>
           <p>
-            The editor sees all of that before deciding, and accepts or rejects
-            each edit. A revised question is graded against the published one,
-            so it’s clear whether the change helped.
+            Finance approves them in bulk, sees any rate that isn’t the agreed
+            one, and can send one back with a note.
+          </p>
+        </>
+      ),
+      figure: <Bill />,
+    },
+    {
+      id: "statpearls-mail",
+      title: ["Every email", "has a switch"],
+      tone: TONE.navy,
+      text: (
+        <>
+          <p>
+            Receipts, reminders and certificates used to be buried in code. Now
+            staff can turn each one off, rewrite it next to a live preview and
+            send themselves a test.
           </p>
           <p>
-            Every run has a cost and a limit. Past the limit, it waits for a
-            person.
+            They can also look up every email one reader was sent, and whether
+            it arrived, was opened or bounced.
+          </p>
+        </>
+      ),
+      figure: <Switches />,
+    },
+    {
+      id: "statpearls-assistant",
+      title: ["It knows", "your job"],
+      tone: TONE.coral,
+      look: "beside",
+      text: (
+        <>
+          <p>
+            The staff side has an assistant that answers how-to questions and
+            can walk you through a page.
+          </p>
+          <p>
+            It checks what you’re allowed to do first. If a step isn’t yours, it
+            says so, names the one that is, and tells you which role comes next.
+          </p>
+        </>
+      ),
+      figure: <Chat />,
+    },
+    {
+      id: "statpearls-ai",
+      title: ["A grade, and", "the reasons"],
+      tone: TONE.lilac,
+      text: (
+        <>
+          <p>
+            Every new question gets a grade when it reaches an editor, with the
+            reasons under it. A C or lower also brings suggested edits.
+          </p>
+          <p>
+            The editor accepts or rejects each one. Every run has a cost and a
+            limit, and past the limit it waits for a person.
           </p>
         </>
       ),
       figure: <Grader />,
     },
     {
-      id: "statpearls-data",
-      title: "Moving in",
+      id: "statpearls-pubmed",
+      title: ["Straight", "to PubMed"],
+      tone: TONE.blue,
+      look: "beside",
       text: (
         <>
           <p>
-            The old site stays open while we build, so the new one has to keep
-            up. Every night an import I wrote reads the old database and brings
-            over what changed, down to each quiz anyone has ever taken.
+            StatPearls articles are also on PubMed and the NCBI Bookshelf.
+            Sending updates there was the job of a separate C# program. I moved
+            it into the new site.
+          </p>
+          <p>
+            One button sends what passed the checks, and the page follows it
+            from upload to live. When NCBI writes back, the email lands next to
+            the article it’s about.
+          </p>
+        </>
+      ),
+      figure: (
+        <Shot
+          src={spPubmed.src}
+          width={1190}
+          height={815}
+          alt="The PubMed publishing page. Two publishes are shown as five steps: uploaded, received, email confirmed, live on PubMed and problems."
+          note="Sample data."
+        />
+      ),
+    },
+    {
+      id: "statpearls-data",
+      title: ["Moving in", "overnight"],
+      tone: TONE.navy,
+      text: (
+        <>
+          <p>
+            The old site stays open while we build. Every night an import I
+            wrote brings over what changed, down to each quiz anyone has ever
+            taken.
           </p>
           <p>
             It only reads the old site and never writes to it. Each kind of
@@ -473,7 +766,8 @@ export const DETAILS: Record<string, Detail[]> = {
     },
     {
       id: "statpearls-speed",
-      title: "Speed",
+      title: ["Next question", "in 11 ms"],
+      tone: TONE.pink,
       text: (
         <>
           <p>
@@ -484,10 +778,6 @@ export const DETAILS: Record<string, Detail[]> = {
             The learners’ pages now make 84 requests for data where they used to
             make 184.
           </p>
-          <p>
-            The home page is 1.4 MB with 1,914 HTML elements, measured signed
-            in. The old site’s is 2.5 MB with 4,576 on a first visit.
-          </p>
         </>
       ),
       figure: <Times />,
@@ -496,8 +786,55 @@ export const DETAILS: Record<string, Detail[]> = {
 
   cardhunt: [
     {
+      id: "cardhunt-search",
+      title: ["Ask for", "a card"],
+      tone: TONE.butter,
+      look: "beside",
+      text: (
+        <>
+          <p>
+            Type “Jordan rookie PSA 8 under $500” and CardHunt works out the
+            player, the grade and the price. Or take a photo, front and back,
+            and it finds the card and its set.
+          </p>
+          <p>
+            AI assistants can search it too, through an MCP server that also
+            reaches your watchlist once you sign in.
+          </p>
+        </>
+      ),
+      figure: (
+        <Shot
+          src={chSearch.src}
+          width={1440}
+          height={900}
+          alt="The CardHunt home page, with a search box that takes a description or a photo, and a row of cards with their lowest prices."
+        />
+      ),
+    },
+    {
+      id: "cardhunt-wall",
+      title: ["A page for", "every card"],
+      tone: TONE.night,
+      look: "beside",
+      text: (
+        <>
+          <p>
+            Nearly 200,000 cards have a page of their own, so a collector who
+            looks one up in Google lands on its price and not on a search box.
+          </p>
+          <p>
+            Players have pages for what you can get under $25, $100 and $500.
+            Put up to three cards side by side and it explains the difference.
+          </p>
+        </>
+      ),
+      figure: <Wall />,
+    },
+    {
       id: "cardhunt-releases",
-      title: "Shipping, and undoing it",
+      title: ["Shipping, and", "undoing it"],
+      tone: TONE.sky,
       text: (
         <>
           <p>
@@ -506,9 +843,8 @@ export const DETAILS: Record<string, Detail[]> = {
             going back is a matter of pointing it at the old one.
           </p>
           <p>
-            A release has to pass a health check before it counts. PM2 runs
-            several copies of the site at once, behind Nginx on AWS. Changes go
-            to a password-protected staging site first.
+            A release has to pass a health check before it counts, and changes
+            go to a password-protected staging site first.
           </p>
         </>
       ),
@@ -516,7 +852,8 @@ export const DETAILS: Record<string, Detail[]> = {
     },
     {
       id: "cardhunt-backups",
-      title: "Backups you can trust",
+      title: ["Backups you", "can trust"],
+      tone: TONE.tomato,
       text: (
         <>
           <p>
@@ -538,7 +875,7 @@ export const DETAILS: Record<string, Detail[]> = {
             },
             {
               name: "Redis",
-              line: "It waits until Postgres is done, then takes its turn.",
+              line: "It waits until Postgres is done.",
             },
             {
               name: "Checksum",
@@ -550,38 +887,9 @@ export const DETAILS: Record<string, Detail[]> = {
             },
             {
               name: "Restore",
-              line: "Scripts put it all back, and the runbook says in what order.",
+              line: "Scripts put it back, in the order the runbook gives.",
             },
           ]}
-        />
-      ),
-    },
-    {
-      id: "cardhunt-search",
-      title: "Asking for a card",
-      text: (
-        <>
-          <p>
-            I’ve since moved into the product as well. Type “Jordan rookie PSA 8
-            under $500” and CardHunt works out the player, the grade and the
-            price for you.
-          </p>
-          <p>
-            Or take a photo of the card, front and back, and it finds the card
-            and its set.
-          </p>
-          <p>
-            AI assistants can search it too, through an MCP server that also
-            reaches your watchlist once you sign in.
-          </p>
-        </>
-      ),
-      figure: (
-        <Shot
-          src={chSearch.src}
-          width={1440}
-          height={900}
-          alt="The CardHunt home page, with a search box that takes a description or a photo, and a row of cards with their lowest prices."
         />
       ),
     },
@@ -590,7 +898,9 @@ export const DETAILS: Record<string, Detail[]> = {
   wethehobby: [
     {
       id: "wethehobby-stream",
-      title: "Back on air",
+      title: ["Back on air", "in 30 seconds"],
+      tone: TONE.butter,
+      look: "floor",
       text: (
         <>
           <p>
@@ -598,8 +908,7 @@ export const DETAILS: Record<string, Detail[]> = {
           </p>
           <p>
             I moved the streaming setup’s inputs and outputs onto virtual ones,
-            so no single machine could take the show down. Getting a stream back
-            went from 5 minutes to about 30 seconds.
+            so no single machine could take the show down.
           </p>
         </>
       ),
@@ -607,7 +916,8 @@ export const DETAILS: Record<string, Detail[]> = {
     },
     {
       id: "wethehobby-admin",
-      title: "Tools for the staff",
+      title: ["Tools for", "the staff"],
+      tone: TONE.pink,
       text: (
         <>
           <p>
@@ -616,10 +926,9 @@ export const DETAILS: Record<string, Detail[]> = {
             data and changing it take separate paths.
           </p>
           <p>
-            I also brought Markdown to every description in the product. Each
-            thing that has one implements the same C# interface,{" "}
-            <code>IDescribable</code>, so one editor works everywhere and can
-            change many at once.
+            I also brought Markdown to every description. Each thing that has
+            one implements the same C# interface, <code>IDescribable</code>, so
+            one editor works everywhere.
           </p>
         </>
       ),
@@ -630,7 +939,8 @@ export const DETAILS: Record<string, Detail[]> = {
   precision: [
     {
       id: "precision-breakout",
-      title: "One port, or four",
+      title: ["One port,", "or four"],
+      tone: TONE.night,
       text: (
         <>
           <p>
@@ -639,9 +949,8 @@ export const DETAILS: Record<string, Detail[]> = {
             so one socket can feed four slower devices.
           </p>
           <p>
-            I added it for the ports that face the network. I also moved the
-            device’s SNMP tables, which monitoring tools read, to their new 2.0
-            addresses.
+            I added it for the ports that face the network, and moved the
+            device’s SNMP tables to their new 2.0 addresses.
           </p>
         </>
       ),
@@ -649,7 +958,8 @@ export const DETAILS: Record<string, Detail[]> = {
     },
     {
       id: "precision-modules",
-      title: "Watching the modules",
+      title: ["Pull one", "out"],
+      tone: TONE.coral,
       text: (
         <>
           <p>
@@ -667,7 +977,8 @@ export const DETAILS: Record<string, Detail[]> = {
     },
     {
       id: "precision-fans",
-      title: "Quieter fans",
+      title: ["Quieter", "fans"],
+      tone: TONE.mint,
       text: (
         <>
           <p>

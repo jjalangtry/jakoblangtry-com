@@ -1,10 +1,14 @@
 import { useEffect, type RefObject } from "react";
 import { clamp } from "./use-text-fx";
 
+/** How long a finger rests on something to pick it up, in ms. */
+const REST = 170;
+
 /**
  * Picks an element up by the shapes painted in it. It swings with the hand, keeps going when
  * thrown, bounces off the edges of the window and stays where it stops. Double-click sends it
- * home, and so does turning `show` off.
+ * home, and so does turning `show` off. A finger has to rest on it for a moment first, so that a
+ * swipe across it still turns the page.
  */
 export function useDrag(
   root: RefObject<HTMLElement | null>,
@@ -23,6 +27,8 @@ export function useDrag(
     let raf = 0;
     let last = 0;
     let was = { x: 0, y: 0 };
+    let rest = 0;
+    let finger = { x: 0, y: 0 };
 
     const painted = (e: Event) =>
       e.target instanceof SVGElement && el.contains(e.target);
@@ -80,7 +86,20 @@ export function useDrag(
 
     const down = (e: PointerEvent) => {
       if (e.button || !painted(e)) return;
-      (e.target as Element).setPointerCapture(e.pointerId);
+      const on = e.target as Element;
+      finger = { x: e.clientX, y: e.clientY };
+      clearTimeout(rest);
+      if (e.pointerType !== "touch") take(on, e.pointerId);
+      else if (e.isPrimary)
+        rest = window.setTimeout(() => take(on, e.pointerId), REST);
+    };
+    const take = (on: Element, id: number) => {
+      rest = 0;
+      try {
+        on.setPointerCapture(id);
+      } catch {
+        return; // the finger is already gone
+      }
       const b = el.getBoundingClientRect();
       // At least two thirds of it stays inside the window.
       const w = b.width / 3;
@@ -94,19 +113,25 @@ export function useDrag(
       held = true;
       home = false;
       el.dataset.held = "";
-      grab.x = e.clientX - p.x;
-      grab.y = e.clientY - p.y;
+      grab.x = finger.x - p.x;
+      grab.y = finger.y - p.y;
       was = { x: p.x, y: p.y };
       p.vx = p.vy = 0;
       wake();
     };
     const move = (e: PointerEvent) => {
+      if (rest && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 7) {
+        clearTimeout(rest);
+        rest = 0;
+      }
       if (!held) return;
       p.x = clamp(e.clientX - grab.x, box.l, box.r);
       p.y = clamp(e.clientY - grab.y, box.t, box.b);
       write();
     };
     const up = () => {
+      clearTimeout(rest);
+      rest = 0;
       if (!held) return;
       held = false;
       delete el.dataset.held;
@@ -123,11 +148,13 @@ export function useDrag(
       home = true;
       wake();
     };
-    // A finger on the drawing moves the drawing. Anywhere else it still scrolls the page.
+    // Once it is picked up the finger moves the drawing and not the page.
     const hold = (e: Event) => {
-      if (painted(e) && e.cancelable) e.preventDefault();
+      if (held && e.cancelable) e.preventDefault();
     };
     const reset = () => {
+      clearTimeout(rest);
+      rest = 0;
       cancelAnimationFrame(raf);
       raf = 0;
       held = home = false;
@@ -141,7 +168,8 @@ export function useDrag(
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     el.addEventListener("dblclick", back);
-    el.addEventListener("touchstart", hold, { passive: false });
+    el.addEventListener("touchmove", hold, { passive: false });
+    el.addEventListener("contextmenu", hold);
     addEventListener("resize", reset);
     return () => {
       el.removeEventListener("pointerdown", down);
@@ -149,7 +177,9 @@ export function useDrag(
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
       el.removeEventListener("dblclick", back);
-      el.removeEventListener("touchstart", hold);
+      el.removeEventListener("touchmove", hold);
+      el.removeEventListener("contextmenu", hold);
+      clearTimeout(rest);
       removeEventListener("resize", reset);
       cancelAnimationFrame(raf);
       held = false;

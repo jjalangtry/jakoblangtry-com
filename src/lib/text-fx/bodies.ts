@@ -50,6 +50,8 @@ export interface BodyScene {
     h: number;
   };
   shadow?: number;
+  /** draw them flat, with an outline in this colour, instead of blown up */
+  flat?: [number, number, number];
   /** bodies lie on top of each other and cast shadows on the ones below */
   layered?: boolean;
   /** how wide a dent the pointer makes, relative to `size` */
@@ -177,11 +179,13 @@ export async function bodies(
       scene.g.canvas.width / scene.dpr,
       scene.g.canvas.height / scene.dpr,
       () => {
-        const layers = scene.layered
-          ? all.flatMap((_, i) => [[i, false] as const, [i, true] as const])
-          : [false, true].flatMap((lit) =>
-              all.map((_, i) => [i, lit] as const),
-            );
+        const layers = scene.flat
+          ? all.map((_, i) => [i, true] as const)
+          : scene.layered
+            ? all.flatMap((_, i) => [[i, false] as const, [i, true] as const])
+            : [false, true].flatMap((lit) =>
+                all.map((_, i) => [i, lit] as const),
+              );
         for (const [i, lit] of layers) {
           const b = all[i];
           const l = look[i];
@@ -194,7 +198,7 @@ export async function bodies(
               y: bleed + b.shape.cy + b.oy + l.dy + (lit ? 0 : size * 0.075),
               sx: l.sx,
               sy: l.sy,
-              pad: mode === "rest" && lit ? 0 : size * 0.3,
+              pad: mode === "rest" && lit && !scene.flat ? 0 : size * 0.3,
             },
             {
               uD: l.D,
@@ -205,6 +209,8 @@ export async function bodies(
               uAA: 0.6 / scene.dpr,
               uShadow: lit ? 0 : (scene.shadow ?? 0.42),
               uAlpha: 1,
+              uFlat: scene.flat ? 1 : 0,
+              uLine: scene.flat,
               uSize: size,
               uCol: b.color,
               uBounce: scene.ground,

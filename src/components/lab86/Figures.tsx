@@ -57,21 +57,25 @@ export function Phones({
 
 /** The table of contents for a long project. */
 export function Contents({
-  items,
+  groups,
 }: {
-  items: { href: string; name: string; line: string }[];
+  groups: { name: string; items: [id: string, name: string][] }[];
 }) {
   return (
-    <ul className="topics">
-      {items.map((i) => (
-        <li key={i.href}>
-          <a href={i.href}>
-            <strong>{i.name}</strong>
-            <span>{i.line}</span>
-          </a>
-        </li>
+    <div className="topics">
+      {groups.map((g) => (
+        <section key={g.name}>
+          <h4>{g.name}</h4>
+          <ul>
+            {g.items.map(([id, name]) => (
+              <li key={id}>
+                <a href={`#${id}`}>{name}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
   );
 }
 

@@ -11,14 +11,12 @@ const INK = 4.1;
 export function Name({
   children,
   show,
-  ground,
   bubble,
   stagger = 0.14,
   className,
 }: {
   children: ReactNode;
   show: boolean;
-  ground: string;
   /** the colour of the bubble letters */
   bubble: string;
   /** seconds between one letter and the next */
@@ -72,7 +70,6 @@ export function Name({
         aria-hidden
         show={stage === 2}
         stagger={stagger}
-        ground={ground}
         className={over}
         style={{ color: bubble }}
       >

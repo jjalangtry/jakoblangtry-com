@@ -41,7 +41,7 @@
       "name": "bubble-text",
       "type": "registry:ui",
       "title": "Bubble Text",
-      "description": "Air bubbles rise, find the strokes of each letter and merge into it. Dents under the pointer; grab a letter and it stretches, then springs back. Works with any font.",
+      "description": "Flat bubble lettering with an outline and a highlight. Bubbles rise, find the strokes of each letter and merge into it. Dents under the pointer; grab a letter and it stretches, then springs back. Works with any font.",
       "registryDependencies": ["utils"],
       "files": [
         {

@@ -23,7 +23,10 @@ export interface BubbleSvgProps extends React.ComponentProps<"span"> {
   stagger?: number;
   /** Shapes lie on top of each other and shade the ones below. */
   layered?: boolean;
-  /** Pick it up by any painted part, throw it, and leave it where it lands. Double-click sends it home. */
+  /**
+   * Pick it up by any painted part, throw it, and leave it where it lands. Double-click sends it
+   * home. A finger rests on it for a moment first; a swipe across it still scrolls.
+   */
   movable?: boolean;
   /** Colour behind the drawing. */
   ground?: string;
@@ -72,7 +75,7 @@ export function BubbleSvg({
       className={cn(
         fxRoot,
         movable &&
-          "pointer-events-none z-2 select-none hover:scale-[1.03] data-held:scale-[1.06] motion-safe:transition-[scale]",
+          "pointer-events-none z-2 select-none [-webkit-touch-callout:none] hover:scale-[1.03] data-held:scale-[1.06] motion-safe:transition-[scale]",
         className,
       )}
       {...props}

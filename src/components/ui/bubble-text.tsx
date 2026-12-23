@@ -3,29 +3,30 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { bodies } from "@/lib/text-fx/bodies";
-import { detail, readLettering, silhouette } from "@/lib/text-fx/field";
+import { detail, readLettering, rgb, silhouette } from "@/lib/text-fx/field";
 import { fxCanvas, fxRoot, fxText, useTextFx } from "@/lib/text-fx/use-text-fx";
 
 export interface BubbleTextProps extends React.ComponentProps<"span"> {
   /** Leave it out to play when the text scrolls into view. */
   show?: boolean;
   delay?: number;
-  /** Extra air, in em. Makes thin strokes fat enough to hold it. */
+  /** How much fatter the letters get, in em. */
   swell?: number;
+  /** Colour of the outline. A darker shade of the text unless given. */
+  outline?: string;
   /** How far a letter can be pulled out of line, in em. It springs back when let go. */
   pull?: number;
   /** Seconds between one letter and the next. */
   stagger?: number;
   /** Appear in place, without the bubbles. */
   instant?: boolean;
-  /** Colour behind the text. It bounces back up into the shine. */
-  ground?: string;
   onShown?: () => void;
 }
 
 /**
- * Air bubbles rise, find the strokes of each letter and merge into it. Pull a letter and it
- * stretches, drags its neighbours along and springs back. Works with any font.
+ * Flat bubble lettering, like the kind drawn on a notebook. Bubbles rise, find the strokes of
+ * each letter and merge into it. Pull a letter and it stretches, drags its neighbours along and
+ * springs back. Works with any font.
  */
 export function BubbleText({
   children,
@@ -33,10 +34,10 @@ export function BubbleText({
   show,
   delay,
   swell = 0.03,
+  outline,
   pull = 0.4,
   stagger = 0.11,
   instant,
-  ground,
   onShown,
   ...props
 }: BubbleTextProps) {
@@ -50,7 +51,7 @@ export function BubbleText({
           color: s.color,
           shape: silhouette(
             l.box,
-            fat + s.size * 0.06,
+            fat + s.size * 0.09,
             detail(l.box, s.dpr),
             (g) => {
               g.font = font;
@@ -60,11 +61,17 @@ export function BubbleText({
             },
           ),
         })),
-        { ...s, pull },
+        {
+          ...s,
+          pull,
+          flat: outline
+            ? rgb(outline)
+            : (s.color.map((c) => c * 0.32) as typeof s.color),
+        },
       );
     },
-    { show, delay, ground, instant, bleed: 0.4 + pull, onShown },
-    `${children} ${swell} ${pull} ${stagger} ${ground}`,
+    { show, delay, instant, bleed: 0.4 + pull, onShown },
+    `${children} ${swell} ${pull} ${stagger} ${outline}`,
   );
   return (
     <span
