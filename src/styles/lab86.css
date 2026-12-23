@@ -143,6 +143,25 @@
   height: 50px;
   width: auto;
 }
+/* The way back to the three kinds of work. */
+.bar .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 auto 0 clamp(6px, 1vw, 16px);
+  font-weight: 700;
+}
+.bar .back[hidden] {
+  display: none;
+}
+.bar .back svg {
+  width: 20px;
+  height: 20px;
+  transition: translate 0.18s;
+}
+.bar .back:hover svg {
+  translate: -3px 0;
+}
 /* Pull the chain: the glass goes dark and lights up again, pane by pane. */
 .home:is(:hover, :focus-visible) .pane {
   animation: light 0.5s calc(var(--i) * 0.07s) both;
@@ -238,6 +257,80 @@
 }
 .hero .copy a {
   white-space: nowrap;
+}
+
+.hero .copy .go {
+  margin-top: 1em;
+}
+
+/* The three kinds of work: panes of coloured glass, set in lead like the ones in the mark. */
+.work .view {
+  display: grid;
+  padding: var(--bar) 0 var(--foot);
+}
+.panes {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.panes > li {
+  position: relative;
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 27vw);
+  align-items: center;
+  column-gap: 24px;
+  padding: 6px var(--side);
+  background: var(--pane);
+  color: var(--on);
+  transition: flex-grow 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.panes > li:is(:hover, :focus-within) {
+  flex-grow: 1.35;
+}
+.panes h3 {
+  font: 700 min(11.2vw, 20svh) / 1 var(--head);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+.panes a {
+  text-decoration: none;
+}
+/* The whole pane is the link; the two names in it lie on top. */
+.panes h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.panes h3 a:focus-visible {
+  outline: none;
+}
+.panes h3 a:focus-visible::after {
+  outline: 4px solid var(--on);
+  outline-offset: -10px;
+}
+.panes p {
+  font-size: 1.12em;
+  font-weight: 700;
+  margin-bottom: 0.5em;
+}
+.panes li li + li {
+  margin-top: 0.3em;
+}
+.panes li li a {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+}
+.panes li li a:hover {
+  text-decoration-thickness: 3px;
+}
+.panes li li span {
+  display: block;
+  line-height: 1.25;
 }
 
 /* Projects: a cover, and pages to the side of it. */
@@ -550,15 +643,20 @@ html:not(.paged, .fitting) .panel {
 .paged .track {
   height: 100%;
 }
-.paged .page.on :is(h1, h2, .copy, .track, .pager) {
+.paged .page.on :is(h1, h2, .copy, .panes, .track, .pager) {
   pointer-events: auto;
 }
 .paged .page:not(.near) .view {
   opacity: 0;
 }
-/* Every page has its own colour. While one turns into another, the ground shows it instead. */
-.paged:not(.turning) .panel {
+/* While one page turns into another, the ground shows their colours. At rest each page has its own
+   again, and nothing but plain colour is left behind it: browsers that tint their address bar to
+   match look at the backgrounds at the top of the page, and can't see into a canvas. */
+.paged:not(.turning) :is(.panel, .page.on:not(.project)) {
   background: var(--bg);
+}
+.paged:not(.turning) #ground {
+  visibility: hidden;
 }
 
 /* ---------- Under a finger: nothing scrolls, the pages follow the finger ---------- */
@@ -650,6 +748,28 @@ html:not(.paged, .fitting) .panel {
   }
   .hero .copy {
     padding-bottom: 12px;
+  }
+  .bar nav {
+    gap: 14px;
+  }
+  .panes > li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    row-gap: 0.5em;
+  }
+  .panes h3 {
+    font-size: min(15.5vw, 10svh);
+  }
+  .panes li ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+  }
+  .panes p {
+    margin-bottom: 0.35em;
+  }
+  .panes li li + li {
+    margin-top: 0;
   }
 
   /* Two lines, each as wide as the screen lets it be. */

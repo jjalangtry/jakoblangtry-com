@@ -1,10 +1,10 @@
 import type { SVGProps } from "react";
 
-// Flat drawings on a 100 by 100 sheet. BubbleSvg turns each shape into its own soft body.
-type Shape = SVGProps<SVGPathElement> & { gain?: number; round?: number };
+// Flat drawings on a 100 by 100 sheet. BubbleSvg inflates each one as a single body.
+type Shape = SVGProps<SVGPathElement> & { round?: number };
 
 /** A filled path. `round` fattens it and rounds its corners. */
-function P({ gain, round, fill, ...rest }: Shape) {
+function P({ round, fill, ...rest }: Shape) {
   return (
     <path
       fill={fill}
@@ -12,7 +12,6 @@ function P({ gain, round, fill, ...rest }: Shape) {
       strokeWidth={round ? round * 2 : undefined}
       strokeLinejoin="round"
       strokeLinecap="round"
-      data-gain={gain}
       {...rest}
     />
   );
@@ -29,25 +28,18 @@ const poly = (pts: number[][]) =>
 
 export const Note = () => (
   <Sheet>
-    <P
-      d="M31 30L85 16V64H78V38L38 48V76H31Z"
-      fill="#c6ea4b"
-      round={3.5}
-      gain={1.05}
-    />
+    <P d="M31 30L85 16V64H78V38L38 48V76H31Z" fill="#c6ea4b" round={3.5} />
     <ellipse
       rx="16"
       ry="12"
       transform="translate(23.5 77) rotate(-22)"
       fill="#6fd23c"
-      data-gain="1.15"
     />
     <ellipse
       rx="16"
       ry="12"
       transform="translate(70.5 66) rotate(-22)"
       fill="#ff5a4e"
-      data-gain="1.15"
     />
   </Sheet>
 );
@@ -122,7 +114,6 @@ export const Bird = () => (
       ])}
       fill="#fff6e2"
       round={4}
-      gain={0.85}
     />
     <P
       d={bird([
@@ -145,9 +136,8 @@ export const Bird = () => (
       ])}
       fill="#1257f0"
       round={2.8}
-      gain={0.95}
     />
-    <circle cx="64.8" cy="30.2" r="2.8" fill="#101014" data-gain="1.2" />
+    <circle cx="64.8" cy="30.2" r="2.8" fill="#101014" />
   </Sheet>
 );
 
@@ -169,28 +159,11 @@ export const Cards = () => (
       rx="5"
       transform="translate(55 46) rotate(13)"
       fill="#ffc928"
-      data-gain="0.55"
     />
     <g transform="translate(41 48) rotate(-9)">
-      <rect
-        x="-24"
-        y="-33"
-        width="48"
-        height="66"
-        rx="5"
-        fill="#ffffff"
-        data-gain="0.55"
-      />
-      <rect
-        x="-18.5"
-        y="-27.5"
-        width="37"
-        height="42"
-        rx="3"
-        fill="#86b6ff"
-        data-gain="0.4"
-      />
-      <P d={star} fill="#ffc928" round={2.2} gain={0.8} />
+      <rect x="-24" y="-33" width="48" height="66" rx="5" fill="#ffffff" />
+      <rect x="-18.5" y="-27.5" width="37" height="42" rx="3" fill="#86b6ff" />
+      <P d={star} fill="#ffc928" round={2.2} />
     </g>
     <path
       d="M81 82L91 92"
@@ -222,17 +195,8 @@ export const Pack = () => (
       d={poly([...zig(21, 79, 5, 3), ...zig(79, 21, 95, -3)])}
       fill="#ffc13b"
       round={0.6}
-      gain={0.3}
     />
-    <rect
-      x="20.4"
-      y="17"
-      width="59.2"
-      height="66"
-      rx="2"
-      fill="#123a8c"
-      data-gain="0.72"
-    />
+    <rect x="20.4" y="17" width="59.2" height="66" rx="2" fill="#123a8c" />
     {[11.2, 14.6, 85.4, 88.8].map((y) => (
       <path
         key={y}
@@ -241,10 +205,9 @@ export const Pack = () => (
         stroke="#ffe08a"
         strokeWidth="1.5"
         strokeLinecap="round"
-        data-gain="0.9"
       />
     ))}
-    <P d="M41 36V64L65 50Z" fill="#ffffff" round={5} gain={0.95} />
+    <P d="M41 36V64L65 50Z" fill="#ffffff" round={5} />
   </Sheet>
 );
 
@@ -257,28 +220,18 @@ export const Transceiver = () => (
         fill="none"
         stroke="#0fb3bd"
         strokeWidth="5.5"
-        data-gain="0.9"
       />
       <path
         d="M-40 7C-49 8 -47 31 -24 31S10 34 22 30"
         fill="none"
         stroke="#0fb3bd"
         strokeWidth="5.5"
-        data-gain="0.9"
       />
       <circle cx="30" cy="42" r="2.4" fill="#fffbe0" />
       <circle cx="22" cy="30" r="2.4" fill="#fffbe0" />
       <rect x="-42" y="-12.5" width="17" height="11" rx="2.5" fill="#1f5fe0" />
       <rect x="-42" y="1.5" width="17" height="11" rx="2.5" fill="#1f5fe0" />
-      <rect
-        x="22"
-        y="-12"
-        width="20"
-        height="24"
-        rx="2"
-        fill="#1f8a4c"
-        data-gain="0.5"
-      />
+      <rect x="22" y="-12" width="20" height="24" rx="2" fill="#1f8a4c" />
       {[-9, -6, -3, 0, 3, 6, 9].map((y) => (
         <path
           key={y}
@@ -288,32 +241,15 @@ export const Transceiver = () => (
           strokeWidth="1.6"
         />
       ))}
-      <rect
-        x="-28"
-        y="-16.5"
-        width="59"
-        height="33"
-        rx="3"
-        fill="#cfd8e4"
-        data-gain="0.6"
-      />
-      <rect
-        x="-19"
-        y="-9.5"
-        width="27"
-        height="19"
-        rx="2.5"
-        fill="#ffffff"
-        data-gain="0.45"
-      />
+      <rect x="-28" y="-16.5" width="59" height="33" rx="3" fill="#cfd8e4" />
+      <rect x="-19" y="-9.5" width="27" height="19" rx="2.5" fill="#ffffff" />
       <path
         d="M-13 -3.500H2M-13 2.500H-4"
         fill="none"
         stroke="#8a3207"
         strokeWidth="2.2"
-        data-gain="0.7"
       />
-      <circle cx="20" cy="-7.5" r="3.4" fill="#35d366" data-gain="1.1" />
+      <circle cx="20" cy="-7.5" r="3.4" fill="#35d366" />
     </g>
   </Sheet>
 );

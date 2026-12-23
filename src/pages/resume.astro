@@ -1,0 +1,60 @@
+---
+import "@/styles/lab86.css";
+import "@/styles/lab86-resume.css";
+import Resume from "@/components/lab86/Resume.tsx";
+import displayFont from "@/assets/lab86/fonts/cooper-medium.woff2?url";
+
+// Served as resume.lab86.io. The mirror in front of lab86.io asks for this page on that name.
+export const prerender = true;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const about =
+  "Résumé of Jakob Langtry, full-stack software engineer: software consultant at StatPearls and head of engineering at CardHunt.";
+---
+
+<!doctype html>
+<html lang="en" style="--bg: #17331b; --ink: #eaf6dd">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Jakob Langtry, résumé</title>
+    <meta name="description" content={about} />
+    <link rel="canonical" href="https://resume.lab86.io/" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content="https://resume.lab86.io/" />
+    <meta property="og:title" content="Jakob Langtry, résumé" />
+    <meta property="og:description" content={about} />
+    <meta
+      property="og:image"
+      content="https://lab86.io/lab86/logo/og.png?v=2"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#17331b" />
+    <link
+      rel="icon"
+      href={`${base}/lab86/logo/icon.svg?v=2`}
+      type="image/svg+xml"
+    />
+    <link rel="apple-touch-icon" href={`${base}/lab86/logo/icon-180.png`} />
+    <link rel="alternate" type="application/pdf" href="/resume.pdf" />
+    <link
+      rel="preload"
+      href={displayFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <noscript>
+      <style>
+        [data-real] > span {
+          -webkit-text-fill-color: currentcolor;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <Resume client:load />
+  </body>
+</html>

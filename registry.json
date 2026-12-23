@@ -114,7 +114,7 @@
       "name": "bubble-svg",
       "type": "registry:ui",
       "title": "Bubble SVG",
-      "description": "Inflates any flat SVG, shape by shape, keeping its own colours and gradients. Set movable to let people pick it up and throw it.",
+      "description": "Inflates any flat SVG into one soft body, keeping its own colours and gradients. Set movable to let people pick it up and throw it.",
       "registryDependencies": ["utils"],
       "files": [
         {

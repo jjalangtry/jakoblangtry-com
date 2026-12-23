@@ -14,11 +14,13 @@ import statpearlsNew from "@/assets/lab86/statpearls-new.webp";
 import statpearlsOld from "@/assets/lab86/statpearls-old.webp";
 import { Name } from "./Name";
 import { Bird, Cards, Mark, Note, Pack, Transceiver } from "./Objects";
+import { Split } from "./Split";
 import { DETAILS, type Detail } from "./details";
 import { usePages, type PageColors } from "./use-pages";
 
 const COLORS: PageColors[] = [
   { bg: "#cbe2b8", ink: "#163a19", soft: "#2f7a2c" },
+  { bg: "#1b1712", ink: "#fff3d6", soft: "#ffc94f" },
   {
     bg: "#2f3a1a",
     ink: "#f4f9de",
@@ -43,19 +45,21 @@ const COLORS: PageColors[] = [
 
 /** The bar at the bottom. The numbers are the pages above. */
 const INDEX: [page: number, id: string, name: string][] = [
-  [1, "music", "Music"],
-  [2, "albatross", "Albatross"],
-  [3, "statpearls", "StatPearls"],
-  [4, "cardhunt", "CardHunt"],
-  [5, "wethehobby", "WeTheHobby"],
-  [6, "precision", "Precision Optical"],
-  [7, "jakob", "Jakob"],
+  [2, "music", "Music"],
+  [3, "albatross", "Albatross"],
+  [4, "statpearls", "StatPearls"],
+  [5, "cardhunt", "CardHunt"],
+  [6, "wethehobby", "WeTheHobby"],
+  [7, "precision", "Precision Optical"],
+  [8, "jakob", "Jakob"],
 ];
 
 /** The colours of each page, then of the pages to the side of it. */
 const TONES: PageColors[][] = COLORS.map((cover, i) => [
   cover,
-  ...(DETAILS[INDEX[i - 1]?.[1]] ?? []).map((d) => ({ ...cover, ...d.tone })),
+  ...(DETAILS[INDEX.find(([page]) => page === i)?.[1] ?? ""] ?? []).map(
+    (d) => ({ ...cover, ...d.tone }),
+  ),
 ]);
 
 /** Each kind of work has its own lettering: Lab86 products bubble, consulting is inked, jobs are pixels. */
@@ -66,6 +70,7 @@ const LETTERING = {
 };
 type Role = keyof typeof LETTERING;
 const ROLES: (Role | null)[] = [
+  null,
   null,
   "Lab86",
   "Lab86",
@@ -132,8 +137,17 @@ export default function Home() {
         <a className="home" href="#top" aria-label="Lab86, back to the top">
           <Mark />
         </a>
+        <a
+          className="back"
+          href="#work"
+          hidden={!ROLES[at.near]}
+          aria-label="Back to all work"
+        >
+          <Chevron d="M12.5 4 6.5 10l6 6" />
+          All work
+        </a>
         <nav aria-label="Contact">
-          <a href="https://resume.jjalangtry.com">Résumé</a>
+          <a href="https://resume.lab86.io">Résumé</a>
           <a href="https://github.com/jjalangtry">GitHub</a>
           <a href="mailto:jakob@lab86.io">Email</a>
         </nav>
@@ -161,23 +175,39 @@ export default function Home() {
               </p>
               <p>
                 I’m also open to full-time software engineering roles.{" "}
-                <a href="https://resume.jjalangtry.com">Read my résumé</a> or{" "}
+                <a href="https://resume.lab86.io">Read my résumé</a> or{" "}
                 <a href="mailto:jakob@lab86.io">email me</a>.
               </p>
+              <Button asChild className="go">
+                <a href="#work">See my work</a>
+              </Button>
             </div>
           </div>
         </section>
 
+        <section
+          className="page work"
+          id="work"
+          data-page
+          style={vars(COLORS[1])}
+          aria-labelledby="work-t"
+        >
+          <div className="view">
+            <h2 id="work-t" className="sr-only">
+              Choose a kind of work
+            </h2>
+            <Split show={shown(1)} />
+          </div>
+        </section>
+
         <Project
-          {...project(1, "music", "Music")}
+          {...project(2, "music", "Music")}
           charm={
             <BubbleSvg
-              layered
               movable
-              show={shown(1)}
+              show={shown(2)}
               delay={0.35}
-              stagger={0.16}
-              ground={COLORS[1].bg}
+              ground={COLORS[2].bg}
             >
               <Note />
             </BubbleSvg>
@@ -211,15 +241,13 @@ export default function Home() {
         </Project>
 
         <Project
-          {...project(2, "albatross", "Albatross")}
+          {...project(3, "albatross", "Albatross")}
           charm={
             <BubbleSvg
-              layered
               movable
-              show={shown(2)}
+              show={shown(3)}
               delay={0.35}
-              stagger={0.09}
-              ground={COLORS[2].bg}
+              ground={COLORS[3].bg}
             >
               <Bird />
             </BubbleSvg>
@@ -252,21 +280,20 @@ export default function Home() {
         </Project>
 
         <Project
-          {...project(3, "statpearls", "StatPearls")}
+          {...project(4, "statpearls", "StatPearls")}
           stage={
             <div className="rebuild">
               <BubbleSvg
                 movable
                 markup={statpearlsLogo}
                 label="StatPearls logo"
-                show={shown(3)}
+                show={shown(4)}
                 delay={0.2}
-                stagger={0.045}
-                ground={COLORS[3].bg}
+                ground={COLORS[4].bg}
               />
               <div className="proof" data-fade>
                 <Compare
-                  show={shown(3)}
+                  show={shown(4)}
                   width={1440}
                   height={900}
                   label="How much of the old StatPearls home page to show"
@@ -284,7 +311,7 @@ export default function Home() {
           }
           more="My part in it"
         >
-          <p className="when">Software engineer, June 2026 to now</p>
+          <p className="when">Software consultant, June 2026 to now</p>
           <p className="lead">
             StatPearls publishes medical reference articles and continuing
             education. It trusted a team of four with rewriting the whole
@@ -320,16 +347,14 @@ export default function Home() {
         </Project>
 
         <Project
-          {...project(4, "cardhunt", "CardHunt")}
+          {...project(5, "cardhunt", "CardHunt")}
           stage={
             <BubbleSvg
-              layered
               movable
               className="object"
-              show={shown(4)}
+              show={shown(5)}
               delay={0.1}
-              stagger={0.12}
-              ground={COLORS[4].bg}
+              ground={COLORS[5].bg}
             >
               <Cards />
             </BubbleSvg>
@@ -337,7 +362,7 @@ export default function Home() {
           more="How it runs"
           go={<Go href="https://cardhunt.ai">Visit cardhunt.ai</Go>}
         >
-          <p className="when">DevOps engineer, March 2026 to now</p>
+          <p className="when">Head of engineering, March 2026 to now</p>
           <p className="lead">
             CardHunt searches sports and Pokémon cards across marketplaces so
             collectors can compare prices. I own how it gets deployed.
@@ -362,16 +387,14 @@ export default function Home() {
         </Project>
 
         <Project
-          {...project(5, "wethehobby", "WeTheHobby")}
+          {...project(6, "wethehobby", "WeTheHobby")}
           stage={
             <BubbleSvg
-              layered
               movable
               className="object"
-              show={shown(5)}
+              show={shown(6)}
               delay={0.1}
-              stagger={0.12}
-              ground={COLORS[5].bg}
+              ground={COLORS[6].bg}
             >
               <Pack />
             </BubbleSvg>
@@ -395,16 +418,14 @@ export default function Home() {
         </Project>
 
         <Project
-          {...project(6, "precision", "Precision Optical")}
+          {...project(7, "precision", "Precision Optical")}
           stage={
             <BubbleSvg
-              layered
               movable
               className="object"
-              show={shown(6)}
+              show={shown(7)}
               delay={0.1}
-              stagger={0.09}
-              ground={COLORS[6].bg}
+              ground={COLORS[7].bg}
             >
               <Transceiver />
             </BubbleSvg>
@@ -433,12 +454,12 @@ export default function Home() {
           className="page me"
           id="jakob"
           data-page
-          style={vars(COLORS[7])}
+          style={vars(COLORS[8])}
           aria-labelledby="jakob-t"
         >
           <div className="view">
             <h2 id="jakob-t" aria-label="Jakob Langtry">
-              <Name show={shown(7)} bubble="#6fc257" stagger={0.065}>
+              <Name show={shown(8)} bubble="#6fc257" stagger={0.065}>
                 Jakob Langtry
               </Name>
             </h2>
@@ -472,7 +493,7 @@ export default function Home() {
                   </Button>
                 </li>
                 <li>
-                  <a href="https://resume.jjalangtry.com">Résumé</a>
+                  <a href="https://resume.lab86.io">Résumé</a>
                 </li>
                 <li>
                   <a href="https://linkedin.com/in/jjalangtry">LinkedIn</a>

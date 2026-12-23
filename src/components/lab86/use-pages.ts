@@ -119,6 +119,7 @@ export function usePages(
     let dir = 1;
     let last = 0;
     let raf = 0;
+    let settling = 0;
     let current = -1;
     let tone: PageColors | undefined;
 
@@ -281,6 +282,20 @@ export function usePages(
       });
     }
 
+    /** Once everything is still, the address names the page on screen, to share or reload. */
+    function address() {
+      if (!paged || swipe || !root.classList.contains("settled")) return;
+      if (target !== Math.round(target)) return;
+      const { el, panels, side } = pages[current];
+      const id = panels[side]?.id || (current ? el.id : "");
+      if (location.hash.slice(1) !== id)
+        history.replaceState(
+          history.state,
+          "",
+          id ? `#${id}` : location.pathname + location.search,
+        );
+    }
+
     function drawGround(a: PageColors, b: PageColors, t: number) {
       g.fillStyle = a.bg;
       g.fillRect(0, 0, vw, vh);
@@ -337,6 +352,8 @@ export function usePages(
       }
       const near = Math.round(prog);
       setCurrent(near);
+      clearTimeout(settling);
+      settling = window.setTimeout(address, 300);
       if (!paged) return publish({ near });
 
       const lo = Math.min(Math.floor(prog), pages.length - 1);
@@ -550,7 +567,7 @@ export function usePages(
       if (!el || i < 0) return;
       go(i, Math.max(0, pages[i].panels.indexOf(el.closest(".panel")!)), now);
     };
-    const address = () => visit();
+    const follows = () => visit();
     // The address may already be the one that was clicked, so listen to the click as well.
     const click = (e: MouseEvent) => {
       const a = (e.target as Element).closest?.('a[href^="#"]');
@@ -586,7 +603,7 @@ export function usePages(
       [window, "resize", resize],
       [window, "wheel", wheel],
       [window, "keydown", key],
-      [window, "hashchange", address],
+      [window, "hashchange", follows],
       [document, "click", click],
       [document, "pointerdown", start],
       [document, "pointermove", follow],
@@ -622,6 +639,7 @@ export function usePages(
       cancelAnimationFrame(raf);
       clearTimeout(timer);
       clearTimeout(quiet);
+      clearTimeout(settling);
       io.disconnect();
       pages.forEach((p, i) => p.track?.removeEventListener("scroll", slide[i]));
       for (const [who, what, f] of on) who.removeEventListener(what, f);

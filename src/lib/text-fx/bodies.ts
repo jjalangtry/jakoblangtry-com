@@ -56,8 +56,6 @@ export interface BodyScene {
   shadow?: number;
   /** draw them flat, with an outline in this colour, instead of blown up */
   flat?: [number, number, number];
-  /** bodies lie on top of each other and cast shadows on the ones below */
-  layered?: boolean;
   /** how wide a dent the pointer makes, relative to `size` */
   dent?: number;
   /** how long one body takes to form, in seconds */
@@ -189,11 +187,9 @@ export async function bodies(
       () => {
         const layers = scene.flat
           ? all.map((_, i) => [i, true] as const)
-          : scene.layered
-            ? all.flatMap((_, i) => [[i, false] as const, [i, true] as const])
-            : [false, true].flatMap((lit) =>
-                all.map((_, i) => [i, lit] as const),
-              );
+          : [false, true].flatMap((lit) =>
+              all.map((_, i) => [i, lit] as const),
+            );
         for (const [i, lit] of layers) {
           const b = all[i];
           const l = look[i];
