@@ -43,6 +43,9 @@ const COLORS: PageColors[] = [
   { bg: "#17331b", ink: "#eaf6dd", soft: "#a4d68e" },
 ];
 
+/** The same page as resume.lab86.io, which can take its place once that name exists. */
+const RESUME = "/resume";
+
 /** The bar at the bottom. The numbers are the pages above. */
 const INDEX: [page: number, id: string, name: string][] = [
   [2, "music", "Music"],
@@ -147,7 +150,7 @@ export default function Home() {
           All work
         </a>
         <nav aria-label="Contact">
-          <a href="https://resume.lab86.io">Résumé</a>
+          <a href={RESUME}>Résumé</a>
           <a href="https://github.com/jjalangtry">GitHub</a>
           <a href="mailto:jakob@lab86.io">Email</a>
         </nav>
@@ -175,7 +178,7 @@ export default function Home() {
               </p>
               <p>
                 I’m also open to full-time software engineering roles.{" "}
-                <a href="https://resume.lab86.io">Read my résumé</a> or{" "}
+                <a href={RESUME}>Read my résumé</a> or{" "}
                 <a href="mailto:jakob@lab86.io">email me</a>.
               </p>
               <Button asChild className="go">
@@ -493,7 +496,7 @@ export default function Home() {
                   </Button>
                 </li>
                 <li>
-                  <a href="https://resume.lab86.io">Résumé</a>
+                  <a href={RESUME}>Résumé</a>
                 </li>
                 <li>
                   <a href="https://linkedin.com/in/jjalangtry">LinkedIn</a>
