@@ -144,6 +144,7 @@ const HEX="0123456789ABCDEF",SYM="GHJLMNPQRTUVWXYZ",STORE="coordinates-cache-she
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let st={r:{},b:{},q:{},notes:"",cn:"",cw:""};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(STORE)||"{}"))}catch(e){}
+{const h=new URLSearchParams(location.hash.slice(1));for(const [k,i] of [["n","#cn"],["w","#cw"]]){const v=(h.get(k)||"").toUpperCase();if(/^[GHJLMNPQRTUVWXYZ]{1,7}$/.test(v))$(i).value=v}}
 const preset={cn:$("#cn").value,cw:$("#cw").value};
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}};
 const key=()=>{const m={};for(const k in st.r)if(st.r[k]==="o")m[k[0]]=HEX.indexOf(k[1]);return m};
