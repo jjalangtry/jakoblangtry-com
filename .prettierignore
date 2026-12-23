@@ -3,3 +3,4 @@ node_modules
 coverage
 test-results
 public/env.js
+public/coordinates-cache

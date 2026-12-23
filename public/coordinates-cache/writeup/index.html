@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Coordinates Cache: cache page write-up</title><style>
+body{margin:0 auto;max-width:760px;padding:28px 20px 60px;font:16px/1.55 system-ui,sans-serif;color:#1c2422;background:#fff;color-scheme:light}
+h1{margin:0 0 4px}h2{font-size:16px;margin:0 0 6px}pre{font:15px/1.3 ui-monospace,Menlo,monospace;overflow-x:auto;background:#eef2ef;padding:14px}
+section{margin:20px 0}textarea{box-sizing:border-box;width:100%;font:14px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #5d6966;border-radius:6px}
+button{font:inherit;padding:7px 16px;border:1px solid #1c2422;border-radius:6px;background:#fff;cursor:pointer}.pv{border-top:2px solid #1c2422;margin-top:36px;padding-top:20px}</style>
+<h1>Cache page write-up</h1><p>Copy each field into the cache page. A preview of the description is at the bottom.</p><section><h2>Cache name</h2><textarea readonly rows="1">Coordinates Cache</textarea><button>Copy</button></section><section><h2>Cache type</h2><textarea readonly rows="1">Mystery Cache</textarea><button>Copy</button></section><section><h2>Difficulty (suggested)</h2><textarea readonly rows="1">4.5</textarea><button>Copy</button></section><section><h2>Hint field (the site scrambles it for you)</h2><textarea readonly rows="1">First subtraction, far right: what is any number minus itself? Then do the second subtraction, second column from the right.</textarea><button>Copy</button></section><section><h2>Description (paste as HTML)</h2><textarea readonly rows="18">&lt;p&gt;This cache is not at the posted coordinates. The real location is below, written in letters.&lt;/p&gt;
+
+&lt;p&gt;Someone did a long division in base 16 and swapped every digit for a letter. Work out which letter stands for which digit, and the same key will turn the two lines at the bottom into coordinates.&lt;/p&gt;
+
+&lt;h3&gt;The puzzle&lt;/h3&gt;
+&lt;pre&gt;
+        ????????
+      ----------
+LGWUQ ) GVLHRHNP
+       -ULMPR
+        =====
+         YGLXH
+        -PHXJW
+         =====
+          PVJMN
+         -ULMPR
+          =====
+          VHVJHP
+         -VYZZGT
+          ======
+          ??????
+
+base: 16
+symbols: GHJLMNPQRTUVWXYZ
+difficulty: hard
+&lt;/pre&gt;
+
+&lt;ul&gt;
+&lt;li&gt;Each of the 16 letters stands for a different base-16 digit (0 to 9, then A to F for ten to fifteen).&lt;/li&gt;
+&lt;li&gt;The ? marks hide the quotient and the remainder. The number of ? marks is not a clue.&lt;/li&gt;
+&lt;li&gt;There is exactly one solution, and you can reach it with pencil and paper. You do not need to write a program.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h3&gt;The coordinates&lt;/h3&gt;
+&lt;pre&gt;
+North: [N letters go here]
+West:  [W letters go here]
+&lt;/pre&gt;
+
+&lt;ol&gt;
+&lt;li&gt;Change each letter to its base-16 digit. Do each line separately.&lt;/li&gt;
+&lt;li&gt;Convert each base-16 number to an ordinary decimal number.&lt;/li&gt;
+&lt;li&gt;Add zeros at the front if you need them, until North has 7 digits and West has 8.&lt;/li&gt;
+&lt;li&gt;Split them up: North is dd mm.mmm and West is ddd mm.mmm.&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;h3&gt;Helpful hints&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Make a grid of the 16 letters against the 16 digits and cross things off as you go.&lt;/li&gt;
+&lt;li&gt;Work each subtraction from right to left. A borrow is worth 16, not 10.&lt;/li&gt;
+&lt;li&gt;No number starts with 0, so every letter that begins a line is not 0.&lt;/li&gt;
+&lt;li&gt;Look for a letter that appears twice in the same column. The first two subtractions each have a useful one.&lt;/li&gt;
+&lt;li&gt;If the leftmost column of a subtraction leaves nothing below it, compare the two letters there. They are closer than they look.&lt;/li&gt;
+&lt;li&gt;Check your key by redoing the whole division before you head out.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;Everything you need is on this page. If you want one, there is an optional solving sheet you can print or fill in online, with no account needed: &lt;a href=&quot;https://lab86.io/coordinates-cache/&quot;&gt;https://lab86.io/coordinates-cache/&lt;/a&gt;&lt;/p&gt;
+</textarea><button>Copy</button></section>
+<div class="pv"><h1>Coordinates Cache</h1><p>This cache is not at the posted coordinates. The real location is below, written in letters.</p>
+
+<p>Someone did a long division in base 16 and swapped every digit for a letter. Work out which letter stands for which digit, and the same key will turn the two lines at the bottom into coordinates.</p>
+
+<h3>The puzzle</h3>
+<pre>
+        ????????
+      ----------
+LGWUQ ) GVLHRHNP
+       -ULMPR
+        =====
+         YGLXH
+        -PHXJW
+         =====
+          PVJMN
+         -ULMPR
+          =====
+          VHVJHP
+         -VYZZGT
+          ======
+          ??????
+
+base: 16
+symbols: GHJLMNPQRTUVWXYZ
+difficulty: hard
+</pre>
+
+<ul>
+<li>Each of the 16 letters stands for a different base-16 digit (0 to 9, then A to F for ten to fifteen).</li>
+<li>The ? marks hide the quotient and the remainder. The number of ? marks is not a clue.</li>
+<li>There is exactly one solution, and you can reach it with pencil and paper. You do not need to write a program.</li>
+</ul>
+
+<h3>The coordinates</h3>
+<pre>
+North: [N letters go here]
+West:  [W letters go here]
+</pre>
+
+<ol>
+<li>Change each letter to its base-16 digit. Do each line separately.</li>
+<li>Convert each base-16 number to an ordinary decimal number.</li>
+<li>Add zeros at the front if you need them, until North has 7 digits and West has 8.</li>
+<li>Split them up: North is dd mm.mmm and West is ddd mm.mmm.</li>
+</ol>
+
+<h3>Helpful hints</h3>
+<ul>
+<li>Make a grid of the 16 letters against the 16 digits and cross things off as you go.</li>
+<li>Work each subtraction from right to left. A borrow is worth 16, not 10.</li>
+<li>No number starts with 0, so every letter that begins a line is not 0.</li>
+<li>Look for a letter that appears twice in the same column. The first two subtractions each have a useful one.</li>
+<li>If the leftmost column of a subtraction leaves nothing below it, compare the two letters there. They are closer than they look.</li>
+<li>Check your key by redoing the whole division before you head out.</li>
+</ul>
+
+<p>Everything you need is on this page. If you want one, there is an optional solving sheet you can print or fill in online, with no account needed: <a href="https://lab86.io/coordinates-cache/">https://lab86.io/coordinates-cache/</a></p>
+</div>
+<script>document.querySelectorAll("section").forEach(s=>s.querySelector("button").onclick=async e=>{const t=s.querySelector("textarea");t.select();
+try{await navigator.clipboard.writeText(t.value)}catch(_){document.execCommand("copy")}e.target.textContent="Copied"})</script></html>
