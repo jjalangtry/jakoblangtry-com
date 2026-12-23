@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Two caches for Tree</title>
+<style>
+@font-face{font-family:Overpass;src:url(overpass.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Overpass Mono";src:url(overpass-mono.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--ink:#17262f;--soft:#4c606c;--blue:#2c719f;--line:#b9d3e3;--ice:#eef6fa;--red:#c22f2a;--wood:#e3eedd;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.55 Overpass,"Helvetica Neue",sans-serif}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(30px,5vw,46px)}h3{font-size:23px;margin-bottom:8px}
+p{margin:0 0 14px;max-width:62ch}a{color:var(--blue)}
+button,.btn{font:700 17px/1.2 Overpass,sans-serif;color:#fff;background:var(--ink);border:2px solid var(--ink);border-radius:5px;padding:12px 20px 10px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:var(--blue);border-color:var(--blue)}
+.alt{background:#fff;color:var(--ink)}.alt:hover{background:var(--ice);color:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* map */
+.hero{position:relative;height:100svh;min-height:600px;padding:18px;background:#fff}
+.neat{position:relative;height:100%;border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:4px;overflow:hidden;cursor:crosshair}
+.neat canvas{position:absolute;inset:0;width:100%;height:100%}
+.title{position:absolute;left:0;bottom:0;background:#fff;border:solid var(--ink);border-width:2px 2px 0 0;padding:28px 34px 26px;width:min(590px,100%);cursor:default}
+.title h1{font-size:clamp(38px,6.2vw,66px);font-weight:900;margin-bottom:14px}
+.title p{margin-bottom:18px}
+.pin{position:absolute;width:0;height:0;pointer-events:none;transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1)}
+.pin b{position:absolute;left:-17px;top:-45px;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--red);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--ink)}
+.pin i{position:absolute;left:-17px;top:-45px;width:34px;line-height:37px;text-align:center;color:#fff;font:800 17px/37px Overpass,sans-serif}
+.pin span{position:absolute;left:24px;top:-43px;white-space:nowrap;background:#fff;border:1.5px solid var(--ink);padding:4px 9px 2px;font:600 13px/1.35 "Overpass Mono",monospace}
+.pin.flip span{left:auto;right:24px}
+/* sections */
+main>section{padding:clamp(52px,8vw,96px) clamp(20px,5vw,64px);max-width:1200px;margin:0 auto}
+.lead{margin-top:16px;font-size:20px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:40px 64px;align-items:center;margin-top:30px}
+pre{font:600 clamp(17px,2.3vw,24px)/1.28 "Overpass Mono",monospace;margin:0 0 20px;padding:26px;background:var(--ice);overflow-x:auto}
+/* padlock */
+.lock{width:300px;margin:0 auto;padding-top:118px;position:relative}
+.shackle{position:absolute;top:14px;left:62px;width:176px;height:150px;border:26px solid #8796a0;border-bottom:0;border-radius:90px 90px 0 0;transition:transform .55s cubic-bezier(.3,1.5,.5,1);transform-origin:calc(100% - 13px) 100%}
+.open .shackle{transform:translateY(-34px) rotate(16deg)}
+.body{position:relative;background:var(--red);border-radius:14px;padding:26px 24px 24px;box-shadow:inset 0 -10px 0 #9c221e}
+.dials{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dial{background:#fff;border-radius:7px;overflow:hidden;text-align:center}
+.dial button{display:block;width:100%;border:0;border-radius:0;background:#dfe7ec;color:var(--ink);padding:9px 0 5px;font-size:15px}
+.dial button:hover{background:var(--line)}
+.dial output{display:block;font:700 46px/68px "Overpass Mono",monospace}
+.lockmsg{text-align:center;margin:18px auto 0;min-height:3.2em}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+/* kits */
+.band{background:var(--ice);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.band>section{padding:clamp(52px,8vw,96px) clamp(20px,5vw,64px);max-width:1200px;margin:0 auto}
+label{display:block;font-weight:700;margin-bottom:5px}
+input[type=text]{font:600 21px/1.2 "Overpass Mono",monospace;width:100%;padding:12px 12px 9px;border:2px solid var(--ink);border-radius:5px;background:#fff;color:var(--ink)}
+input::placeholder{color:#71828c;font-weight:400}
+.step{margin-top:38px;max-width:800px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+.letters{border:2px solid var(--ink);background:#fff;padding:20px 24px 16px;margin:18px 0;font:700 clamp(23px,4.6vw,38px)/1.45 "Overpass Mono",monospace;letter-spacing:.14em}
+.letters small{display:inline-block;width:5.4em;font:700 16px Overpass,sans-serif;letter-spacing:0;color:var(--soft)}
+.msg{min-height:1.6em;font-weight:600}.bad{color:var(--red)}
+.copies{list-style:none;margin:20px 0 0;padding:0;border-top:1.5px solid var(--ink)}
+.copies li{display:flex;gap:16px;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1.5px solid var(--line)}
+.copies button,.copies .btn{flex:none;padding:9px 15px 7px;font-size:15.5px}
+.copies b{display:block}.copies span span{color:var(--soft);font-size:16px}
+.checks{list-style:none;padding:0;margin:26px 0 0;max-width:820px}
+.checks label{display:flex;gap:15px;font-weight:400;margin:0;padding:13px 0;border-bottom:1.5px solid var(--line);cursor:pointer}
+.checks input{flex:none;width:23px;height:23px;margin:2px 0 0;accent-color:var(--blue)}
+.checks b{font-weight:800}.checks input:checked+span{color:var(--soft)}
+.end{padding-bottom:110px!important}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.hero{padding:10px}.title{padding:22px 20px}.pair{grid-template-columns:1fr}body{font-size:17px}.copies li{align-items:flex-start}.neat{outline-offset:2px}.pin span{font-size:11.5px}pre{padding:18px}.lock{margin-top:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="hero"><div class="neat" id="map"><canvas aria-hidden="true"></canvas>
+<div class="pin" id="p1"><b></b><i>1</i><span>The Locked Cache<br>N __ __.___ W ___ __.___</span></div>
+<div class="pin" id="p2"><b></b><i>2</i><span>The Coordinates Cache<br>N __ __.___ W ___ __.___</span></div>
+<div class="title"><h1>Two caches that aren&rsquo;t anywhere yet</h1>
+<p>Tree, the puzzles are made and the pages are written. The only thing missing is where they go, and that part is yours. Tap the map to move the pins around.</p>
+<a class="btn" href="#lock">Open the first one</a></div></div></div>
+<main>
+<section id="lock"><h2>First, the lock</h2>
+<p class="lead">Every digit in this long division was swapped for a letter. Work out the three-digit answer on top, and it opens the padlock. The second cache is inside.</p>
+<div class="two"><div><pre>       ??????
+     --------
+WYRT ) JTYLHY
+      -ALJA
+       ====
+       WUJJH
+      - RYAT
+       =====
+        WHUPY
+       -WWWYP
+        =====
+        ?????</pre>
+<div class="row"><a class="btn alt" href="https://lab86.io/locked-cache/worksheet" target="_blank" rel="noopener">Solve on a worksheet</a><button class="alt" id="skip1">Just open it</button></div></div>
+<div><div class="lock" id="padlock"><div class="shackle"></div><div class="body"><div class="dials" id="dials"></div></div></div>
+<p class="lockmsg" id="lockmsg" role="status">Turn the dials.</p></div></div></section>
+</main>
+
+<div id="inside" hidden>
+<div class="band"><section id="one" tabindex="-1"><h2>The Locked Cache is yours</h2>
+<p class="lead">The real padlock opens at <b id="combo"></b>. Finders get the puzzle you just opened, and the lock on the container does the rest.</p>
+<ul class="copies">
+<li><span><b>Cache page description</b><span>Paste it in with the editor&rsquo;s Source button</span></span><button data-copy="d1">Copy</button></li>
+<li><span><b>Hint</b><span id="h1"></span></span><button data-copy="h1">Copy</button></li>
+<li><span><b>Note for the reviewer</b><span>Has the solution in it. It gets deleted when the cache is published</span></span><button data-copy="r1">Copy</button></li>
+<li><span><b>What finders see</b><span>The page, worksheet and hints</span></span><a class="btn alt" href="https://lab86.io/locked-cache/" target="_blank" rel="noopener">Look</a></li>
+</ul></section></div>
+
+<main><section id="two"><h2>And inside, the Coordinates Cache</h2>
+<p class="lead">This one hides a place. Sixteen letters stand for the sixteen digits of base 16. Finders crack the division, then use the same letters to read where your cache is.</p>
+<div class="two"><pre>        ????????
+      ----------
+LGWUQ ) GVLHRHNP
+       -ULMPR
+        =====
+         YGLXH
+        -PHXJW
+         =====
+          PVJMN
+         -ULMPR
+          =====
+          VHVJHP
+         -VYZZGT
+          ======
+          ??????</pre>
+<div><h3>Get the key</h3><p>Solve it on the sheet and the key comes back here by itself, in the same browser. It is a hard one, so there is no shame in the second button.</p>
+<div class="row"><a class="btn" href="https://lab86.io/coordinates-cache/" target="_blank" rel="noopener">Open the solving sheet</a><button class="alt" id="skip2">Just give me the key</button></div>
+<div style="margin-top:22px"><label for="key">Letters for 0 1 2 3 4 5 6 7 8 9 A B C D E F, in that order</label><input type="text" id="key" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="16 letters"></div>
+<p class="msg" id="keymsg" role="status"></p></div></div>
+
+<div class="step" id="enc" hidden><h3>Put your spot into the puzzle</h3>
+<p>Type the coordinates you took at the hiding place, with three decimals. They stay in this browser.</p>
+<div class="pair"><div><label for="n">North</label><input type="text" id="n" inputmode="text" autocomplete="off" placeholder="dd mm.mmm"></div>
+<div><label for="w">West</label><input type="text" id="w" inputmode="text" autocomplete="off" placeholder="ddd mm.mmm"></div></div>
+<p class="msg" id="cmsg" role="status"></p>
+<div id="done" hidden><div class="letters"><small>North</small><span id="ln"></span><br><small>West</small><span id="lw"></span></div>
+<ul class="copies">
+<li><span><b>Cache page description</b><span>Your letters are already in it</span></span><button data-copy="d2">Copy</button></li>
+<li><span><b>Hint</b><span id="h2"></span></span><button data-copy="h2">Copy</button></li>
+<li><span><b>Note for the reviewer</b><span>Has the solution and the real spot in it. It gets deleted when the cache is published</span></span><button data-copy="r2">Copy</button></li>
+<li><span><b>Solving sheet with your letters</b><span>To print, or to send to someone</span></span><a class="btn alt" id="sheet" target="_blank" rel="noopener">Open</a></li>
+</ul></div></div></section></main>
+
+<div class="band"><section id="hide" class="end"><h2>Now go and hide them</h2>
+<p class="lead">Do this once for each cache. Your ticks are saved in this browser.</p>
+<ul class="checks" id="checks"><li><label><input type="checkbox" id="c0"><span><b>Pick the spot.</b> At least 528 feet from any other cache. Stay off railroad property and away from schools, highway bridges and dams.</span></label></li><li><label><input type="checkbox" id="c1"><span><b>Ask if the spot is free.</b> Other puzzles have hidden finals that the map does not show. Submit a cache page called &quot;Coordinate Check&quot; with the reviewer note &quot;Do not publish, this is a coordinate check.&quot;</span></label></li><li><label><input type="checkbox" id="c2"><span><b>Get permission.</b> Ask whoever owns or manages the land and write down their name. New York state parks need a permit from the park manager. State forest land needs your name and address on the cache.</span></label></li><li><label><input type="checkbox" id="c3"><span><b>Pack the container.</b> Log sheet, pencil and finder note, all in a zip bag. For the Locked Cache, set the padlock and open it a few times before you leave.</span></label></li><li><label><input type="checkbox" id="c4"><span><b>Hide it.</b> Do not bury it. Take the coordinates while you are standing there, because it has to be in place before you submit.</span></label></li><li><label><input type="checkbox" id="c5"><span><b>Make the cache page.</b> Choose Mystery Cache and paste in the description. If the posted coordinates are not the real spot, keep them less than 2 miles away and add the real spot as a hidden Final Location.</span></label></li><li><label><input type="checkbox" id="c6"><span><b>Turn on the solution checker.</b> It is a tick box in the description step. It suits the Coordinates Cache best.</span></label></li><li><label><input type="checkbox" id="c7"><span><b>Submit it for review.</b> Paste in the reviewer note and fill in the blanks. Review usually starts within a week, and takes longer around holidays.</span></label></li><li><label><input type="checkbox" id="c8"><span><b>Look after it.</b> Visit now and then, and fix anything finders report. It needs to stay out for at least three months.</span></label></li></ul>
+<p style="margin-top:28px">The full rules are in the <a href="https://www.geocaching.com/play/guidelines" target="_blank" rel="noopener">geocaching.com hiding guidelines</a>.</p>
+<p style="margin-top:34px;font-size:23px;font-weight:800">Merry Christmas, Tree.<br>Jakob</p></section></div>
+</div>
+<textarea id="cb" aria-hidden="true" tabindex="-1" style="position:fixed;left:-999px"></textarea>
+<script>
+// Winter topographic map: blue contours on white, the way survey maps draw snow and ice.
+function drawMap(cv,{seed=7,animate=true,labels=true,scale=1}={}){
+  const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(devicePixelRatio||1,2)*scale;cv.width=w*dpr;cv.height=h*dpr;
+  const g=cv.getContext("2d"),s=7,nx=Math.ceil(w/s)+1,ny=Math.ceil(h/s)+1;
+  const rnd=(a,b)=>{let n=Math.imul(a,374761393)+Math.imul(b,668265263)+Math.imul(seed,1274126177);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+  const sm=t=>t*t*(3-2*t),noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=sm(x-i),v=sm(y-j);
+    return(rnd(i,j)*(1-u)+rnd(i+1,j)*u)*(1-v)+(rnd(i,j+1)*(1-u)+rnd(i+1,j+1)*u)*v};
+  const f=new Float32Array(nx*ny);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i*s/230,y=j*s/230;f[j*nx+i]=noise(x,y)*.62+noise(x*2.1+9,y*2.1+4)*.27+noise(x*4.3,y*4.3)*.11}
+  const N=26,lv=k=>.12+k*.76/N,img=()=>{const p=2,W=Math.ceil(w/p),H=Math.ceil(h/p),o=document.createElement("canvas");o.width=W;o.height=H;const c=o.getContext("2d"),d=c.createImageData(W,H),wet=lv(5),wood=lv(12);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*p/s,Y=y*p/s,i=Math.min(X|0,nx-2),j=Math.min(Y|0,ny-2),u=X-i,v=Y-j,q=j*nx+i;
+      const z=(f[q]*(1-u)+f[q+1]*u)*(1-v)+(f[q+nx]*(1-u)+f[q+nx+1]*u)*v,C=z<wet?[207,229,243]:z<wood?[227,238,221]:[255,255,255];d.data.set([...C,255],(y*W+x)*4)}
+    c.putImageData(d,0,0);g.setTransform(dpr,0,0,dpr,0,0);g.drawImage(o,0,0,W*p,H*p)};
+  const line=k=>{const L=lv(k),big=k%5===0;g.beginPath();
+    for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=f[j*nx+i],b=f[j*nx+i+1],c=f[(j+1)*nx+i+1],d=f[(j+1)*nx+i],q=[];
+      const e=(p,r,x1,y1,x2,y2)=>{if(p<L!==r<L){const t=(L-p)/(r-p);q.push([(x1+(x2-x1)*t)*s,(y1+(y2-y1)*t)*s])}};
+      e(a,b,i,j,i+1,j);e(b,c,i+1,j,i+1,j+1);e(c,d,i+1,j+1,i,j+1);e(d,a,i,j+1,i,j);
+      for(let n=0;n+1<q.length;n+=2){g.moveTo(...q[n]);g.lineTo(...q[n+1])}}
+    g.strokeStyle=big?"#4d8fbd":"#94c0dc";g.lineWidth=big?1.5:.8;g.stroke()};
+  img();
+  if(!animate){for(let k=0;k<N;k++)line(k);return}
+  let k=0;const t0=performance.now();(function step(t){const to=Math.min(N,Math.floor((t-t0)/45));for(;k<to;k++)line(k);if(k<N)requestAnimationFrame(step)})(t0);
+}
+
+// Exhaustive letter-division solver. The page holds no answers: it works them out when asked.
+const P1={b:10,div:"WYRT",dvd:"JTYLHY",rows:["JTYL","WUJJH","WHUPY"],prods:["ALJA","RYAT","WWWYP"],sym:"AHJLPRTUWY"};
+const P2={b:16,div:"LGWUQ",dvd:"GVLHRHNP",rows:["GVLHR","YGLXH","PVJMN","VHVJHP"],prods:["ULMPR","PHXJW","ULMPR","VYZZGT"],sym:"GHJLMNPQRTUVWXYZ"};
+function put(s,word,v,b){let m=s.m,u=s.u;if(v>=b**word.length||v<b**(word.length-1))return null;
+  for(let i=word.length-1;i>=0;i--){const c=word.charCodeAt(i)-65,x=v%b;v=(v-x)/b;
+    if(m[c]>=0){if(m[c]!==x)return null}else{if(u>>x&1)return null;if(m===s.m)m=m.slice();m[c]=x;u|=1<<x}}
+  return{m,u}}
+function solve(P){const{b,div,dvd,rows,prods}=P,n=prods.length,out=[],zero={m:new Int8Array(26).fill(-1),u:0};
+  const finish=(s,d,qs)=>{const q=qs.reduce((a,x)=>a*b+x,0);
+    for(let r=0;r<d;r++){const D=q*d+r;let t=put(s,dvd,D,b),rem=0;
+      for(let k=0;t&&k<n;k++){const top=Math.floor(D/b**(n-1-k)),row=k?rem*b+top%b:top;t=put(t,rows[k],row,b);rem=row-qs[k]*d}
+      if(t&&t.u===2**b-1)out.push({q:qs.slice(),d,D,r,m:t.m})}};
+  const go=(k,s,d,qs)=>{if(k===n)return finish(s,d,qs);for(let q=1;q<b;q++){const t=put(s,prods[k],q*d,b);if(t){qs.push(q);go(k+1,t,d,qs);qs.pop()}}};
+  for(let d=b**(div.length-1);d<b**div.length;d++){const s=put(zero,div,d,b);if(s)go(0,s,d,[])}
+  return out}
+const keyOf=(sol,P)=>{const k=[];for(const l of P.sym)k[sol.m[l.charCodeAt(0)-65]]=l;return k.join("")};
+function keyWorks(key,P){if(key.length!==P.b||new Set(key).size!==P.b||[...key].some(c=>!P.sym.includes(c)))return false;
+  const v=w=>[...w].reduce((a,c)=>a*P.b+key.indexOf(c),0),d=v(P.div),D=v(P.dvd),n=P.prods.length;let rem=0;
+  if(d<P.b**(P.div.length-1))return false;
+  for(let k=0;k<n;k++){const top=Math.floor(D/P.b**(n-1-k)),row=k?rem*P.b+top%P.b:top,q=Math.floor(row/d);
+    if(!q||v(P.rows[k])!==row||v(P.prods[k])!==q*d)return false;rem=row-q*d}
+  return true}
+function parseCoord(t,len,max){const m=t.trim().toUpperCase().replace(/^[NW]\s*/,"").match(/^(\d{1,3})[\s°]+(\d{1,2})\.(\d{3})['′]?$/);
+  if(!m||+m[2]>59||+m[1]>max||(+m[1]===max&&(+m[2]||+m[3])))return null;const deg=m[1].replace(/^0+(?=\d)/,"").padStart(len,"0");
+  return{text:`${deg} ${m[2].padStart(2,"0")}.${m[3]}`,num:+(deg+m[2].padStart(2,"0")+m[3])}}
+const toLetters=(n,key)=>[...n.toString(16)].map(h=>key[parseInt(h,16)]).join("");
+const fromLetters=(w,key,len)=>{const s=String(parseInt([...w].map(c=>key.indexOf(c).toString(16)).join(""),16)).padStart(len+5,"0");return`${s.slice(0,len)} ${s.slice(len,len+2)}.${s.slice(len+2)}`};
+if(typeof module!=="undefined")module.exports={P1,P2,solve,keyOf,keyWorks,parseCoord,toLetters,fromLetters};
+
+const T={"d1": "<p>Finding this one is only half the job. The container is held shut by a three-digit padlock, and the combination is hidden in a long division problem.<\/p>\n<p>Somebody worked the problem out properly, then swapped every digit for a letter. The same letter always stands for the same digit, and no two letters share one. Work out the letters, find the quotient, and you have your three numbers.<\/p>\n<h2>The puzzle<\/h2>\n<pre>       ??????\n     --------\nWYRT ) JTYLHY\n      -ALJA\n       ====\n       WUJJH\n      - RYAT\n       =====\n        WHUPY\n       -WWWYP\n        =====\n        ?????<\/pre>\n<p>Base 10. Letters: A H J L P R T U W Y. The question marks hide the quotient on top and the remainder at the bottom. How many question marks there are is not a clue.<\/p>\n<h2>Before you go<\/h2>\n<ul><li>Solve it at home, or bring paper and a pencil. No computer is needed.<\/li>\n<li>Check your answer: multiply the quotient by the divisor and add the remainder. You should get the dividend.<\/li>\n<li>Bring a pen for the log.<\/li><\/ul>\n<h2>At the cache<\/h2>\n<ul><li>Line up the three digits of the quotient, left to right, and open the lock. It should not need force.<\/li>\n<li>Sign the log, close the container, lock it again and scramble the dials.<\/li>\n<li>Please keep the combination and the letter key out of your log and photos.<\/li><\/ul>\n<h2>Stuck?<\/h2>\n<ul><li>Each row with a minus sign is one digit of the quotient times the divisor. There are three of those rows, so the quotient has three digits.<\/li>\n<li>Look at the middle subtraction first. What does it tell you about W, and then about U?<\/li><\/ul>", "d2": "<p>This cache is not at the posted coordinates. The real location is below, written in letters.<\/p>\n\n<p>Someone did a long division in base 16 and swapped every digit for a letter. Work out which letter stands for which digit, and the same key will turn the two lines at the bottom into coordinates.<\/p>\n\n<h3>The puzzle<\/h3>\n<pre>\n        ????????\n      ----------\nLGWUQ ) GVLHRHNP\n       -ULMPR\n        =====\n         YGLXH\n        -PHXJW\n         =====\n          PVJMN\n         -ULMPR\n          =====\n          VHVJHP\n         -VYZZGT\n          ======\n          ??????\n\nbase: 16\nsymbols: GHJLMNPQRTUVWXYZ\ndifficulty: hard\n<\/pre>\n\n<ul>\n<li>Each of the 16 letters stands for a different base-16 digit (0 to 9, then A to F for ten to fifteen).<\/li>\n<li>The ? marks hide the quotient and the remainder. The number of ? marks is not a clue.<\/li>\n<li>There is exactly one solution, and you can reach it with pencil and paper. You do not need to write a program.<\/li>\n<\/ul>\n\n<h3>The coordinates<\/h3>\n<pre>\nNorth: @N@\nWest:  @W@\n<\/pre>\n\n<ol>\n<li>Change each letter to its base-16 digit. Do each line separately.<\/li>\n<li>Convert each base-16 number to an ordinary decimal number.<\/li>\n<li>Add zeros at the front if you need them, until North has 7 digits and West has 8.<\/li>\n<li>Split them up: North is dd mm.mmm and West is ddd mm.mmm.<\/li>\n<\/ol>\n\n<h3>Helpful hints<\/h3>\n<ul>\n<li>Make a grid of the 16 letters against the 16 digits and cross things off as you go.<\/li>\n<li>Work each subtraction from right to left. A borrow is worth 16, not 10.<\/li>\n<li>No number starts with 0, so every letter that begins a line is not 0.<\/li>\n<li>Look for a letter that appears twice in the same column. The first two subtractions each have a useful one.<\/li>\n<li>If the leftmost column of a subtraction leaves nothing below it, compare the two letters there. They are closer than they look.<\/li>\n<li>Check your key by redoing the whole division before you head out.<\/li>\n<\/ul>\n\n<p>Everything you need is on this page.<\/p>", "h1": "Start with the middle subtraction. Five digits minus four digits leaves only four, and that tells you the first letter.", "h2": "First subtraction, far right: what is any number minus itself? Then do the second subtraction, second column from the right.", "r1": "Puzzle: every digit of a base 10 long division is replaced by a letter.\nSolution: @WORK@. The quotient, @Q@, opens the padlock on the container.\nContainer and how it is hidden: [fill in]\nPermission: [name, role and contact, or the permit number]", "r2": "Puzzle: every digit of a base 16 long division is replaced by a letter. The coordinates are written as whole numbers with the decimal point removed, converted to base 16, and spelled with the same letters.\nKey: @KEY@\nNorth @N@ and West @W@ decode to @C@, which is the Final Location waypoint.\nContainer and how it is hidden: [fill in]\nPermission: [name, role and contact, or the permit number]"};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const S="two-caches-1";let st={open:false,key:"",n:"",w:"",ck:{},dial:[0,0,0]};
+try{Object.assign(st,JSON.parse(localStorage.getItem(S)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(S,JSON.stringify(st))}catch(e){}};
+/* map */
+const map=$("#map"),cv=$("#map canvas");let next=1,spots=innerWidth<820?[[.13,.16],[.3,.36]]:[[.3,.2],[.66,.42]];
+const place=()=>spots.forEach((s,i)=>{const p=$("#p"+(i+1));p.style.left=s[0]*100+"%";p.style.top=s[1]*100+"%";p.classList.toggle("flip",s[0]*map.clientWidth>map.clientWidth-240)});
+map.addEventListener("click",e=>{if(e.target.closest(".title"))return;const r=map.getBoundingClientRect();spots[next-1]=[(e.clientX-r.left)/r.width,Math.max((e.clientY-r.top)/r.height,.08)];next=3-next;place()});
+let lastW=0;const redraw=first=>{if(innerWidth===lastW)return;lastW=innerWidth;drawMap(cv,{animate:first&&!calm});place()};redraw(true);
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(redraw,150)});
+/* padlock */
+const sol1=solve(P1)[0],combo=sol1.q.join("");
+$("#dials").innerHTML=[0,1,2].map(i=>`<div class="dial"><button data-i="${i}" data-s="1" aria-label="Dial ${i+1} up">&#9650;</button><output id="o${i}">0</output><button data-i="${i}" data-s="-1" aria-label="Dial ${i+1} down">&#9660;</button></div>`).join("");
+const dials=()=>st.dial.forEach((v,i)=>$("#o"+i).textContent=v);
+function unlock(scroll){st.open=true;st.dial=[...combo].map(Number);save();dials();$("#padlock").classList.add("open");$("#lockmsg").textContent="It's open. Keep going down.";
+  $("#skip1").hidden=true;$("#combo").textContent=[...combo].join(" ");$("#inside").hidden=false;
+  if(scroll)setTimeout(()=>{$("#one").scrollIntoView({behavior:calm?"auto":"smooth"});$("#one").focus({preventScroll:true})},calm?0:1100)}
+$$(".dial button").forEach(b=>b.onclick=()=>{if(st.open)return;const i=+b.dataset.i;st.dial[i]=(st.dial[i]+ +b.dataset.s+10)%10;dials();save();if(st.dial.join("")===combo)unlock(true)});
+$("#skip1").onclick=()=>unlock(true);dials();
+/* key */
+let key="";
+function setKey(k,quiet){k=k.toUpperCase().replace(/[^A-Z]/g,"");$("#key").value=k;const m=$("#keymsg"),ok=k.length===16&&keyWorks(k,P2);key=ok?k:"";st.key=k;save();
+  m.className="msg"+(k.length===16&&!ok?" bad":"");m.textContent=ok?"That key works.":k.length===16?"The division does not work with this key yet.":quiet||!k?"":`${16-k.length} to go.`;$("#enc").hidden=!ok;if(ok)coords()}
+$("#key").oninput=e=>setKey(e.target.value);
+$("#skip2").onclick=()=>setKey(keyOf(solve(P2)[0],P2));
+function fromSheet(){if(key)return;try{const r=JSON.parse(localStorage.getItem("coordinates-cache-sheet-1")||"{}").r||{},k=[];for(const c in r)if(r[c]==="o")k["0123456789ABCDEF".indexOf(c[1])]=c[0];
+  const s=k.join("");if(s.length===16&&keyWorks(s,P2))setKey(s)}catch(e){}}
+addEventListener("focus",fromSheet);addEventListener("storage",fromSheet);
+/* coordinates */
+let out=null;
+function coords(){const n=parseCoord($("#n").value,2,90),w=parseCoord($("#w").value,3,180),m=$("#cmsg");st.n=$("#n").value;st.w=$("#w").value;save();out=null;
+  const typed=$("#n").value.trim()&&$("#w").value.trim();m.className="msg";m.textContent="";
+  if(n&&w){const a=toLetters(n.num,key),b=toLetters(w.num,key);
+    if(fromLetters(a,key,2)===n.text&&fromLetters(b,key,3)===w.text){out={n:n.text,w:w.text,a,b};m.textContent=`Checked: the letters turn back into N ${n.text} W ${w.text}.`;
+      $("#ln").textContent=a;$("#lw").textContent=b;$("#sheet").href=`https://lab86.io/coordinates-cache/#n=${a}&w=${b}`}}
+  else if(typed){m.className="msg bad";m.textContent=`${n?"West":"North"} needs degrees, then minutes with three decimals, like ${n?"012":"12"} 34.567.`}
+  $("#done").hidden=!out}
+$("#n").oninput=$("#w").oninput=coords;
+/* copying */
+$("#h1").textContent=T.h1;$("#h2").textContent=T.h2;
+const text=k=>{if(k==="d2")return T.d2.replace("@N@",out.a).replace("@W@",out.b);
+  if(k==="r1")return T.r1.replace("@Q@",combo).replace("@WORK@",`${sol1.D} / ${sol1.d} = ${combo}, remainder ${sol1.r}`);
+  if(k==="r2")return T.r2.replace("@KEY@",[...key].map((l,i)=>i.toString(16).toUpperCase()+"="+l).join(" ")).replace("@N@",out.a).replace("@W@",out.b).replace("@C@",`N ${out.n} W ${out.w}`);return T[k]};
+$$("[data-copy]").forEach(b=>b.onclick=async()=>{const t=text(b.dataset.copy);try{await navigator.clipboard.writeText(t)}catch(e){const c=$("#cb");c.value=t;c.select();document.execCommand("copy")}
+  b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1800)});
+/* checklist, restore */
+$$("#checks input").forEach(c=>{c.checked=!!st.ck[c.id];c.onchange=()=>{st.ck[c.id]=c.checked;save()}});
+$("#n").value=st.n;$("#w").value=st.w;if(st.open)unlock(false);setKey(st.key,true);fromSheet();
+</script></body></html>

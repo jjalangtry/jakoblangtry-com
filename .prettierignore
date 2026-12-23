@@ -4,3 +4,4 @@ coverage
 test-results
 public/env.js
 public/coordinates-cache
+public/two-caches
