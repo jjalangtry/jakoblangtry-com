@@ -190,9 +190,25 @@
   text-decoration-thickness: 3px;
   text-underline-offset: 0.35em;
 }
+.index .part {
+  font-weight: 700;
+}
+/* The pages of the kind of work that is open. */
+.index .inside {
+  display: flex;
+  gap: inherit;
+  padding-left: clamp(14px, 2.4vw, 36px);
+  border-left: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.index .inside[hidden] {
+  display: none;
+}
 /* A project's own pages: how far along them you are. */
-.index a[aria-current]:has(.way) {
+.index .inside a[aria-current]:has(.way) {
   text-decoration: none;
+}
+.part .way {
+  display: none;
 }
 .way {
   position: absolute;
@@ -703,6 +719,20 @@ html:not(.paged, .fitting) .panel {
   visibility: hidden;
 }
 
+@media (max-width: 1100px) {
+  /* Room for the kinds of work only; their bar covers all the pages of each. */
+  .index .inside,
+  .index .inside[hidden] {
+    display: none;
+  }
+  .index .part:has(.way) {
+    text-decoration: none;
+  }
+  .part .way {
+    display: block;
+  }
+}
+
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 860px) {
@@ -718,17 +748,9 @@ html:not(.paged, .fitting) .panel {
     height: 42px;
   }
   .index {
-    right: calc(var(--side) + 92px);
-    gap: 18px;
-    font-size: 15px;
+    gap: clamp(6px, 3vw, 18px);
+    font-size: clamp(12px, 3.55vw, 15px);
     padding-right: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-    mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
-  }
-  .index::after {
-    content: "";
-    flex: 0 0 24px;
   }
   .pager button {
     padding: 0 9px !important;

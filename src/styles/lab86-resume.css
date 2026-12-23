@@ -45,6 +45,9 @@
   justify-content: space-between;
   gap: 20px 48px;
 }
+.intro .acts {
+  align-items: center;
+}
 .intro .lead {
   max-width: 54ch;
 }

@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useRef,
   useState,
@@ -10,199 +11,90 @@ import { Button } from "@/components/ui/button";
 import { InkText } from "@/components/ui/ink-text";
 import { PixelText } from "@/components/ui/pixel-text";
 import { Name } from "./Name";
+import type { Entry, ResumeData, Rich } from "@/lib/resume-tex";
 import { Mark } from "./Objects";
 
-// The same résumé as the PDF, which is made from latex/resume.tex in the repo jjalangtry/resume.
-// Change both together.
-interface Job {
-  name: string;
-  role: string;
-  when: string;
-  tech: string;
+// What it says comes from latex/resume.tex, the file the PDF is made from. This page only adds the
+// colours, the lettering and the links to the work.
+interface Look {
+  kind: keyof typeof LETTERING;
   /** its pages on lab86.io */
-  more: string;
+  more?: string;
   bg: string;
   ink: string;
   soft: string;
-  points: ReactNode[];
-  numbers?: [string, string][];
 }
+const LETTERING = { Consulting: InkText, Internship: PixelText, Work: InkText };
 
-const CONSULTING: Job[] = [
-  {
-    name: "StatPearls",
-    role: "Software consultant",
-    when: "June 2026 to now",
-    tech: "Next.js, React, React Native, TypeScript, Supabase, PostgreSQL, Stripe, C#, .NET Framework, SQL Server, PubMed/NCBI API",
+/** By the first words of the name in the résumé. */
+const LOOKS: Record<string, Look> = {
+  StatPearls: {
+    kind: "Consulting",
     more: "statpearls",
     bg: "#e2f3ee",
     ink: "#0b2f4f",
     soft: "#0062a3",
-    numbers: [
-      ["46%", "of the 500,000 lines"],
-      ["1,273", "commits"],
-      ["251", "merged pull requests"],
-    ],
-    points: [
-      <>
-        One of four engineers trusted to{" "}
-        <b>rewrite the whole company’s software</b>: store, courses, phone app,
-        editorial tools and publishing. I have the most code, commits and merged
-        pull requests on the team.
-      </>,
-      <>
-        Built <b>checkout and subscription renewals</b> on Stripe: guest
-        checkout, Apple Pay and Google Pay, local currencies, discount codes,
-        automatic retries for failed cards, and a 12-month renewal forecast for
-        staff.
-      </>,
-      <>
-        Moved <b>PubMed and NCBI Bookshelf publishing</b> out of a separate C#
-        program into the new platform, with checks before sending and tracking
-        from upload to live. I also maintain the C#/.NET system it replaces.
-      </>,
-      <>
-        Built the first version of the <b>iOS and Android app</b> in React
-        Native, with board-review questions that work offline and sync later.
-      </>,
-      <>
-        Built staff-editable email with delivery tracking, guided sign-up with
-        NPI lookup, and an AI assistant that respects staff permissions.
-      </>,
-    ],
   },
-  {
-    name: "CardHunt",
-    role: "Head of engineering",
-    when: "March 2026 to now",
-    tech: "GitHub Actions, PM2, Nginx, AWS EC2, Docker, PostgreSQL, Redis, systemd, Bash, Node.js, TypeScript, Fastify",
+  CardHunt: {
+    kind: "Consulting",
     more: "cardhunt",
     bg: "#1d43c6",
     ink: "#ffffff",
     soft: "#c8d6ff",
-    points: [
-      <>
-        Lead engineering for a production sports-card search site, and built its{" "}
-        <b>release pipeline</b> with GitHub Actions, PM2 cluster mode and Nginx
-        on AWS EC2.
-      </>,
-      <>
-        Set up a <b>locked-down staging site</b> with its own process, and
-        releases that <b>roll back instantly</b>.
-      </>,
-      <>
-        Built <b>backup and recovery</b>: verified, automated Postgres and Redis
-        backups, restore scripts, health checks before a deploy, and a runbook.
-      </>,
-    ],
   },
-];
-
-const INTERNSHIPS: Job[] = [
-  {
-    name: "WeTheHobby",
-    role: "Software engineering co-op",
-    when: "June 2025 to March 2026",
-    tech: "React, TypeScript, C#, .NET, ASP.NET Core, MUI, AWS, SQL, streaming infrastructure",
+  WeTheHobby: {
+    kind: "Internship",
     more: "wethehobby",
     bg: "#43c8d2",
     ink: "#06254f",
     soft: "#06405a",
-    points: [
-      <>
-        Designed an admin page for managing users and the CQRS refactor behind
-        it, so <b>nobody creates users in the database by hand</b>.
-      </>,
-      <>
-        Deployed I/O virtualization across the streaming stack.{" "}
-        <b>Stream recovery went from 5 minutes to about 30 seconds</b>, with no
-        single point of failure.
-      </>,
-      <>
-        Added <b>Markdown descriptions</b> across the product, with bulk
-        editing.
-      </>,
-    ],
   },
-  {
-    name: "Precision Optical",
-    role: "Software engineering co-op",
-    when: "August 2024 to May 2025",
-    tech: "C, C++, Make, Unix, NETCONF, RPC, SNMP, YANG, optical networking",
+  "Precision Optical": {
+    kind: "Internship",
     more: "precision",
     bg: "#ffb43d",
     ink: "#3a1704",
     soft: "#7a2b05",
-    points: [
-      <>
-        Enabled <b>breakout mode for QSFP NNI ports</b>, and moved the SNMP
-        tables to the 2.0 OID range.
-      </>,
-      <>
-        Wrote a <b>polling worker</b> that watches admin state and transceivers,
-        raises alarms and updates the LEDs.
-      </>,
-      <>
-        Replaced the fan control code, which made the fans{" "}
-        <b>quieter and more reliable</b>.
-      </>,
-    ],
   },
-];
+};
+/** For a job added to the résumé before it has a look here. */
+const NEW: Look = {
+  kind: "Work",
+  bg: "#1b1712",
+  ink: "#fff3d6",
+  soft: "#ffc94f",
+};
 
-const PROJECTS: [name: string, when: string, what: string, tech: string][] = [
-  [
-    "Albatross",
-    "May 2026 to now",
-    "An AI email and calendar app for Google, Microsoft, iCloud and IMAP accounts. Its assistant works through more than 200 typed tools.",
-    "Next.js, TypeScript, Convex, Clerk, Nylas, Vercel AI SDK, Stripe",
-  ],
-  [
-    "Lab86 Music",
-    "December 2025 to now",
-    "Finds the same song on other streaming services by ISRC and fuzzy matching. Has a public API, an iOS Shortcut and share links.",
-    "Next.js, TypeScript, PostgreSQL, Drizzle, Spotify OAuth, Apple MusicKit",
-  ],
-  [
-    "Treecaching",
-    "May 2026 to now",
-    "A real-time geocaching app for iPhone, with a map, caches in several stages and push notifications.",
-    "Swift, SwiftUI, MapKit, WeatherKit, Convex, Clerk, APNs",
-  ],
-  [
-    "BeyondRGB",
-    "October 2025 to May 2026",
-    "My senior project at RIT. I fixed memory leaks and error handling in an open-source imaging app for archiving museum art.",
-    "C++, Electron, React, TypeScript, CMake",
-  ],
-  [
-    "TheSSEquel",
-    "January to May 2026",
-    "The site of RIT’s Society of Software Engineers: invites, events, attendance and mass email, with access by role.",
-    "Next.js, TypeScript, Prisma, NextAuth, PostgreSQL",
-  ],
-];
-
-const SKILLS = [
-  ["Languages", "TypeScript, C++, C, C#, Swift, Python, SQL, JavaScript, Java"],
-  [
-    "Frameworks",
-    "React, Next.js, .NET, ASP.NET Core, Prisma, Drizzle, Electron, SwiftUI, Tailwind CSS, Convex",
-  ],
-  [
-    "Infrastructure",
-    "PostgreSQL, Redis, AWS, Docker, Nginx, PM2, Terraform, CI/CD, Linux, Git",
-  ],
-  [
-    "Networking",
-    "NETCONF/YANG, SNMP, RPC, optical networking, streaming infrastructure",
-  ],
-];
+/** The numbers about the StatPearls code, shown big, and the point without the sentence they were in. */
+function tally(point: Rich): [numbers: [string, string][], rest: Rich] {
+  const all = point.map((p) => p.text).join("");
+  const code = all.match(/(\d+%) of the ([\d,]+)-line/);
+  const commits = all.match(/([\d,]+) commits/);
+  const merged = all.match(/([\d,]+) merged/);
+  if (!code || !commits || !merged) return [[], point];
+  let left = all.lastIndexOf(". ", code.index) + 1;
+  const rest: Rich = [];
+  for (const p of point) {
+    if (left > 0) rest.push({ ...p, text: p.text.slice(0, left) });
+    left -= p.text.length;
+  }
+  return [
+    [
+      [code[1], `of the ${code[2]} lines`],
+      [commits[1], "commits"],
+      [merged[1], "merged pull requests"],
+    ],
+    rest,
+  ];
+}
 
 const vars = (bg: string, ink: string, soft: string) =>
   ({ "--bg": bg, "--ink": ink, "--soft": soft }) as CSSProperties;
 
-export default function Resume() {
+export default function Resume({ data }: { data: ResumeData }) {
+  const jobs = data.experience.filter((e) => e.points.length);
+  const before = data.experience.filter((e) => !e.points.length);
+
   // The page behind everything, and the browser's own bars, take the colour of the band at the top.
   useEffect(() => {
     const bands = [...document.querySelectorAll<HTMLElement>("[data-band]")];
@@ -243,27 +135,21 @@ export default function Resume() {
             </Name>
           </h1>
           <div>
-            <p className="lead">
-              Full-stack software engineer and consultant. I build web and
-              embedded systems, from shipping product features to debugging
-              networked devices.
-            </p>
+            <p className="lead">{data.summary}</p>
             <p className="acts">
               <Button asChild className="go">
-                <a href="/resume.pdf">Get the PDF</a>
+                <a href="/resume.pdf?latest">Get the PDF</a>
               </Button>
               <Button asChild className="go quiet">
                 <a href="mailto:jakob@lab86.io">Email jakob@lab86.io</a>
               </Button>
+              <a href="https://resume.jjalangtry.com">Older versions</a>
             </p>
           </div>
         </Band>
 
-        {CONSULTING.map((job) => (
-          <Work key={job.name} job={job} kind="Consulting" />
-        ))}
-        {INTERNSHIPS.map((job) => (
-          <Work key={job.name} job={job} kind="Internship" />
+        {jobs.map((job) => (
+          <Work key={job.name} job={job} />
         ))}
 
         <Band bg="#cbe2b8" ink="#163a19" soft="#285f24">
@@ -271,11 +157,17 @@ export default function Resume() {
             Projects
           </Heading>
           <ul className="made">
-            {PROJECTS.map(([name, when, what, tech]) => (
+            {data.projects.map(({ name, role, when, tech, points }) => (
               <li key={name}>
                 <h3>{name}</h3>
-                <p className="when">{when}</p>
-                <p>{what}</p>
+                <p className="when">
+                  {role}, {when}
+                </p>
+                {points.map((p, i) => (
+                  <p key={i}>
+                    <Text of={p} />
+                  </p>
+                ))}
                 <p className="stack">{tech}</p>
               </li>
             ))}
@@ -284,39 +176,45 @@ export default function Resume() {
 
         <Band bg="#1b1712" ink="#fff3d6" soft="#ffc94f" className="rest">
           <section>
-            <h2>Leading</h2>
-            <h3>President, RIT Society of Software Engineers</h3>
-            <p className="when">August 2025 to May 2026</p>
-            <ul className="points">
-              <li>
-                Finished the rework of sse.rit.edu, and got hundreds of alumni
-                from 2005 to 2026 to add their contact details.
-              </li>
-              <li>
-                Won approval for a $40,000, five-year renovation of the lab.
-              </li>
-            </ul>
+            <h2>Leadership</h2>
+            {data.leadership.map(({ name, role, when, points }) => (
+              <Fragment key={name}>
+                <h3>
+                  {name}, {role}
+                </h3>
+                <p className="when">{when}</p>
+                <Points of={points} />
+              </Fragment>
+            ))}
           </section>
           <section>
             <h2>Education</h2>
-            <h3>Rochester Institute of Technology</h3>
-            <p className="when">B.S. Software Engineering, May 2026</p>
-            <h3>Corning Community College</h3>
-            <p className="when">A.S. Computer Science, December 2021</p>
+            {data.education.map(({ name, what, when }) => (
+              <Fragment key={name}>
+                <h3>{name}</h3>
+                <p className="when">
+                  {what}, {when}
+                </p>
+              </Fragment>
+            ))}
           </section>
-          <section>
-            <h2>Before that</h2>
-            <h3>Apple</h3>
-            <p className="when">
-              Product specialist, October 2023 to February 2024
-            </p>
-            <h3>Hardinge</h3>
-            <p className="when">IT and computer science intern, summer 2021</p>
-          </section>
+          {before.length > 0 && (
+            <section>
+              <h2>Before that</h2>
+              {before.map(({ name, role, when }) => (
+                <Fragment key={name}>
+                  <h3>{name}</h3>
+                  <p className="when">
+                    {role}, {when}
+                  </p>
+                </Fragment>
+              ))}
+            </section>
+          )}
           <section className="skills">
             <h2>Skills</h2>
             <dl>
-              {SKILLS.map(([name, list]) => (
+              {data.skills.map(({ name, list }) => (
                 <div key={name}>
                   <dt>{name}</dt>
                   <dd>{list}</dd>
@@ -354,23 +252,40 @@ function Band({
   );
 }
 
-const LETTERING = { Consulting: InkText, Internship: PixelText };
+const Text = ({ of }: { of: Rich }) =>
+  of.map(({ text, strong }, i) =>
+    strong ? <b key={i}>{text}</b> : <Fragment key={i}>{text}</Fragment>,
+  );
 
-function Work({ job, kind }: { job: Job; kind: keyof typeof LETTERING }) {
-  const { name, role, when, tech, more, points, numbers } = job;
+const Points = ({ of }: { of: Rich[] }) => (
+  <ul className="points">
+    {of.map((p, i) => (
+      <li key={i}>
+        <Text of={p} />
+      </li>
+    ))}
+  </ul>
+);
+
+function Work({ job }: { job: Entry }) {
+  const known = Object.keys(LOOKS).find((k) => job.name.startsWith(k));
+  const { kind, more, ...tone } = known ? LOOKS[known] : NEW;
+  const [numbers, first] = tally(job.points[0]);
   return (
-    <Band {...job}>
+    <Band {...tone}>
       <div className="who">
         <p className="kind">{kind}</p>
-        <Heading Lettering={LETTERING[kind]}>{name}</Heading>
-        <p className="lead">{role}</p>
-        <p className="when">{when}</p>
-        <Button asChild className="go quiet">
-          <a href={`https://lab86.io/#${more}`}>See the work</a>
-        </Button>
+        <Heading Lettering={LETTERING[kind]}>{known ?? job.name}</Heading>
+        <p className="lead">{job.role}</p>
+        <p className="when">{job.when}</p>
+        {more && (
+          <Button asChild className="go quiet">
+            <a href={`https://lab86.io/#${more}`}>See the work</a>
+          </Button>
+        )}
       </div>
       <div className="did">
-        {numbers && (
+        {numbers.length > 0 && (
           <dl className="tally">
             {numbers.map(([n, of]) => (
               <div key={of}>
@@ -380,12 +295,8 @@ function Work({ job, kind }: { job: Job; kind: keyof typeof LETTERING }) {
             ))}
           </dl>
         )}
-        <ul className="points">
-          {points.map((p, i) => (
-            <li key={i}>{p}</li>
-          ))}
-        </ul>
-        <p className="stack">{tech}</p>
+        <Points of={[first, ...job.points.slice(1)]} />
+        <p className="stack">{job.tech}</p>
       </div>
     </Band>
   );

@@ -2,10 +2,19 @@
 import "@/styles/lab86.css";
 import "@/styles/lab86-resume.css";
 import Resume from "@/components/lab86/Resume.tsx";
+import { resume } from "@/lib/resume-tex";
 import displayFont from "@/assets/lab86/fonts/cooper-medium.woff2?url";
 
 // Served as resume.lab86.io. The mirror in front of lab86.io asks for this page on that name.
-export const prerender = true;
+// It is written from latex/resume.tex as it is now, so a new résumé needs no deploy here.
+export const prerender = false;
+let data;
+try {
+  data = await resume();
+} catch (e) {
+  console.error("resume:", e);
+  return Astro.redirect("https://resume.jjalangtry.com");
+}
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const about =
   "Résumé of Jakob Langtry, full-stack software engineer: software consultant at StatPearls and head of engineering at CardHunt.";
@@ -55,6 +64,6 @@ const about =
     </noscript>
   </head>
   <body>
-    <Resume client:load />
+    <Resume client:load data={data} />
   </body>
 </html>

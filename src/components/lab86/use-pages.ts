@@ -106,7 +106,7 @@ export function usePages(
       x: 0,
     }));
     const links = pages.map((p) =>
-      document.querySelector(`.index a[href="#${p.el.id}"]`),
+      document.querySelector(`.index .inside a[href="#${p.el.id}"]`),
     );
     let vw = 0;
     let vh = 0;
@@ -270,15 +270,6 @@ export function usePages(
         p.el.classList.toggle("on", j === i);
         if (j === i) links[j]?.setAttribute("aria-current", "true");
         else links[j]?.removeAttribute("aria-current");
-      });
-      // On a phone the list of pages is wider than the screen; keep the current one in sight.
-      const link = links[i] as HTMLElement | null;
-      const list = document.querySelector(".index")!;
-      list.scrollTo({
-        left: link
-          ? link.offsetLeft - (list.clientWidth - link.offsetWidth) / 2
-          : 0,
-        behavior: smoothly(),
       });
     }
 

@@ -14,7 +14,7 @@ import statpearlsNew from "@/assets/lab86/statpearls-new.webp";
 import statpearlsOld from "@/assets/lab86/statpearls-old.webp";
 import { Name } from "./Name";
 import { Bird, Cards, Mark, Note, Pack, Transceiver } from "./Objects";
-import { Split } from "./Split";
+import { KINDS, Split } from "./Split";
 import { DETAILS, type Detail } from "./details";
 import { usePages, type PageColors } from "./use-pages";
 
@@ -46,7 +46,8 @@ const COLORS: PageColors[] = [
 /** The same page as resume.lab86.io, which can take its place once that name exists. */
 const RESUME = "/resume";
 
-/** The bar at the bottom. The numbers are the pages above. */
+/** The bar at the bottom: the kinds of work, always in the same place, then the pages of the kind
+    that is open. The numbers are the pages above. */
 const INDEX: [page: number, id: string, name: string][] = [
   [2, "music", "Music"],
   [3, "albatross", "Albatross"],
@@ -54,8 +55,12 @@ const INDEX: [page: number, id: string, name: string][] = [
   [5, "cardhunt", "CardHunt"],
   [6, "wethehobby", "WeTheHobby"],
   [7, "precision", "Precision Optical"],
-  [8, "jakob", "Jakob"],
 ];
+const PARTS = KINDS.map(({ name, to, work }) => ({
+  name,
+  to,
+  pages: INDEX.filter(([, id]) => work.some((w) => w[0] === id)),
+}));
 
 /** The colours of each page, then of the pages to the side of it. */
 const TONES: PageColors[][] = COLORS.map((cover, i) => [
@@ -514,26 +519,49 @@ export default function Home() {
       </main>
 
       <nav className="index" aria-label="Pages">
-        {INDEX.map(([page, id, name]) => {
-          const n = DETAILS[id]?.length ?? 0;
+        {PARTS.map(({ name, to, pages }) => {
+          const here = pages.findIndex(([page]) => page === at.near);
+          // Every page of this kind and the pages beside it, in the order they come.
+          const counts = pages.map(([, id]) => 1 + (DETAILS[id]?.length ?? 0));
+          const sum = (n: number) =>
+            counts.slice(0, n).reduce((a, b) => a + b, 0);
           return (
-            <a key={id} href={`#${id}`}>
+            <a
+              key={name}
+              className="part"
+              href={`#${to}`}
+              aria-current={here >= 0 || undefined}
+            >
               {name}
-              {at.near === page && n > 0 && (
-                <i
-                  className="way"
-                  aria-hidden
-                  style={
-                    {
-                      "--of": n + 1,
-                      "--at": at.side[page] ?? 0,
-                    } as CSSProperties
-                  }
-                />
+              {here >= 0 && (
+                <Way of={sum(9)} at={sum(here) + (at.side[at.near] ?? 0)} />
               )}
             </a>
           );
         })}
+        <a
+          className="part"
+          href="#jakob"
+          aria-current={at.near === 8 || undefined}
+        >
+          Jakob
+        </a>
+        {PARTS.map(({ name, pages }) => (
+          <span
+            key={name}
+            className="inside"
+            hidden={!pages.some(([page]) => page === at.near)}
+          >
+            {pages.map(([page, id, name]) => (
+              <a key={id} href={`#${id}`}>
+                {name}
+                {at.near === page && (
+                  <Way of={1 + DETAILS[id].length} at={at.side[page] ?? 0} />
+                )}
+              </a>
+            ))}
+          </span>
+        ))}
       </nav>
     </>
   );
@@ -577,6 +605,15 @@ function Title({
     </h2>
   );
 }
+
+/** How far along its pages you are. */
+const Way = ({ of, at }: { of: number; at: number }) => (
+  <i
+    className="way"
+    aria-hidden
+    style={{ "--of": of, "--at": at } as CSSProperties}
+  />
+);
 
 const name = (d: Detail) => d.title.filter(Boolean).join(" ");
 
