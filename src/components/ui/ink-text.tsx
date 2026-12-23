@@ -16,8 +16,8 @@ import {
   fxText,
   smooth,
   useTextFx,
+  Touch,
   type Effect,
-  type Pointer,
   type Stage,
 } from "@/lib/text-fx/use-text-fx";
 
@@ -32,6 +32,8 @@ export interface InkTextProps extends React.ComponentProps<"span"> {
   wet?: string;
   /** Appear in place, without the ink. */
   instant?: boolean;
+  /** Be there from the start as ordinary text, which turns wet under the pointer. */
+  still?: boolean;
   onShown?: () => void;
 }
 
@@ -45,19 +47,29 @@ export function InkText({
   flow = 1.9,
   wet,
   instant,
+  still,
   onShown,
   ...props
 }: InkTextProps) {
   const { root, text, canvas } = useTextFx<HTMLSpanElement>(
     (s) => ink(s, { stagger, flow, wet }),
-    { show, delay, instant, bleed: 0.12, restAsText: true, onShown },
+    {
+      show,
+      delay,
+      instant,
+      still,
+      bleed: 0.2,
+      near: 14,
+      restAsText: true,
+      onShown,
+    },
     `${children} ${stagger} ${flow} ${wet}`,
   );
   return (
     <span
       ref={root}
       data-slot="ink-text"
-      data-fx="wait"
+      data-fx={still ? "text" : "wait"}
       className={cn(fxRoot, className)}
       {...props}
     >
@@ -110,7 +122,7 @@ async function ink(
   let mode: "in" | "out" | "rest" = "rest";
   let visible = false;
   let t0 = 0;
-  const drop = { x: 0, y: 0, s: 0, on: false };
+  const drop = new Touch(s.size);
 
   return {
     enter(now) {
@@ -122,27 +134,20 @@ async function ink(
       mode = "out";
       visible = false;
       t0 = now;
-      drop.on = false;
+      drop.reset();
     },
     settle() {
       mode = "rest";
       visible = true;
     },
-    point(p: Pointer | null) {
-      drop.on = !!p;
-      if (p) {
-        drop.x = p.x;
-        drop.y = p.y;
-      }
-    },
+    point: (p) => drop.point(p),
     frame(now, dt) {
       const r = renderer();
       if (!r) return false;
       const t = (now - t0) / 1000;
       if (mode === "in" && t > end) mode = "rest";
       if (mode === "out" && t > 0.35) mode = "rest";
-      const goal = drop.on ? 1 : 0;
-      drop.s += (goal - drop.s) * (1 - Math.exp(-dt * (drop.on ? 7 : 2.6)));
+      const busy = drop.step(dt);
       const w = s.g.canvas.width / s.dpr;
       const h = s.g.canvas.height / s.dpr;
       r.paint(s.g, w, h, () => {
@@ -151,12 +156,13 @@ async function ink(
           const e = t - b.at;
           if (mode === "in" && e <= 0) return;
           const done = run(b);
+          const up = drop.lift(b.shape.cx);
           r.draw(
             "ink",
             {
               field: b.field,
               x: s.bleed + b.shape.cx,
-              y: s.bleed + b.shape.cy,
+              y: s.bleed + b.shape.cy - up,
             },
             {
               uFront: mode === "in" ? e * flow * s.size : 1e4,
@@ -170,17 +176,15 @@ async function ink(
               uWet: wetInk,
               uDrop: [
                 drop.x - b.shape.cx,
-                drop.y - b.shape.cy,
-                s.size * 0.2,
+                drop.y - b.shape.cy + up,
+                drop.reach,
                 drop.s,
               ],
             },
           );
         });
       });
-      return mode !== "rest" || drop.on
-        ? Math.abs(goal - drop.s) > 0.01 || mode !== "rest"
-        : drop.s > 0.01;
+      return mode !== "rest" || busy;
     },
     dispose() {
       for (const b of all) gl.free(b.field.tex);

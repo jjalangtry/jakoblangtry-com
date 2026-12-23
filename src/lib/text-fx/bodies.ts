@@ -5,6 +5,7 @@ import {
   rand,
   smooth,
   spring,
+  Touch,
   type Effect,
   type Pointer,
 } from "./use-text-fx";
@@ -30,6 +31,9 @@ interface Body extends BodySpec {
   oy: number;
   vx: number;
   vy: number;
+  /** how far it has risen to the pointer; up is negative */
+  up: number;
+  vup: number;
   /** a coarse copy of the silhouette, to tell what the pointer is over */
   hits: Uint8Array;
 }
@@ -102,6 +106,8 @@ export async function bodies(
         oy: 0,
         vx: 0,
         vy: 0,
+        up: 0,
+        vup: 0,
       };
     }),
   );
@@ -118,9 +124,12 @@ export async function bodies(
   const from = { x: 0, y: 0 };
   const pull = { x: 0, y: 0 };
   const dent = { x: 0, y: 0, s: 0, v: 0 };
+  /** Flat letters rise and fatten near the pointer, like all lettering. Blown up ones dent. */
+  const touch = scene.flat ? new Touch(scene.size) : null;
   const drop = () => {
     held = -1;
-    for (const b of all) b.ox = b.oy = b.vx = b.vy = 0;
+    for (const b of all) b.ox = b.oy = b.vx = b.vy = b.up = b.vup = 0;
+    touch?.reset();
   };
 
   const paint = (now: number, r: Renderer) => {
@@ -134,7 +143,6 @@ export async function bodies(
       const stretch = ((Math.abs(b.ox) - Math.abs(b.oy)) / size) * 0.3;
       let sx = 1 + b.squash + stretch;
       let sy = 1 - b.squash - stretch;
-      let dy = 0;
       if (mode === "in") {
         const e = (t - b.at) / span;
         if (e <= 0) return null;
@@ -171,7 +179,7 @@ export async function bodies(
         if (e > 0.5) return null;
         k = size * 0.12 * (1 - smooth(0, 0.18, e));
       } else if (!visible) return null;
-      return { D, n, m, k, sx, sy, dy };
+      return { D, n, m, k, sx, sy };
     });
 
     r.paint(
@@ -195,7 +203,7 @@ export async function bodies(
             {
               field: b.field,
               x: bleed + b.shape.cx + b.ox - (lit ? 0 : size * 0.018),
-              y: bleed + b.shape.cy + b.oy + l.dy + (lit ? 0 : size * 0.075),
+              y: bleed + b.shape.cy + b.oy + b.up + (lit ? 0 : size * 0.075),
               sx: l.sx,
               sy: l.sy,
               pad: mode === "rest" && lit && !scene.flat ? 0 : size * 0.3,
@@ -214,8 +222,14 @@ export async function bodies(
               uSize: size,
               uCol: b.color,
               uBounce: scene.ground,
-              uDent:
-                hit === i || dent.s > 0.002
+              uDent: touch
+                ? [
+                    touch.x - b.shape.cx - b.ox,
+                    touch.y - b.shape.cy - b.oy - b.up,
+                    touch.reach,
+                    touch.s,
+                  ]
+                : hit === i || dent.s > 0.002
                   ? [
                       dent.x - b.shape.cx - b.ox,
                       dent.y - b.shape.cy - b.oy,
@@ -266,6 +280,7 @@ export async function bodies(
       visible = true;
     },
     point(p) {
+      touch?.point(p);
       if (p && held < 0) {
         // The topmost body under the pointer takes the push.
         const at = all.findLastIndex((b) => {
@@ -273,7 +288,7 @@ export async function bodies(
             ((p.x - b.shape.cx - b.ox) / b.shape.w + 0.5) * GRID,
           );
           const y = Math.floor(
-            ((p.y - b.shape.cy - b.oy) / b.shape.h + 0.5) * GRID,
+            ((p.y - b.shape.cy - b.oy - b.up) / b.shape.h + 0.5) * GRID,
           );
           return (
             x >= 0 &&
@@ -284,7 +299,7 @@ export async function bodies(
           );
         });
         if (p.down && at >= 0) all[at].v += 1.6;
-        else if (at !== hit && at >= 0) all[at].v += 0.7;
+        else if (!touch && at !== hit && at >= 0) all[at].v += 0.7;
         hit = at;
         if (scene.pull && p.down && !p.touch && at >= 0) {
           held = at;
@@ -317,7 +332,8 @@ export async function bodies(
       if (mode === "in" && t > lastAt + span * 1.9) mode = "rest";
       if (mode === "out" && t > lastAt * 0.25 + 0.5) mode = "rest";
       let busy = mode !== "rest";
-      if (mode === "rest") {
+      if (mode !== "out" && visible) {
+        if (touch?.step(dt)) busy = true;
         const goal = ptr && hit >= 0 ? (ptr.down ? 0.75 : 0.32) : 0;
         dent.v += ((goal - dent.s) * 190 - dent.v * 11) * dt;
         dent.s += dent.v * dt;
@@ -352,6 +368,16 @@ export async function bodies(
           )
             busy = true;
           else if (!near) b.ox = b.oy = b.vx = b.vy = 0;
+          if (touch) {
+            const goal = -touch.lift(b.shape.cx);
+            for (let j = 0; j < 2; j++) {
+              b.vup += ((goal - b.up) * 260 - b.vup * 15) * dt * 0.5;
+              b.up += b.vup * dt * 0.5;
+            }
+            if (Math.abs(goal - b.up) > 0.03 || Math.abs(b.vup) > 0.5)
+              busy = true;
+            else if (!goal) b.up = b.vup = 0;
+          }
           b.v += (-b.squash * 260 - b.v * 8) * dt;
           b.squash += b.v * dt;
           if (Math.abs(b.squash) + Math.abs(b.v) * 0.05 > 0.0015) busy = true;

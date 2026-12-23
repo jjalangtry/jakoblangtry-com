@@ -55,11 +55,14 @@ export function Phones({
   );
 }
 
-/** The table of contents for a long project. */
+/** The table of contents for a long project, with how much of each part is mine where that can be told. */
 export function Contents({
   groups,
 }: {
-  groups: { name: string; items: [id: string, name: string][] }[];
+  groups: {
+    name: string;
+    items: [id: string, name: string, share?: number][];
+  }[];
 }) {
   return (
     <div className="topics">
@@ -67,9 +70,10 @@ export function Contents({
         <section key={g.name}>
           <h4>{g.name}</h4>
           <ul>
-            {g.items.map(([id, name]) => (
+            {g.items.map(([id, name, share]) => (
               <li key={id}>
                 <a href={`#${id}`}>{name}</a>
+                {share && <small>{share}%</small>}
               </li>
             ))}
           </ul>

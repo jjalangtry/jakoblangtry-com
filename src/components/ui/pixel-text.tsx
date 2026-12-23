@@ -10,8 +10,8 @@ import {
   fxText,
   rand,
   useTextFx,
+  Touch,
   type Effect,
-  type Pointer,
   type Stage,
 } from "@/lib/text-fx/use-text-fx";
 
@@ -29,7 +29,7 @@ export interface PixelTextProps extends React.ComponentProps<"span"> {
 
 /**
  * The same letters on a coarse grid. Each pixel fades in on its own, stepping through four
- * shades the way an old handheld screen did, and flickers when the pointer passes over it.
+ * shades the way an old handheld screen did, and twinkles for as long as the pointer is near it.
  */
 export function PixelText({
   children,
@@ -44,7 +44,7 @@ export function PixelText({
 }: PixelTextProps) {
   const { root, text, canvas } = useTextFx<HTMLSpanElement>(
     (s) => pixels(s, rows, duration),
-    { show, delay, instant, bleed: 0.12, onShown },
+    { show, delay, instant, bleed: 0.2, near: 14, onShown },
     `${children} ${rows} ${duration}`,
   );
   return (
@@ -77,7 +77,9 @@ function pixels(s: Stage, rows: number, duration: number): Effect {
     level: number;
     at: number;
     off: number;
-    heat: number;
+    /** the middle of its letter */
+    mid: number;
+    seed: number;
   }[] = [];
 
   letters.forEach((l, li) => {
@@ -113,7 +115,8 @@ function pixels(s: Stage, rows: number, duration: number): Effect {
             (left / s.w) * duration * 0.45 +
             rand(x + li * 40, y) * (duration * 0.55 - STEP * SHADES),
           off: rand(y + li * 17, x) * 0.28,
-          heat: 0,
+          mid: l.box.x + l.box.w / 2,
+          seed: rand(x + li * 31, y + 5),
         });
       }
   });
@@ -121,7 +124,7 @@ function pixels(s: Stage, rows: number, duration: number): Effect {
   let mode: "in" | "out" | "rest" = "rest";
   let visible = false;
   let t0 = 0;
-  let ptr: Pointer | null = null;
+  const touch = new Touch(s.size);
   const ink = s.color.map((v) => Math.round(v * 255)).join(" ");
 
   return {
@@ -134,24 +137,13 @@ function pixels(s: Stage, rows: number, duration: number): Effect {
       mode = "out";
       visible = false;
       t0 = now;
-      ptr = null;
+      touch.reset();
     },
     settle() {
       mode = "rest";
       visible = true;
     },
-    point(p) {
-      ptr = p;
-      if (!p) return;
-      for (const q of cells) {
-        const d = Math.hypot(q.x + cell / 2 - p.x, q.y + cell / 2 - p.y);
-        if (d < cell * 2.4)
-          q.heat = Math.max(
-            q.heat,
-            (1 - d / (cell * 2.4)) * (0.6 + 0.4 * rand(q.x, p.x)),
-          );
-      }
-    },
+    point: (p) => touch.point(p),
     frame(now, dt) {
       const t = (now - t0) / 1000;
       if (mode === "in" && t > duration) mode = "rest";
@@ -159,7 +151,7 @@ function pixels(s: Stage, rows: number, duration: number): Effect {
       const { g, dpr, bleed } = s;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, g.canvas.width, g.canvas.height);
-      let warm = false;
+      const busy = touch.step(dt);
       if (mode !== "rest" || visible) {
         const snap = (v: number) => Math.round((v + bleed) * dpr);
         for (const q of cells) {
@@ -167,19 +159,23 @@ function pixels(s: Stage, rows: number, duration: number): Effect {
           if (mode === "in") on = Math.min(on, Math.floor((t - q.at) / STEP));
           else if (mode === "out")
             on = Math.min(on, SHADES - Math.floor((t - q.off) / (STEP * 0.5)));
-          if (q.heat > 0.02) {
-            q.heat *= Math.exp(-dt * 3.2);
-            on -= Math.round(q.heat * SHADES);
-            warm = true;
-          } else q.heat = 0;
           if (on <= 0) continue;
+          let up = 0;
+          if (touch.s) {
+            // Letters rise by whole pixels, and each pixel keeps its own time.
+            up = Math.round(touch.lift(q.mid) / cell) * cell;
+            const near = touch.at(q.x + cell / 2, q.y + cell / 2 - up);
+            const beat = Math.sin(now / 130 + q.seed * 40);
+            if (near > 0.12)
+              on = Math.max(1, on - Math.round(near * (1.3 + 1.5 * beat)));
+          }
           g.fillStyle = `rgb(${ink} / ${clamp([0, 0.2, 0.45, 0.72, 1][on])})`;
           const x = snap(q.x);
-          const y = snap(q.y);
-          g.fillRect(x, y, snap(q.x + cell) - x, snap(q.y + cell) - y);
+          const y = snap(q.y - up);
+          g.fillRect(x, y, snap(q.x + cell) - x, snap(q.y - up + cell) - y);
         }
       }
-      return mode !== "rest" || warm;
+      return mode !== "rest" || busy || touch.s > 0;
     },
   };
 }

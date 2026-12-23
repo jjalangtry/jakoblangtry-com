@@ -45,6 +45,10 @@ export interface FxOptions {
   restAsText?: boolean;
   /** Appear and disappear without moving, for a word that two views share. */
   instant?: boolean;
+  /** Text that is simply there from the start. The effect only answers the pointer. */
+  still?: boolean;
+  /** How far off the text the pointer still counts, in css px. */
+  near?: number;
   /** The length effects are relative to. The font size unless given. */
   scale?: (box: DOMRect) => number;
   onShown?: () => void;
@@ -55,11 +59,13 @@ const live = new Set<(now: number, dt: number) => boolean>();
 let raf = 0;
 let last = 0;
 function tick(now: number) {
-  raf = 0;
-  const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+  // The first frame can carry a time from before it was asked for.
+  const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
   last = now;
+  // An effect may ask to run again from inside its own frame. `raf` stays set until all of them
+  // are done, so that never books a second frame next to this one.
   for (const f of [...live]) if (!f(now, dt)) live.delete(f);
-  if (live.size) raf = requestAnimationFrame(tick);
+  raf = live.size ? requestAnimationFrame(tick) : 0;
 }
 function run(f: (now: number, dt: number) => boolean) {
   live.add(f);
@@ -67,6 +73,50 @@ function run(f: (now: number, dt: number) => boolean) {
     last = performance.now();
     raf = requestAnimationFrame(tick);
   }
+}
+
+/* Where the mouse is, for every effect at once. Lettering asks for it instead of waiting for
+   events of its own, so it also answers when it arrives under a mouse that is standing still, or
+   when something lies on top of it. */
+let mouse: { x: number; y: number; down: boolean; touch: boolean } | null =
+  null;
+const watching = new Set<() => void>();
+const note = (e: PointerEvent) => {
+  const touch = e.pointerType === "touch";
+  const up = e.type === "pointerup" || e.type === "pointercancel";
+  // A finger that lifts is gone. A mouse that lets go is still there.
+  mouse =
+    touch && up
+      ? null
+      : { x: e.clientX, y: e.clientY, down: e.buttons > 0, touch };
+  for (const f of watching) f();
+};
+const gone = (e: PointerEvent) => {
+  if (e.relatedTarget) return;
+  mouse = null;
+  for (const f of watching) f();
+};
+const EVENTS = [
+  "pointermove",
+  "pointerdown",
+  "pointerup",
+  "pointercancel",
+] as const;
+function watch(f: () => void) {
+  if (!watching.size) {
+    // Heard on the way down, so that an effect already knows when its own text is pressed.
+    for (const e of EVENTS)
+      addEventListener(e, note, { passive: true, capture: true });
+    document.addEventListener("pointerout", gone);
+  }
+  watching.add(f);
+  return () => {
+    watching.delete(f);
+    if (watching.size) return;
+    for (const e of EVENTS) removeEventListener(e, note, { capture: true });
+    document.removeEventListener("pointerout", gone);
+    mouse = null;
+  };
 }
 
 type Make = (stage: Stage) => Promise<Effect | null> | Effect | null;
@@ -108,10 +158,34 @@ export function useTextFx<T extends HTMLElement>(
     let seq = 0;
     let timer = 0;
     let settleTimer = 0;
+    let over = false;
+    let pressed = false;
+    let grip: "over" | "held" | void;
     const set = (v: string) => (r.dataset.fx = v);
 
+    /** Tells the effect where the pointer is, if it is on the text or right next to it. */
+    const feel = () => {
+      if (!fx?.point || !shown) return;
+      let p: Pointer | null = null;
+      if (mouse) {
+        const b = t.getBoundingClientRect();
+        const x = mouse.x - b.left;
+        const y = mouse.y - b.top;
+        const by = grip === "held" ? Infinity : (opts.current.near ?? 0);
+        if (x > -by && y > -by && x < b.width + by && y < b.height + by)
+          p = { x, y, down: mouse.down && pressed, touch: mouse.touch };
+      }
+      if (!p && !over) return;
+      over = !!p;
+      if (over && opts.current.restAsText) set("live");
+      grip = fx.point(p);
+      r.style.cursor = grip ? (grip === "held" ? "grabbing" : "grab") : "";
+      run(frame);
+    };
     const frame = (now: number, dt: number) => {
       if (!fx) return false;
+      // The page may still be moving under the pointer.
+      if (entering) feel();
       const busy = fx.frame(now, dt);
       if (busy) return true;
       if (entering) {
@@ -119,19 +193,25 @@ export function useTextFx<T extends HTMLElement>(
         opts.current.onShown?.();
       }
       if (!shown) set("off");
-      else if (opts.current.restAsText) set("text");
+      else if (opts.current.restAsText && !over) set("text");
       return false;
     };
     const apply = () => {
       clearTimeout(timer);
       if (!fx || want === shown) return;
-      if (opts.current.instant) {
+      if (opts.current.still) {
+        shown = want;
+        fx.settle();
+        set("text");
+        feel();
+      } else if (opts.current.instant) {
         shown = want;
         entering = false;
         if (want) {
           set("live");
           fx.settle();
           run(frame);
+          feel();
         } else set("off");
       } else if (want) {
         timer = window.setTimeout(
@@ -144,7 +224,9 @@ export function useTextFx<T extends HTMLElement>(
           (opts.current.delay ?? 0) * 1000,
         );
       } else {
-        shown = entering = false;
+        shown = entering = over = false;
+        grip = undefined;
+        r.style.cursor = "";
         set("live");
         fx.leave(performance.now());
         run(frame);
@@ -204,41 +286,26 @@ export function useTextFx<T extends HTMLElement>(
       }
     };
 
-    let grip: "over" | "held" | void;
-    const point = (e: PointerEvent, over: boolean) => {
-      if (!fx?.point || !shown || entering) return;
-      const b = t.getBoundingClientRect();
-      if (over && opts.current.restAsText) set("live");
-      grip = fx.point(
-        over
-          ? {
-              x: e.clientX - b.left,
-              y: e.clientY - b.top,
-              down: e.buttons > 0,
-              touch: e.pointerType === "touch",
-            }
-          : null,
-      );
-      r.style.cursor = grip ? (grip === "held" ? "grabbing" : "grab") : "";
-      run(frame);
-    };
-    const move = (e: PointerEvent) => point(e, true);
-    const out = (e: PointerEvent) => point(e, false);
+    // Only a press that starts on the text can take hold of it.
     const down = (e: PointerEvent) => {
       if (e.button) return;
-      point(e, true);
+      pressed = true;
+      feel();
       if (grip === "held") r.setPointerCapture(e.pointerId);
+    };
+    const up = () => {
+      pressed = false;
+      feel();
     };
     // Pulling a letter should not select the text under it.
     const press = (e: MouseEvent) => {
       if (grip === "held") e.preventDefault();
     };
-    r.addEventListener("pointermove", move);
+    const unwatch = watch(feel);
     r.addEventListener("pointerdown", down);
     r.addEventListener("mousedown", press);
-    r.addEventListener("pointerup", out);
-    r.addEventListener("pointercancel", out);
-    r.addEventListener("pointerleave", out);
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", up);
 
     let W = 0;
     const ro = new ResizeObserver(() => {
@@ -272,12 +339,11 @@ export function useTextFx<T extends HTMLElement>(
       ro.disconnect();
       io?.disconnect();
       calm.removeEventListener("change", build);
-      r.removeEventListener("pointermove", move);
+      unwatch();
       r.removeEventListener("pointerdown", down);
       r.removeEventListener("mousedown", press);
-      r.removeEventListener("pointerup", out);
-      r.removeEventListener("pointercancel", out);
-      r.removeEventListener("pointerleave", out);
+      removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", up);
       fx?.dispose?.();
     };
   }, [key]);
@@ -312,3 +378,62 @@ export const rand = (i: number, j = 0) => {
   const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
+
+/** How far around the pointer lettering answers it, and how high a letter rises, in em. */
+const REACH = 0.42;
+const LIFT = 0.1;
+
+/**
+ * The pointer as lettering feels it, the same in every material: letters rise under it and the
+ * ink, the paint or the pixels around it change. It takes hold at once, stays for as long as the
+ * pointer does, moving or not, and lets go slowly.
+ */
+export class Touch {
+  x = 0;
+  y = 0;
+  /** how strongly it is felt, 0 to 1 */
+  s = 0;
+  reach: number;
+  private to: Pointer | null = null;
+  constructor(private size: number) {
+    this.reach = size * REACH;
+  }
+  point(p: Pointer | null) {
+    if (p && this.s < 0.02) {
+      this.x = p.x;
+      this.y = p.y;
+    }
+    this.to = p;
+  }
+  /** Moves on by `dt` seconds. True while it is still changing. */
+  step(dt: number) {
+    const goal = this.to ? 1 : 0;
+    this.s += (goal - this.s) * (1 - Math.exp(-dt * (goal ? 14 : 5)));
+    let far = 0;
+    if (this.to) {
+      const k = 1 - Math.exp(-dt * 20);
+      const dx = this.to.x - this.x;
+      const dy = this.to.y - this.y;
+      this.x += dx * k;
+      this.y += dy * k;
+      far = Math.hypot(dx, dy);
+    }
+    if (Math.abs(goal - this.s) < 0.004) this.s = goal;
+    return this.s !== goal || far > 0.2;
+  }
+  /** How strongly something at this place feels it. */
+  at(x: number, y = this.y) {
+    if (!this.s) return 0;
+    const dx = (x - this.x) / this.reach;
+    const dy = (y - this.y) / this.reach;
+    return this.s * Math.exp(-dx * dx - dy * dy);
+  }
+  /** How far a letter centred here has risen, in css px. */
+  lift(x: number) {
+    return this.at(x) * this.size * LIFT;
+  }
+  reset() {
+    this.s = 0;
+    this.to = null;
+  }
+}

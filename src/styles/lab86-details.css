@@ -92,6 +92,10 @@
   margin: 0;
   break-inside: avoid;
 }
+.tight.floor .text {
+  columns: auto;
+  max-width: 78ch;
+}
 .floor .text p:only-child {
   column-span: all;
   max-width: 62ch;
@@ -241,14 +245,189 @@ figcaption {
   color: var(--soft);
 }
 .topics a {
-  display: block;
-  font: 700 min(2.5vw, 4.8svh) / 1.2 var(--display);
+  font: 700 1em / 1.2 var(--display);
   text-decoration: none;
 }
 .topics a:hover {
   color: var(--soft);
   text-decoration: underline;
   text-decoration-thickness: 3px;
+}
+
+.topics li {
+  font-size: min(2.5vw, 4.6svh);
+  line-height: 1.2;
+}
+.topics small {
+  margin-left: 0.6em;
+  font-size: 0.42em;
+  font-weight: 700;
+  color: var(--soft);
+}
+
+/* The rewrite, a square for every 1,000 lines. Mine are filled. */
+.blocks {
+  --rows: 13;
+  --cell: min((100cqw - 330px) / 43, (100cqh - 12.4em) / 13, 30px);
+  align-self: end;
+}
+/* These two draw themselves as big as the room they get, so they say how little they can do with. */
+.figure:has(.blocks, .race) {
+  container-type: size;
+  min-height: calc(12.4em + 13 * 9px);
+}
+.figure:has(.race) {
+  min-height: 236px;
+}
+.blocks ul {
+  display: flex;
+  justify-content: space-between;
+  margin-top: clamp(8px, 2svh, 22px);
+}
+.blocks li button {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
+  cursor: pointer;
+}
+.blocks li span:not(.squares) {
+  width: min-content;
+  min-width: 100%;
+  font-size: 0.94em;
+  line-height: 1.1;
+}
+.blocks li b {
+  font: 700 1.9em / 1.15 var(--display);
+}
+.blocks .squares {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows), var(--cell));
+  grid-auto-columns: var(--cell);
+}
+.blocks i {
+  margin: 1px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, var(--bg));
+}
+.blocks .mine {
+  background: var(--soft);
+  box-shadow: none;
+}
+.blocks [aria-pressed="true"] .mine {
+  background: var(--ink);
+}
+.blocks [aria-pressed="true"] > span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.2em;
+}
+.blocks .reading strong {
+  min-width: 0;
+}
+
+/* One line for me, one for the other three together */
+.race {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--gap);
+}
+.race dl {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.race dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.race dd {
+  font: 700 min(7.6cqw, 20cqh) / 1.12 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--soft);
+}
+.race dt {
+  font-weight: 700;
+}
+.plot {
+  display: grid;
+  grid-template-rows: auto minmax(110px, 1fr) auto;
+}
+.race .reading strong {
+  min-width: 5.6em;
+}
+.race .reading .me {
+  background: var(--soft);
+}
+.lines {
+  position: relative;
+  margin: 14px 10px 0 0;
+  border-bottom: 2px solid var(--line);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.lines svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lines path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.lines .them {
+  stroke: var(--ink);
+  stroke-width: 3px;
+}
+.lines path.me {
+  stroke: var(--soft);
+  stroke-width: 9px;
+}
+.lines u {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--x) * 1%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--line);
+}
+.lines b {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.lines b.me {
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  background: var(--soft);
+}
+.joined {
+  position: absolute;
+  left: calc(var(--at) * 1%);
+  bottom: 0;
+  height: 36%;
+  margin-left: -1px;
+  padding-left: 8px;
+  border-left: 2px solid;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--soft);
+}
+.race figcaption {
+  margin-top: 0.4em;
 }
 
 /* Checkout */
@@ -1563,9 +1742,95 @@ figcaption {
   .topics h4 {
     margin-bottom: 0.1em;
   }
+  .topics li {
+    font-size: min(4.6vw, 3.1svh);
+    line-height: 1.4;
+  }
   .topics a {
-    font-size: min(5.1vw, 3.25svh);
-    line-height: 1.42;
+    line-height: inherit;
+  }
+
+  .topics small {
+    margin-left: 0.45em;
+    font-size: 0.7em;
+  }
+
+  /* On a phone each area is a row, filled from the left. */
+  .figure:has(.blocks) {
+    min-height: calc(9em + 214px);
+  }
+  .figure:has(.race) {
+    min-height: calc(10.4em + 96px);
+  }
+  .blocks {
+    --cell: min((100cqw - 12.2em) / 30, (100cqh - 9em) / 32, 12px);
+  }
+  .blocks ul {
+    display: grid;
+    gap: min(0.55svh, 6px);
+    margin-top: 6px;
+  }
+  .blocks li button {
+    width: 100%;
+    height: auto;
+    display: grid;
+    grid-template-columns: 9.4em 2.6em minmax(0, 1fr);
+    align-items: center;
+  }
+  .blocks li span:not(.squares) {
+    width: auto;
+    font-size: 0.82em;
+    white-space: nowrap;
+  }
+  .blocks li b {
+    font-size: 1em;
+  }
+  .blocks .squares {
+    grid-auto-flow: row;
+    grid-template: none / repeat(30, var(--cell));
+    grid-auto-rows: var(--cell);
+  }
+  .blocks i {
+    margin: 0.5px;
+    border-radius: 1.5px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, var(--bg));
+  }
+  .blocks .reading {
+    font-size: 0.95em;
+  }
+  .blocks .reading strong {
+    font-size: 1.35em;
+  }
+  .blocks .reading span {
+    min-height: 2.5em;
+    line-height: 1.25;
+  }
+  .blocks figcaption,
+  .race figcaption {
+    margin-top: 0.5em;
+    font-size: 0.8em;
+    line-height: 1.25;
+  }
+
+  .race {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 8px;
+  }
+  .race dl {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .race dd {
+    font-size: min(9.4cqw, 5.2svh);
+  }
+  .race dt {
+    font-size: 0.82em;
+    line-height: 1.15;
+  }
+
+  .plot {
+    grid-template-rows: auto minmax(60px, 1fr) auto;
   }
 
   .till {

@@ -44,6 +44,8 @@ interface Swipe {
   /** where the pages were, and which one they were at or on the way to */
   from: number;
   home: number;
+  /** Where the finger came down. */
+  down: { x: number; y: number };
   trail: { x: number; y: number; t: number }[];
 }
 
@@ -464,7 +466,8 @@ export function usePages(
         page: paged ? Math.round(target) : current,
         from: 0,
         home: 0,
-        trail: [],
+        down: { x: e.clientX, y: e.clientY },
+        trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }],
       };
     };
     const follow = (e: PointerEvent) => {
@@ -512,17 +515,21 @@ export function usePages(
     /** Lifting the finger turns the page if it was flicked, or had gone far enough. */
     const finish = (e?: PointerEvent) => {
       if (!swipe || (e && e.pointerId !== swipe.id)) return;
-      const { axis, home, page, trail, x, y } = swipe;
+      const { axis, home, page, trail, down } = swipe;
       swipe = null;
       if (!axis) return;
       const flat = axis === "x";
       const end = trail.at(-1)!;
       const now = e?.timeStamp ?? end.t;
-      const recent = trail.find((p) => now - p.t < 90) ?? end;
-      const far = flat ? x - end.x : y - end.y;
-      const speed =
-        (flat ? recent.x - end.x : recent.y - end.y) /
-        Math.max(12, end.t - recent.t);
+      // A phone that is busy sends a whole flick as one or two moves, so with only the last of them
+      // to go by, measure from the one before. After a rest there is none, and no speed.
+      const i = trail.findIndex((p) => now - p.t < 90);
+      const recent = trail[i === trail.length - 1 ? Math.max(0, i - 1) : i];
+      const far = flat ? down.x - end.x : down.y - end.y;
+      const speed = recent
+        ? (flat ? recent.x - end.x : recent.y - end.y) /
+          Math.max(12, end.t - recent.t)
+        : 0;
       const flick = Math.abs(speed) > 0.22 && speed * far > 0;
       const by =
         flick || Math.abs(far) > (flat ? vw * 0.2 : step * 0.12)

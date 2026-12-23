@@ -110,6 +110,7 @@ export default function Home() {
     id,
     tones: TONES[i],
     side: at.side[i] ?? 0,
+    on: shown(i),
     turn: at.turn,
     kind: ROLES[i]!.split(" ")[0].toLowerCase(),
     title: (
@@ -281,18 +282,32 @@ export default function Home() {
               </div>
             </div>
           }
-          more="What I built"
+          more="My part in it"
         >
           <p className="when">Software engineer, June 2026 to now</p>
           <p className="lead">
             StatPearls publishes medical reference articles and continuing
-            education. I’m on the small team rebuilding its website and the
-            tools its staff use.
+            education. It trusted a team of four with rewriting the whole
+            company’s software, and I’ve written more of it than anyone.
           </p>
+          <dl className="tally">
+            <div>
+              <dt>of the new code</dt>
+              <dd>46%</dd>
+            </div>
+            <div>
+              <dt>commits</dt>
+              <dd>1,273</dd>
+            </div>
+            <div>
+              <dt>merged pull requests</dt>
+              <dd>251</dd>
+            </div>
+          </dl>
           <ul>
             <li>
-              The new app has 270 pages so far and replaces an ASP.NET site.
-              About half of its commits are mine.
+              Checkout, renewals, email, PubMed publishing and the phone app are
+              each more than 90% my code.
             </li>
             <li>
               I also keep the C# and .NET system running that sends articles to
@@ -561,6 +576,7 @@ function Project({
   id,
   tones,
   side,
+  on,
   turn,
   kind,
   title,
@@ -575,6 +591,8 @@ function Project({
   tones: PageColors[];
   /** which page across is showing; 0 is the cover */
   side: number;
+  /** this project is on screen */
+  on: boolean;
   turn: (by: number) => void;
   kind: string;
   title: ReactNode;
@@ -623,8 +641,10 @@ function Project({
               aria-labelledby={`${d.id}-t`}
             >
               <h3 id={`${d.id}-t`} data-fade>
-                <span>{d.title[0]}</span>{" "}
-                {d.title[1] && <span>{d.title[1]}</span>}
+                <Headline live={on && side === i + 1} text={d.title[0]} />{" "}
+                {d.title[1] && (
+                  <Headline live={on && side === i + 1} text={d.title[1]} />
+                )}
               </h3>
               <div className="text" data-fade>
                 {d.text}
@@ -656,6 +676,19 @@ function Project({
     </section>
   );
 }
+
+/** The headline of a page. It answers the pointer like the titles do while its page is up. */
+const Headline = ({ text, live }: { text: string; live: boolean }) => (
+  <span>
+    {live ? (
+      <InkText still show>
+        {text}
+      </InkText>
+    ) : (
+      text
+    )}
+  </span>
+);
 
 const Chevron = ({ d }: { d: string }) => (
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden>

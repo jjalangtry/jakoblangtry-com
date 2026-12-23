@@ -29,6 +29,7 @@ import {
   Steps,
   Times,
 } from "./Figures";
+import { Blocks, Race } from "./Impact";
 import {
   Bill,
   Chat,
@@ -381,15 +382,55 @@ export const DETAILS: Record<string, Detail[]> = {
 
   statpearls: [
     {
+      id: "statpearls-rewrite",
+      title: ["A whole company,", "rewritten"],
+      tone: TONE.forest,
+      look: "floor",
+      text: (
+        <>
+          <p>
+            StatPearls trusted four engineers with replacing the software it
+            runs on. Each square is 1,000 lines of the new code, and the filled
+            ones are mine: 230 of 502, the most on the team.
+          </p>
+          <p>
+            It’s everything from the store, the courses and the phone app to the
+            tools staff use to write articles, answer readers and publish to
+            PubMed.
+          </p>
+        </>
+      ),
+      figure: <Blocks />,
+    },
+    {
+      id: "statpearls-numbers",
+      title: ["One of four,", "almost half"],
+      tone: TONE.night,
+      look: "floor",
+      text: (
+        <>
+          <p>
+            The rewrite was 18 days old when I joined it on October 5. Since
+            then I’ve made more commits than the other three engineers put
+            together.
+          </p>
+          <p>
+            Of the four of us, I have the most commits, the most merged pull
+            requests and the most lines still in the code.
+          </p>
+        </>
+      ),
+      figure: <Race />,
+    },
+    {
       id: "statpearls-new",
       title: ["What I built"],
-      tone: TONE.navy,
+      tone: TONE.lime,
       look: "floor",
       text: (
         <p>
-          One old ASP.NET site runs all of StatPearls. The new one replaces it.
           These are my biggest parts, starting with the ones that bring in
-          money.
+          money. The number is how much of that part’s code I wrote.
         </p>
       ),
       figure: (
@@ -398,31 +439,31 @@ export const DETAILS: Record<string, Detail[]> = {
             {
               name: "Selling",
               items: [
-                ["statpearls-checkout", "Checkout"],
-                ["statpearls-renewals", "Renewals"],
-                ["statpearls-forecast", "The forecast"],
-                ["statpearls-codes", "Discount codes"],
+                ["statpearls-checkout", "Checkout", 93],
+                ["statpearls-renewals", "Renewals", 99],
+                ["statpearls-forecast", "The forecast", 95],
+                ["statpearls-codes", "Discount codes", 94],
                 ["statpearls-seats", "Seats for schools"],
-                ["statpearls-desk", "The front desk"],
+                ["statpearls-desk", "The front desk", 97],
               ],
             },
             {
               name: "Reading and learning",
               items: [
-                ["statpearls-question", "Question of the Day"],
-                ["statpearls-welcome", "A guided welcome"],
-                ["statpearls-app", "A phone app"],
+                ["statpearls-question", "Question of the Day", 99],
+                ["statpearls-welcome", "A guided welcome", 99],
+                ["statpearls-app", "A phone app", 99],
               ],
             },
             {
               name: "Running it",
               items: [
-                ["statpearls-invoices", "Invoices"],
-                ["statpearls-mail", "Email"],
-                ["statpearls-assistant", "The assistant"],
-                ["statpearls-ai", "AI for editors"],
-                ["statpearls-pubmed", "PubMed"],
-                ["statpearls-data", "Moving in"],
+                ["statpearls-invoices", "Invoices", 70],
+                ["statpearls-mail", "Email", 91],
+                ["statpearls-assistant", "The assistant", 92],
+                ["statpearls-ai", "AI for editors", 48],
+                ["statpearls-pubmed", "PubMed", 98],
+                ["statpearls-data", "Moving in", 42],
                 ["statpearls-speed", "Speed"],
               ],
             },
@@ -751,9 +792,9 @@ export const DETAILS: Record<string, Detail[]> = {
       text: (
         <>
           <p>
-            The old site stays open while we build. Every night an import I
-            wrote brings over what changed, down to each quiz anyone has ever
-            taken.
+            The old site stays open while we build. Every night an import brings
+            over what changed, down to each quiz anyone has ever taken. I wrote
+            the first version, and the team has built on it since.
           </p>
           <p>
             It only reads the old site and never writes to it. Each kind of

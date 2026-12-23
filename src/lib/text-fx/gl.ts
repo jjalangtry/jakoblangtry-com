@@ -51,7 +51,10 @@ vec2 F(vec2 p){
     h=min(h,sqrt(max(d,0.)*uR*2.2));
     g=mix(vec2(d,h),g,uM);
   }
-  if(uDent.w!=0.){ vec2 q=(p-uDent.xy)/uDent.z; g.y*=1.-uDent.w*exp(-dot(q,q)); }
+  if(uDent.w!=0.){
+    vec2 q=(p-uDent.xy)/uDent.z; float n=uDent.w*exp(-dot(q,q));
+    if(uFlat>0.) g.x+=n*uSize*.011; else g.y*=1.-n; // flat letters fatten, blown up ones dent
+  }
   return g;
 }
 float box(vec2 p,vec2 c,vec2 b,float f){ vec2 q=abs(p-c)-b; return 1.-smoothstep(-f,f,max(q.x,q.y)); }

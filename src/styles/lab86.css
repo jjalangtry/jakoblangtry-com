@@ -355,6 +355,23 @@
 .cover li + li {
   margin-top: 0.4em;
 }
+/* What it comes to, in numbers. */
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.8em;
+}
+.tally div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.tally dd {
+  font: 700 min(3.3em, 6.2svh) / 1.12 var(--head);
+  letter-spacing: -0.02em;
+}
+.tally dt {
+  line-height: 1.2;
+}
 .stack {
   font-size: 0.92em;
   color: var(--soft);
@@ -682,6 +699,17 @@ html:not(.paged, .fitting) .panel {
   .cover li + li {
     margin-top: 0.25em;
   }
+  .tally {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tally dd {
+    font-size: min(8.4vw, 4.6svh);
+  }
+  .tally dt {
+    font-size: 0.9em;
+  }
   .object {
     width: min(100%, 34svh);
   }
@@ -787,6 +815,15 @@ html:not(.paged, .fitting) .panel {
 @media (min-width: 861px) and (max-height: 800px) {
   .cover .copy > * + * {
     margin-top: 0.7em;
+  }
+  .tally ~ ul li:last-child {
+    display: none;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1300px) and (max-height: 800px) {
+  .cover .copy .tally ~ ul {
+    display: none;
   }
 }
 

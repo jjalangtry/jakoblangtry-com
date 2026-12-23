@@ -25,8 +25,8 @@ export interface BubbleTextProps extends React.ComponentProps<"span"> {
 
 /**
  * Flat bubble lettering, like the kind drawn on a notebook. Bubbles rise, find the strokes of
- * each letter and merge into it. Pull a letter and it stretches, drags its neighbours along and
- * springs back. Works with any font.
+ * each letter and merge into it. Letters rise and fatten near the pointer. Pull one and it
+ * stretches, drags its neighbours along and springs back. Works with any font.
  */
 export function BubbleText({
   children,
@@ -70,7 +70,7 @@ export function BubbleText({
         },
       );
     },
-    { show, delay, instant, bleed: 0.4 + pull, onShown },
+    { show, delay, instant, bleed: 0.4 + pull, near: 14, onShown },
     `${children} ${swell} ${pull} ${stagger} ${outline}`,
   );
   return (
