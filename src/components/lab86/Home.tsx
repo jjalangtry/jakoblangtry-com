@@ -1,0 +1,656 @@
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import { BubbleSvg } from "@/components/ui/bubble-svg";
+import { BubbleText } from "@/components/ui/bubble-text";
+import { Button } from "@/components/ui/button";
+import { Compare } from "@/components/ui/compare";
+import { InkText } from "@/components/ui/ink-text";
+import { PixelText } from "@/components/ui/pixel-text";
+import albatross from "@/assets/lab86/albatross.webp";
+import jakob from "@/assets/lab86/jakob.webp";
+import music from "@/assets/lab86/music.webp";
+import statpearlsLogo from "@/assets/lab86/statpearls.svg?raw";
+import statpearlsNew from "@/assets/lab86/statpearls-new.webp";
+import statpearlsOld from "@/assets/lab86/statpearls-old.webp";
+import { Name } from "./Name";
+import { Bird, Cards, Mark, Note, Pack, Transceiver } from "./Objects";
+import { DETAILS } from "./details";
+import { sideways, usePages, type PageColors } from "./use-pages";
+
+const COLORS: PageColors[] = [
+  { bg: "#cbe2b8", ink: "#163a19", soft: "#2f7a2c" },
+  { bg: "#2f3a1a", ink: "#f4f9de", soft: "#c6ea4b", name: "#ff7a59" },
+  {
+    bg: "#9cc9f5",
+    ink: "#0a1838",
+    soft: "#1746a8",
+    role: "#f0371f",
+    name: "#1257f0",
+  },
+  { bg: "#e2f3ee", ink: "#0b2f4f", soft: "#016eb8" },
+  { bg: "#1d43c6", ink: "#ffffff", soft: "#b3c8ff" },
+  { bg: "#43c8d2", ink: "#06254f", soft: "#084f6d" },
+  { bg: "#ffb43d", ink: "#3a1704", soft: "#8a3207" },
+  { bg: "#17331b", ink: "#eaf6dd", soft: "#a4d68e" },
+];
+
+/** Each kind of work has its own lettering: Lab86 products bubble, consulting is inked, jobs are pixels. */
+const LETTERING = {
+  Lab86: BubbleText,
+  Consulting: InkText,
+  "Software engineer": PixelText,
+};
+type Role = keyof typeof LETTERING;
+const ROLES: (Role | null)[] = [
+  null,
+  "Lab86",
+  "Lab86",
+  "Consulting",
+  "Consulting",
+  "Software engineer",
+  "Software engineer",
+  null,
+];
+
+const vars = ({ bg, ink, soft, role, name }: PageColors) =>
+  ({
+    "--bg": bg,
+    "--ink": ink,
+    "--soft": soft,
+    "--role": role ?? soft,
+    "--name": name ?? ink,
+  }) as CSSProperties;
+
+/** The bar at the bottom. The numbers are the pages above. */
+const INDEX: [page: number, id: string, name: string][] = [
+  [1, "music", "Music"],
+  [2, "albatross", "Albatross"],
+  [3, "statpearls", "StatPearls"],
+  [4, "cardhunt", "CardHunt"],
+  [5, "wethehobby", "WeTheHobby"],
+  [6, "precision", "Precision Optical"],
+  [7, "jakob", "Jakob"],
+];
+
+export default function Home() {
+  const main = useRef<HTMLElement>(null);
+  const ground = useRef<HTMLCanvasElement>(null);
+  const at = usePages(main, ground, COLORS);
+  const shown = (i: number) =>
+    at.paged ? at.active === i : at.seen.includes(i);
+
+  /** Two neighbours with the same role keep that word still while the rest changes. */
+  const role = (i: number) => {
+    const lo = at.between;
+    const shared =
+      at.paged &&
+      (i === lo || i === lo + 1) &&
+      ROLES[lo] === ROLES[lo + 1] &&
+      at.level[lo] &&
+      !at.side[lo] &&
+      !at.side[lo + 1];
+    return shared
+      ? { show: at.near === i, instant: true }
+      : { show: shown(i), instant: false };
+  };
+  const project = (i: number, id: string, name: string) => ({
+    id,
+    colors: COLORS[i],
+    side: at.side[i] ?? 0,
+    kind: ROLES[i]!.split(" ")[0].toLowerCase(),
+    title: (
+      <Title
+        id={id}
+        role={ROLES[i]!}
+        name={name}
+        ground={COLORS[i].bg}
+        show={shown(i)}
+        roleShow={role(i)}
+      />
+    ),
+  });
+
+  return (
+    <>
+      <canvas ref={ground} id="ground" aria-hidden="true" />
+      <header className="bar">
+        <a className="home" href="#top" aria-label="Lab86, back to the top">
+          <Mark />
+        </a>
+        <nav aria-label="Contact">
+          <a href="https://resume.jjalangtry.com">Résumé</a>
+          <a href="https://github.com/jjalangtry">GitHub</a>
+          <a href="mailto:jakob@lab86.io">Email</a>
+        </nav>
+      </header>
+
+      <main ref={main}>
+        <section
+          className="page hero"
+          id="top"
+          data-page
+          style={vars(COLORS[0])}
+        >
+          <div className="view">
+            <h1 aria-label="Lab86">
+              <Name show={shown(0)} ground={COLORS[0].bg} bubble="#48a83a">
+                Lab
+                <br />
+                86
+              </Name>
+            </h1>
+            <div className="copy" data-fade>
+              <p className="lead">
+                I’m Jakob Langtry, and Lab86 is my software company. I make my
+                own products here and write software for other companies.
+              </p>
+              <p>
+                I’m also open to full-time software engineering roles.{" "}
+                <a href="https://resume.jjalangtry.com">Read my résumé</a> or{" "}
+                <a href="mailto:jakob@lab86.io">email me</a>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <Project
+          {...project(1, "music", "Music")}
+          charm={
+            <BubbleSvg
+              layered
+              movable
+              show={shown(1)}
+              delay={0.35}
+              stagger={0.16}
+              ground={COLORS[1].bg}
+            >
+              <Note />
+            </BubbleSvg>
+          }
+          stage={
+            <Product
+              src={music.src}
+              alt="The Lab86 Music home page, with a box for pasting a song link and buttons to connect Spotify, Apple Music, TIDAL, YouTube Music and Deezer."
+            />
+          }
+          more="How it works"
+          go={<Go href="https://music.lab86.io">Open Lab86 Music</Go>}
+        >
+          <p className="lead">
+            Paste a song link and get the same song on Spotify, Apple Music,
+            Deezer, TIDAL, YouTube Music and Amazon Music. No account needed.
+          </p>
+          <ul>
+            <li>
+              Matches songs by ISRC, the ID every recording carries, then by
+              fuzzy search, and scores how sure it is.
+            </li>
+            <li>
+              Converts whole playlists, and comes with a public API, an iOS
+              Shortcut and share links.
+            </li>
+          </ul>
+          <p className="stack">
+            Next.js, TypeScript, PostgreSQL, Drizzle, Apple MusicKit
+          </p>
+        </Project>
+
+        <Project
+          {...project(2, "albatross", "Albatross")}
+          charm={
+            <BubbleSvg
+              layered
+              movable
+              show={shown(2)}
+              delay={0.35}
+              stagger={0.09}
+              ground={COLORS[2].bg}
+            >
+              <Bird />
+            </BubbleSvg>
+          }
+          stage={
+            <Product
+              src={albatross.src}
+              alt="Albatross with an inbox on the left and its assistant on the right, showing a finished presentation and the files it used. The messages are sample data."
+            />
+          }
+          more="What it does"
+          go={<Go href="https://mail.lab86.io">Open Albatross</Go>}
+        >
+          <p className="lead">
+            An email and calendar app that sorts your mail, shows your calendar
+            and tasks, and writes you a brief each morning.
+          </p>
+          <ul>
+            <li>
+              Puts Google, Microsoft, iCloud and IMAP accounts in one place.
+            </li>
+            <li>
+              Its assistant works through more than 150 typed tools to triage,
+              summarize, draft, label and plan.
+            </li>
+          </ul>
+          <p className="stack">
+            Next.js, TypeScript, Convex, Nylas, Vercel AI SDK, Stripe
+          </p>
+        </Project>
+
+        <Project
+          {...project(3, "statpearls", "StatPearls")}
+          stage={
+            <div className="rebuild">
+              <BubbleSvg
+                movable
+                markup={statpearlsLogo}
+                label="StatPearls logo"
+                show={shown(3)}
+                delay={0.2}
+                stagger={0.045}
+                ground={COLORS[3].bg}
+              />
+              <div className="proof" data-fade>
+                <Compare
+                  show={shown(3)}
+                  width={1440}
+                  height={900}
+                  label="How much of the old StatPearls home page to show"
+                  before={{
+                    src: statpearlsOld.src,
+                    alt: "The old StatPearls home page, covered by a sale banner, an email form and a chat message.",
+                  }}
+                  after={{
+                    src: statpearlsNew.src,
+                    alt: "The new StatPearls home page, with search, a question box and links to articles, continuing education and board review.",
+                  }}
+                />
+              </div>
+            </div>
+          }
+          more="What I’ve built"
+        >
+          <p className="when">Software engineer, June 2026 to now</p>
+          <p className="lead">
+            StatPearls publishes medical reference articles and continuing
+            education. I’m on the small team rebuilding its website and the
+            tools its staff use.
+          </p>
+          <ul>
+            <li>
+              The new app has 270 pages so far and replaces an ASP.NET site.
+              About half of its commits are mine.
+            </li>
+            <li>
+              I also keep the C# and .NET system running that sends articles to
+              PubMed and the NCBI Bookshelf.
+            </li>
+          </ul>
+          <p className="stack">
+            Next.js, TypeScript, Supabase, C#, .NET Framework, SQL Server
+          </p>
+        </Project>
+
+        <Project
+          {...project(4, "cardhunt", "CardHunt")}
+          stage={
+            <BubbleSvg
+              layered
+              movable
+              className="object"
+              show={shown(4)}
+              delay={0.1}
+              stagger={0.12}
+              ground={COLORS[4].bg}
+            >
+              <Cards />
+            </BubbleSvg>
+          }
+          more="How it runs"
+          go={<Go href="https://cardhunt.ai">Visit cardhunt.ai</Go>}
+        >
+          <p className="when">DevOps engineer, March 2026 to now</p>
+          <p className="lead">
+            CardHunt searches sports and Pokémon cards across marketplaces so
+            collectors can compare prices. I own how it gets deployed.
+          </p>
+          <ul>
+            <li>
+              Built the release pipeline with GitHub Actions, PM2 and Nginx on
+              AWS EC2.
+            </li>
+            <li>
+              Set up a locked-down staging site, and releases that roll back
+              instantly.
+            </li>
+            <li>
+              Automated verified Postgres and Redis backups, with restore
+              scripts and a runbook.
+            </li>
+          </ul>
+          <p className="stack">
+            AWS, Docker, PostgreSQL, Redis, Node.js, TypeScript, Fastify
+          </p>
+        </Project>
+
+        <Project
+          {...project(5, "wethehobby", "WeTheHobby")}
+          stage={
+            <BubbleSvg
+              layered
+              movable
+              className="object"
+              show={shown(5)}
+              delay={0.1}
+              stagger={0.12}
+              ground={COLORS[5].bg}
+            >
+              <Pack />
+            </BubbleSvg>
+          }
+          more="What I built"
+          go={<Go href="https://wethehobby.com">Visit wethehobby.com</Go>}
+        >
+          <p className="when">Co-op, June 2025 to March 2026</p>
+          <p className="lead">
+            WeTheHobby opens packs of sports cards live on stream. I worked on
+            its admin tools, its backend and the streaming setup.
+          </p>
+          <ul>
+            <li>Cut stream recovery from 5 minutes to about 30 seconds.</li>
+            <li>
+              Built user management, so nobody edits the database by hand.
+            </li>
+            <li>Added Markdown descriptions everywhere, with bulk editing.</li>
+          </ul>
+          <p className="stack">React, TypeScript, C#, ASP.NET Core, SQL, AWS</p>
+        </Project>
+
+        <Project
+          {...project(6, "precision", "Precision Optical")}
+          stage={
+            <BubbleSvg
+              layered
+              movable
+              className="object"
+              show={shown(6)}
+              delay={0.1}
+              stagger={0.09}
+              ground={COLORS[6].bg}
+            >
+              <Transceiver />
+            </BubbleSvg>
+          }
+          more="What I built"
+        >
+          <p className="when">Co-op, August 2024 to May 2025</p>
+          <p className="lead">
+            Precision Optical Technologies, now part of Belden, makes equipment
+            that sends data over fiber. I wrote C and C++ that runs inside it.
+          </p>
+          <ul>
+            <li>
+              Split one fast port into four slower ones, called breakout mode.
+            </li>
+            <li>
+              Wrote the worker that spots a module being pulled out and raises
+              the alarm.
+            </li>
+            <li>Made the fans quieter and more reliable.</li>
+          </ul>
+          <p className="stack">C, C++, Unix, NETCONF, YANG, SNMP, RPC</p>
+        </Project>
+
+        <section
+          className="page me"
+          id="jakob"
+          data-page
+          style={vars(COLORS[7])}
+          aria-labelledby="jakob-t"
+        >
+          <div className="view">
+            <h2 id="jakob-t" aria-label="Jakob Langtry">
+              <Name
+                show={shown(7)}
+                ground={COLORS[7].bg}
+                bubble="#6fc257"
+                stagger={0.065}
+              >
+                Jakob Langtry
+              </Name>
+            </h2>
+            <div className="copy" data-fade>
+              <img
+                className="face"
+                src={jakob.src}
+                width="800"
+                height="775"
+                loading="lazy"
+                alt="Jakob Langtry in front of a waterfall and a steel arch bridge in autumn."
+              />
+              <div className="bio">
+                <p className="lead">
+                  I graduated from RIT in May 2026 with a B.S. in software
+                  engineering, and led its Society of Software Engineers as
+                  president in my last year.
+                </p>
+                <p>
+                  For my senior project I fixed memory leaks in BeyondRGB, an
+                  open-source imaging app for archiving museum art. Away from
+                  the screen it’s fountain pens, cardistry and the piano. The
+                  logo is a spade and a pen nib in one, made of glass like the
+                  lamp by my bed.
+                </p>
+              </div>
+              <ul className="links">
+                <li>
+                  <Button asChild className="go">
+                    <a href="mailto:jakob@lab86.io">Email jakob@lab86.io</a>
+                  </Button>
+                </li>
+                <li>
+                  <a href="https://resume.jjalangtry.com">Résumé</a>
+                </li>
+                <li>
+                  <a href="https://linkedin.com/in/jjalangtry">LinkedIn</a>
+                </li>
+                <li>
+                  <a href="https://github.com/jjalangtry">GitHub</a>
+                </li>
+                <li>
+                  <a href="https://jjalangtry.com">My old terminal site</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav className="index" aria-label="Pages">
+        {INDEX.map(([page, id, name]) => {
+          const n = DETAILS[id]?.length ?? 0;
+          return (
+            <a key={id} href={`#${id}`}>
+              {name}
+              {at.near === page && n > 0 && (
+                <span className="ticks" aria-hidden>
+                  {Array.from({ length: n + 1 }, (_, i) => (
+                    <i
+                      key={i}
+                      data-on={(at.side[page] ?? 0) === i || undefined}
+                    />
+                  ))}
+                </span>
+              )}
+            </a>
+          );
+        })}
+      </nav>
+    </>
+  );
+}
+
+function Title({
+  id,
+  role,
+  name,
+  ground,
+  show,
+  roleShow,
+}: {
+  id: string;
+  role: Role;
+  name: string;
+  ground: string;
+  show: boolean;
+  roleShow: { show: boolean; instant: boolean };
+}) {
+  const Lettering = LETTERING[role];
+  const extra = Lettering === BubbleText ? { ground, swell: 0.03 } : {};
+  return (
+    <h2 id={`${id}-t`} aria-label={`${role} ${name}`}>
+      <span className="role">
+        <Lettering data-real {...roleShow} {...extra}>
+          {role}
+        </Lettering>
+      </span>{" "}
+      <span className="name">
+        <Lettering
+          data-real
+          show={show}
+          delay={roleShow.instant ? 0 : 0.12}
+          {...extra}
+        >
+          {name}
+        </Lettering>
+      </span>
+    </h2>
+  );
+}
+
+/** One project: a cover, and pages to the side that go into detail. */
+function Project({
+  id,
+  colors,
+  side,
+  kind,
+  title,
+  charm,
+  stage,
+  more,
+  go,
+  children,
+}: {
+  id: string;
+  colors: PageColors;
+  /** which page across is showing; 0 is the cover */
+  side: number;
+  kind: string;
+  title: ReactNode;
+  /** a small soft object that sits at the end of the title */
+  charm?: ReactNode;
+  stage: ReactNode;
+  /** what the button to the detail pages says */
+  more: string;
+  go?: ReactNode;
+  children: ReactNode;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const details = DETAILS[id];
+  const next = details[side];
+  const turn = (by: number) => track.current && sideways(track.current, by);
+  return (
+    <section
+      className={`page project ${kind}`}
+      id={id}
+      data-page
+      style={vars(colors)}
+      aria-labelledby={`${id}-t`}
+    >
+      <div className="view">
+        <div className="track" ref={track}>
+          <div className="panel cover">
+            <div className="band">
+              {title}
+              {charm && <div className="charm">{charm}</div>}
+            </div>
+            <div className="copy" data-fade>
+              {children}
+              <div className="acts">
+                <Button asChild className="go">
+                  <a href={`#${details[0].id}`}>{more}</a>
+                </Button>
+                {go}
+              </div>
+            </div>
+            <div className="stage">{stage}</div>
+          </div>
+          {details.map((d) => (
+            <article
+              key={d.id}
+              id={d.id}
+              className="panel detail"
+              aria-labelledby={`${d.id}-t`}
+            >
+              <div className="text" data-fade>
+                <h3 id={`${d.id}-t`}>{d.title}</h3>
+                {d.text}
+              </div>
+              <div className="figure" data-fade>
+                {d.figure}
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="pager" data-fade>
+          <Button
+            aria-label="Previous page"
+            disabled={!side}
+            onClick={() => turn(-1)}
+          >
+            <Chevron d="M12.5 4 6.5 10l6 6" />
+          </Button>
+          <Button
+            aria-label={next ? `Next page: ${next.title}` : "Next page"}
+            disabled={!next}
+            onClick={() => turn(1)}
+          >
+            {next && <span>{next.title}</span>}
+            <Chevron d="M7.5 4 13.5 10l-6 6" />
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const Chevron = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden>
+    <path
+      d={d}
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+function Product({ src, alt }: { src: string; alt: string }) {
+  return (
+    <img
+      className="product"
+      src={src}
+      alt={alt}
+      width="1440"
+      height="936"
+      data-fade
+    />
+  );
+}
+
+/** A way out to the real thing. */
+function Go({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Button asChild className="go quiet">
+      <a href={href}>{children}</a>
+    </Button>
+  );
+}

@@ -1,0 +1,61 @@
+---
+import "@/styles/lab86.css";
+import Home from "@/components/lab86/Home.tsx";
+import displayFont from "@/assets/lab86/fonts/cooper-medium.woff2?url";
+
+export const prerender = true;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Lab86, the software company of Jakob Langtry</title>
+    <meta
+      name="description"
+      content="Lab86 is Jakob Langtry's software company. It makes Lab86 Music and Albatross, and does engineering work for StatPearls and CardHunt."
+    />
+    <link rel="canonical" href="https://lab86.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lab86.io/" />
+    <meta property="og:title" content="Lab86" />
+    <meta
+      property="og:description"
+      content="The software company of Jakob Langtry. Lab86 Music, Albatross, and engineering work for StatPearls and CardHunt."
+    />
+    <meta property="og:image" content="https://lab86.io/lab86/logo/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#cbe2b8" />
+    <link
+      rel="icon"
+      href={`${base}/lab86/logo/icon.svg`}
+      type="image/svg+xml"
+    />
+    <link rel="apple-touch-icon" href={`${base}/lab86/logo/icon-180.png`} />
+    <link
+      rel="preload"
+      href={displayFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <noscript>
+      <style>
+        [data-real] > span {
+          -webkit-text-fill-color: currentcolor;
+        }
+        [data-slot="bubble-svg"] > span {
+          opacity: 1;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <Home client:load />
+  </body>
+</html>

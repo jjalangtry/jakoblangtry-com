@@ -1,0 +1,172 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "lab86",
+  "homepage": "https://lab86.io",
+  "items": [
+    {
+      "name": "pixel-text",
+      "type": "registry:ui",
+      "title": "Pixel Text",
+      "description": "Real text that fades in one pixel at a time, stepping through four shades. Works with any font.",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/components/ui/pixel-text.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel-text.tsx"
+        },
+        {
+          "path": "src/lib/text-fx/use-text-fx.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/use-text-fx.ts"
+        },
+        {
+          "path": "src/lib/text-fx/field.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/field.ts"
+        },
+        {
+          "path": "src/lib/text-fx/gl.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/gl.ts"
+        },
+        {
+          "path": "src/lib/text-fx/worker.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/worker.ts"
+        }
+      ]
+    },
+    {
+      "name": "bubble-text",
+      "type": "registry:ui",
+      "title": "Bubble Text",
+      "description": "Air bubbles rise, find the strokes of each letter and merge into it. Dents under the pointer; grab a letter and it stretches, then springs back. Works with any font.",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/components/ui/bubble-text.tsx",
+          "type": "registry:ui",
+          "target": "@ui/bubble-text.tsx"
+        },
+        {
+          "path": "src/lib/text-fx/use-text-fx.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/use-text-fx.ts"
+        },
+        {
+          "path": "src/lib/text-fx/field.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/field.ts"
+        },
+        {
+          "path": "src/lib/text-fx/gl.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/gl.ts"
+        },
+        {
+          "path": "src/lib/text-fx/worker.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/worker.ts"
+        },
+        {
+          "path": "src/lib/text-fx/bodies.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/bodies.ts"
+        }
+      ]
+    },
+    {
+      "name": "ink-text",
+      "type": "registry:ui",
+      "title": "Ink Text",
+      "description": "Ink runs through the strokes of each letter, bleeds a little into the page, then dries to crisp text.",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/components/ui/ink-text.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ink-text.tsx"
+        },
+        {
+          "path": "src/lib/text-fx/use-text-fx.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/use-text-fx.ts"
+        },
+        {
+          "path": "src/lib/text-fx/field.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/field.ts"
+        },
+        {
+          "path": "src/lib/text-fx/gl.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/gl.ts"
+        },
+        {
+          "path": "src/lib/text-fx/worker.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/worker.ts"
+        }
+      ]
+    },
+    {
+      "name": "bubble-svg",
+      "type": "registry:ui",
+      "title": "Bubble SVG",
+      "description": "Inflates any flat SVG, shape by shape, keeping its own colours and gradients. Set movable to let people pick it up and throw it.",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/components/ui/bubble-svg.tsx",
+          "type": "registry:ui",
+          "target": "@ui/bubble-svg.tsx"
+        },
+        {
+          "path": "src/lib/text-fx/use-text-fx.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/use-text-fx.ts"
+        },
+        {
+          "path": "src/lib/text-fx/field.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/field.ts"
+        },
+        {
+          "path": "src/lib/text-fx/gl.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/gl.ts"
+        },
+        {
+          "path": "src/lib/text-fx/worker.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/worker.ts"
+        },
+        {
+          "path": "src/lib/text-fx/bodies.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/bodies.ts"
+        },
+        {
+          "path": "src/lib/text-fx/drag.ts",
+          "type": "registry:lib",
+          "target": "@lib/text-fx/drag.ts"
+        }
+      ]
+    },
+    {
+      "name": "compare",
+      "type": "registry:ui",
+      "title": "Compare",
+      "description": "Two pictures with a divider to drag. Keyboard and touch friendly.",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/components/ui/compare.tsx",
+          "type": "registry:ui",
+          "target": "@ui/compare.tsx"
+        }
+      ]
+    }
+  ]
+}

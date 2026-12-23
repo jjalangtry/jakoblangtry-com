@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@astrojs/node": "^9.5.5",
-    "@astrojs/react": "^6.0.0",
+    "@astrojs/react": "^4.4.2",
     "@openrouter/ai-sdk-provider": "^2.10.0",
     "@tailwindcss/vite": "^4.3.1",
     "@tanstack/react-table": "^8.21.3",

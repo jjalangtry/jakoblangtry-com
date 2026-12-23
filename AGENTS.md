@@ -33,3 +33,4 @@ See `package.json` scripts. Quick reference:
 - The `astro` dependency is pinned to `latest` in `package.json`; `pnpm install` may pull a newer version than in the lockfile if the lockfile is stale.
 - No backend, database, or Docker required. Everything is client-side.
 - `pnpm approve-builds` is interactive and must NOT be run in non-interactive environments. Build scripts for `esbuild` and `sharp` are skipped by default but the project builds and runs successfully without them.
+- `src/pages/lab86.astro` is the home page of lab86.io. That domain reaches this app through a small mirror on another server, which asks for `/lab86` when someone opens `/`. jakoblangtry.com and jjalangtry.com open on the terminal in `src/pages/index.astro`.
