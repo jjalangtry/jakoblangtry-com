@@ -1,4 +1,4 @@
-/* exported icon, cover, sketch */
+/* exported  cover, sketch */
 const copper = "#b55a2c",
   green = "#17604f",
   gold = "#c59139";
@@ -31,50 +31,18 @@ function hook() {
 }
 function cutters() {
   return (
-    path("M-22 32L-6 0 -11-25 0-15 11-25 6 0 22 32", "#465d5a", 4, "#a9bfbe") +
+    path("M-7 7L-6 0 -11-25 0-15 11-25 6 0 7 7Z", "#465d5a", 4, "#a9bfbe") +
     path("M-22 32L-7 7M22 32L7 7", green, 10) +
     circle(0, 0, 6, "#4c6961", 2, "#cddada")
   );
 }
-function ruler(w) {
+function ruler(w, inches) {
   return (
     path(`M0 0H${w}V24H0Z`, "#af8032", 1.5, "#f2d592") +
-    times(41, (i) =>
-      path(`M${(i * w) / 40} 0v${i % 5 ? 6 : 13}`, "#8d6325", 1.2),
+    times(4 * inches + 1, (i) =>
+      path(`M${(i * w) / (4 * inches)} 0v${i % 4 ? 6 : 13}`, "#8d6325", 1.2),
     )
   );
-}
-function icon(i) {
-  let drawing;
-  if (i === 0)
-    drawing = circle(50, 40, 32, gold, 5) + circle(50, 40, 32, "#ffe6a7", 2);
-  if (i === 1 || i === 2 || i === 4) {
-    const thread = i === 4 ? "#a77946" : copper;
-    drawing = group(
-      49,
-      42,
-      1,
-      times(
-        11,
-        (j) =>
-          `<ellipse cx="0" cy="${j * 2 - 12}" rx="32" ry="19" fill="none" stroke="${j % 2 ? thread : i === 4 ? "#dec192" : "#e69158"}" stroke-width="${i === 2 ? 1.4 : 3}"/>`,
-      ) + path("M22 24Q36 28 42 10", thread, 2),
-      -20,
-    );
-  }
-  if (i === 3)
-    drawing = times(15, (j) =>
-      bead(
-        18 + (j % 5) * 16 + Math.sin(j) * 3,
-        20 + Math.floor(j / 5) * 20 + Math.cos(j) * 4,
-        1.7,
-        j,
-      ),
-    );
-  if (i === 5) drawing = group(48, 38, 1.28, hook(), 20);
-  if (i === 6) drawing = group(51, 36, 1.1, cutters(), -30);
-  if (i === 7) drawing = group(7, 55, 1, ruler(88), -35);
-  return svg("0 0 100 80", drawing);
 }
 const shine = (x, y, s) =>
   group(
@@ -140,7 +108,7 @@ function tree(n) {
           t ** 3 * x;
         let by = -135 * u * u * t + 3 * u * t * t * (y + 35) + t ** 3 * y;
         let len = Math.min(
-          82 + Math.sin(j * 2 + k * 4) * 23,
+          92 + Math.sin(j * 2 + k * 4) * 25,
           Math.sqrt(115 ** 2 - bx ** 2) - by - 9,
         );
         art += path(`M${bx} ${by}q-6 1 0 5t0 -5v${len}`, copper, 1.25);
@@ -178,15 +146,18 @@ function sketch(n) {
   let art;
   if (n === 1 || n === 6) {
     art =
-      group(43, 151, 1, ruler(240)) +
+      group(43, 151, 1, ruler(240, n === 1 ? 8 : 14)) +
       path("M43 137H302", copper, n === 1 ? 2 : 4) +
-      group(283, 111, 1.45, cutters(), 169) +
+      group(283, 111, 1.45, cutters(), 180) +
       label(160, 105, n === 1 ? "8 in" : "14 in") +
-      label(166, 229, n === 1 ? "16–20 pieces" : "6 pieces");
+      times(n === 1 ? 3 : 6, (i) =>
+        path(`M89 ${197 + i * 6}h144`, copper, n === 1 ? 2 : 3),
+      ) +
+      label(166, 254, n === 1 ? "16–20 pieces" : "6 pieces");
   } else if (n === 2) {
     art =
       path("M26 114Q138 114 185 169", "#a78055", 2) +
-      times(7, (i) => bead(39 + i * 17, 114 + i ** 2 * 0.6, 1.65, i)) +
+      times(7, (i) => bead(39 + i * 17, 114 + (i + 0.6) ** 2 * 0.45, 1.65, i)) +
       arrow(195, 128, 24) +
       times(10, (i) =>
         bead(
@@ -199,7 +170,10 @@ function sketch(n) {
   } else if (n <= 5) {
     art = path("M295 148H59a12 12 0 1 0-12 12q13 0 19-12", copper, 4);
     if (n === 3)
-      art += arrow(59, 106, 155) + label(171, 216, "1 loop per wire");
+      art +=
+        path("M77 123C25 85 2 163 37 179", green, 3) +
+        path("M35 168l2 11-11 2", green, 3) +
+        label(171, 216, "1 loop per wire");
     if (n === 4)
       art +=
         times(10, (i) => bead(78 + i * 18, 148, 1.75, i)) +
@@ -208,11 +182,11 @@ function sketch(n) {
     if (n === 5)
       art +=
         times(3, (j) =>
-          times(3, (i) => bead(80 + j * 78 + i * 18, 148, 1.74, i + j)),
+          times(4, (i) => bead(74 + j * 79 + i * 15, 148, 1.49, i + j)),
         ) +
         times(2, (i) =>
           group(
-            136 + i * 78,
+            136 + i * 79,
             148,
             1,
             path("M-5 0q14-21 5-21t5 21", copper, 3) + arrow(0, -33, 90),
@@ -228,10 +202,26 @@ function sketch(n) {
     if (n === 7) art += arrow(125, 260, 42) + arrow(215, 260, 138);
     if (n === 8)
       art +=
-        path("M138 218c45 20 76-11 59-19", green, 3) + arrow(126, 162, -90);
+        path("M138 218c45 20 76-11 59-19l3 10m-3-10 11 1", green, 3) +
+        arrow(126, 162, -90);
     if (n === 9) art += arrow(42, 80, 210) + arrow(298, 80, -30);
     if (n === 10) art += arrow(46, 52, 60) + arrow(291, 49, 120);
-    if (n === 11) art += arrow(40, 155, 90) + arrow(300, 155, 90);
+    if (n === 11) {
+      // Close-up of the bare tail wound around a branch.
+      art +=
+        path("M249 108 278 76", green, 1.5) +
+        circle(285, 54, 42, green, 1.5, "#fffefa") +
+        path("M254 67L316 42", "#a04a24", 9) +
+        path("M254 65L316 40", "#ee9954", 3) +
+        path(
+          "M270 68q-12-24-3-16l9 13q-11-25-1-16l8 13q-11-25-1-16l7 12v30",
+          copper,
+          2,
+        ) +
+        bead(289, 74, 1.48, 0) +
+        bead(289, 87, 1.14, 1) +
+        arrow(38, 163, 90);
+    }
     if (n === 12) art += arrow(212, 43, 180);
     if (n === 13) art += shine(55, 99, 1.3) + shine(280, 211, 1);
   }
