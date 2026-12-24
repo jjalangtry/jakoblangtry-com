@@ -46,14 +46,14 @@ nav {
 header {
   height: 54px;
   font-size: 14px;
-  font-weight: 750;
+  font-weight: 700;
 }
 button {
   border: 0;
   justify-content: center;
   gap: 8px;
   font: inherit;
-  font-weight: 750;
+  font-weight: 700;
   background: none;
   color: inherit;
   min-height: 46px;
@@ -106,7 +106,10 @@ article {
   touch-action: pan-y pinch-zoom;
 }
 #scene {
-  background: linear-gradient(#c4e7e5, #f2f8ed);
+  background:
+    url("./winter.svg") center bottom / 100% auto no-repeat,
+    linear-gradient(#b9e1e2, #f2f8ed);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,8 +124,8 @@ ul {
 h1,
 h2 {
   line-height: 1.05;
-  letter-spacing: -0.04em;
-  font-weight: 850;
+  letter-spacing: -0.03em;
+  font-weight: 700;
   text-wrap: balance;
 }
 h1 {
@@ -165,12 +168,12 @@ li {
   gap: 6px;
   min-height: 60px;
   padding: 6px 0;
-  font-weight: 650;
+  font-weight: 600;
   font-size: 14px;
   line-height: 1.2;
 }
 .thumb {
-  width: clamp(32px, 10vw, 50px);
+  width: clamp(40px, 12vw, 64px);
   flex: none;
   aspect-ratio: 1;
 }
@@ -282,5 +285,111 @@ button:active:not(:disabled) {
   nav button,
   #next {
     flex: 0 1 200px;
+  }
+}
+h1 span {
+  white-space: nowrap;
+}
+.cover #instruction {
+  font-size: 15px;
+  margin-top: 6px;
+}
+li button {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 8px;
+  width: 100%;
+  font-weight: inherit;
+  border-radius: 5px;
+  cursor: zoom-in;
+}
+.thumb {
+  position: relative;
+  mix-blend-mode: multiply;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+.thumb img:not(:only-child) {
+  position: absolute;
+  width: 80%;
+  height: 80%;
+  top: -2%;
+  left: -3%;
+  transform: rotate(-10deg);
+}
+.thumb img + img:not(:only-child) {
+  top: 22%;
+  left: 23%;
+  transform: rotate(10deg);
+}
+dialog {
+  width: min(90%, 480px);
+  border: 0;
+  border-radius: 20px;
+  text-align: center;
+  padding: 22px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #12352fba;
+}
+dialog h2 {
+  font-size: 23px;
+}
+#photos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 14px auto;
+}
+#photos img {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  max-height: 55svh;
+  object-fit: contain;
+}
+form button {
+  width: 100%;
+  background: var(--pine);
+  color: white;
+}
+@media (hover: hover) {
+  li button:hover {
+    color: var(--berry);
+  }
+}
+
+@media (max-width: 759px) {
+  #scene {
+    background-size: 100% 100%;
+  }
+  .cover #scene {
+    background: linear-gradient(#b9e1e2, #f2f8ed 86%, #fffefa 86%);
+  }
+  .cover h1 {
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    font-size: clamp(26px, 8.6vw, 43px);
+    padding-bottom: 4%;
+  }
+  .cover #drawing {
+    background: url("./winter.svg") center bottom / 100% 100% no-repeat;
+  }
+}
+@media (max-width: 359px) {
+  header,
+  nav {
+    gap: 10px;
+  }
+  #parts {
+    column-gap: 8px;
+  }
+  li button {
+    gap: 4px;
   }
 }
