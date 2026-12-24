@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#e2f2ee" />
+    <title>Tiny pom-pom bear · Christmas craft</title>
+    <link rel="stylesheet" href="./bear.css" />
+    <script src="./bear.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span id="counter"></span>
+        <progress aria-label="Assembly progress" max="7" value="0"></progress>
+        <button id="reset">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .6 6" /></svg
+          >Start over
+        </button>
+      </header>
+      <article aria-live="polite" aria-atomic="true">
+        <section id="scene">
+          <h1>Tiny pom-pom bear</h1>
+          <div id="drawing"></div>
+        </section>
+        <section id="guide">
+          <h2 id="title"></h2>
+          <p id="instruction"></p>
+          <ul id="parts"></ul>
+          <aside>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M10.4 4a1.8 1.8 0 0 1 3.2 0l8.6 15a1.7 1.7 0 0 1-1.5 2.5H3.3A1.7 1.7 0 0 1 1.8 19Z M12 9v5m0 3v.5"
+              />
+            </svg>
+            <div>
+              <p id="burn">
+                <b>Hot glue and the gun tip can burn.</b> Only adults handle the
+                gun. Use a low-temp gun if possible. Keep a bowl of cold water
+                nearby, away from the gun. Hold small pieces with tweezers or a
+                toothpick, never fingertips.
+              </p>
+              <p id="beads">
+                <b>Choking hazard.</b> Keep beads and the finished bear away
+                from small children.
+              </p>
+            </div>
+          </aside>
+        </section>
+      </article>
+      <nav aria-label="Instructions">
+        <button id="back">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M20 12H4m7-7-7 7 7 7" /></svg
+          >Back
+        </button>
+        <button id="next">
+          <span>Next</span
+          ><svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M4 12h16m-7-7 7 7-7 7" />
+          </svg>
+        </button>
+      </nav>
+    </main>
+  </body>
+</html>

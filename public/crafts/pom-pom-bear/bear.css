@@ -1,0 +1,286 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color: #173f37;
+  background: #e2f2ee;
+  font:
+    16px/1.35 ui-rounded,
+    "Avenir Next",
+    system-ui,
+    sans-serif;
+  --berry: #b82438;
+  --pine: #126052;
+}
+body {
+  margin: 0;
+  background:
+    repeating-linear-gradient(0deg, #3079690a 0 18px, transparent 18px 36px),
+    repeating-linear-gradient(90deg, #3079690a 0 18px, transparent 18px 36px);
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+main {
+  width: min(100%, 1000px);
+  margin: auto;
+  background: #fffefa;
+  box-shadow: 0 12px 50px #1741371c;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+header,
+nav,
+button,
+li,
+aside {
+  display: flex;
+  align-items: center;
+}
+header,
+nav {
+  gap: 16px;
+  padding-inline: 5%;
+}
+header {
+  height: 54px;
+  font-size: 14px;
+  font-weight: 750;
+}
+button {
+  border: 0;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  font-weight: 750;
+  background: none;
+  color: inherit;
+  min-height: 46px;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 14px;
+}
+button:focus-visible {
+  outline: 3px solid #0970c7;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+button svg,
+aside svg {
+  width: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+#reset svg {
+  width: 17px;
+}
+progress {
+  flex: 1;
+  min-width: 0;
+  width: 20px;
+  height: 8px;
+  appearance: none;
+  background: #dcece7;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  accent-color: var(--pine);
+}
+progress::-webkit-progress-bar {
+  background: #dcece7;
+}
+progress::-webkit-progress-value {
+  background: var(--pine);
+  border-radius: 10px;
+}
+article {
+  flex: 1;
+  touch-action: pan-y pinch-zoom;
+}
+#scene {
+  background: linear-gradient(#c4e7e5, #f2f8ed);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 850;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(29px, 8.5vw, 42px);
+  width: 50%;
+  padding-left: 5%;
+}
+#drawing {
+  height: clamp(185px, 30svh, 320px);
+  width: 100%;
+}
+#drawing svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cover #drawing {
+  width: 50%;
+  height: clamp(128px, 19svh, 192px);
+}
+#guide {
+  padding: 18px 5%;
+}
+h2 {
+  font-size: clamp(24px, 4vw, 32px);
+}
+#instruction {
+  margin-top: 10px;
+  font-size: 18px;
+}
+#parts {
+  padding: 0;
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+li {
+  border-top: 1px solid #e2e9e3;
+  gap: 6px;
+  min-height: 60px;
+  padding: 6px 0;
+  font-weight: 650;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.thumb {
+  width: clamp(32px, 10vw, 50px);
+  flex: none;
+  aspect-ratio: 1;
+}
+li strong {
+  color: var(--pine);
+  white-space: nowrap;
+  display: block;
+  font-size: 13px;
+}
+aside {
+  margin-top: 14px;
+  background: #fff1d8;
+  color: #643e15;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.4;
+  border-radius: 12px;
+  gap: 8px;
+  padding: 12px;
+}
+aside p + p:not([hidden]) {
+  margin-top: 6px;
+}
+aside svg {
+  width: 19px;
+}
+nav {
+  position: sticky;
+  bottom: 0;
+  background: #fffefa;
+  box-shadow: 0 -1px #173f3714;
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+}
+nav button {
+  background: #e4f0ec;
+  min-height: 52px;
+  flex: 1;
+  font-size: 17px;
+}
+#next {
+  flex: 1.6;
+  background: var(--berry);
+  color: white;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+[hidden] {
+  display: none !important;
+}
+@media (min-width: 760px) {
+  body {
+    padding: 32px;
+  }
+  main {
+    min-height: min(740px, calc(100svh - 64px));
+    border-radius: 24px;
+    overflow: clip;
+  }
+  header,
+  nav {
+    padding: 16px 32px;
+    gap: 24px;
+    height: auto;
+  }
+  header {
+    font-size: 16px;
+  }
+  article {
+    display: grid;
+    grid-template-columns: 43% 57%;
+  }
+  #scene {
+    flex-direction: column;
+  }
+  h1 {
+    width: 100%;
+    font-size: clamp(42px, 5vw, 64px);
+    text-align: center;
+    padding: 30px 16px 0;
+  }
+  #drawing,
+  .cover #drawing {
+    width: 100%;
+    height: auto;
+  }
+  #guide {
+    padding: 30px 6%;
+    align-self: center;
+  }
+  li {
+    font-size: 16px;
+    gap: 10px;
+    min-height: 72px;
+  }
+  li strong {
+    font-size: 14px;
+  }
+  #parts {
+    gap: 0 20px;
+  }
+  aside {
+    font-size: 15px;
+    padding: 16px;
+  }
+  nav {
+    justify-content: space-between;
+  }
+  nav button,
+  #next {
+    flex: 0 1 200px;
+  }
+}
