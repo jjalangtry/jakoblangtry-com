@@ -9,22 +9,24 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#123e35" />
     <title>Bramble, Keeper of the Small Doors</title>
-    <link rel="stylesheet" href="./book.css" />
-    <script defer src="./book.js"></script>
+    <link rel="stylesheet" href="./book.css?v=2" />
+    <script defer src="./book.js?v=2"></script>
   </head>
   <body>
     <header>
       <div class="cover">
-        <h1>Bramble<span>Keeper of the Small Doors</span></h1>
+        <h1 aria-label="Bramble, Keeper of the Small Doors">
+          Bramble<span>Keeper of the Small Doors</span>
+        </h1>
         <div id="scene" aria-hidden="true"></div>
       </div>
     </header>
     <main>
       <section id="page" aria-live="polite"></section>
       <aside id="warning">
-        <strong>Hot glue can burn</strong>Both the glue and the gun tip can
-        cause burns. Only adults should handle the gun. Use a low-temp gun if
-        possible. Keep a bowl of cold water nearby.
+        <strong>Hot glue and the gun tip can burn</strong>Only adults should
+        handle the gun. Use a low-temp gun if possible. Keep a bowl of cold
+        water nearby.
       </aside>
       <button id="reset">Start over</button>
     </main>
@@ -33,7 +35,7 @@
         <button id="back"><span aria-hidden="true">‹</span> Back</button>
         <div id="status">
           <b id="count"></b
-          ><progress aria-label="Steps completed" value="0"></progress>
+          ><progress aria-label="Guide progress" value="0"></progress>
         </div>
         <button id="next">Next <span aria-hidden="true">›</span></button>
       </div>
