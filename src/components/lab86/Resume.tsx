@@ -12,7 +12,7 @@ import { InkText } from "@/components/ui/ink-text";
 import { PixelText } from "@/components/ui/pixel-text";
 import { Name } from "./Name";
 import type { Entry, ResumeData, Rich } from "@/lib/resume-tex";
-import { Mark } from "./Objects";
+import { Mark } from "./Mark";
 
 // What it says comes from latex/resume.tex, the file the PDF is made from. This page only adds the
 // colours, the lettering and the links to the work.
