@@ -108,14 +108,14 @@ export default function Home() {
 
   /** Two neighbours with the same role keep that word still while the rest changes. */
   const role = (i: number) => {
-    const lo = at.between;
+    const [lo, hi] = at.between;
     const shared =
       at.paged &&
-      (i === lo || i === lo + 1) &&
-      ROLES[lo] === ROLES[lo + 1] &&
+      (i === lo || i === hi) &&
+      ROLES[lo] === ROLES[hi] &&
       at.level[lo] &&
       !at.side[lo] &&
-      !at.side[lo + 1];
+      !at.side[hi];
     return shared
       ? { show: at.near === i, instant: true }
       : { show: shown(i), instant: false };
@@ -491,8 +491,8 @@ export default function Home() {
                   For my senior project I fixed memory leaks in BeyondRGB, an
                   open-source imaging app for archiving museum art. Away from
                   the screen it’s fountain pens, cardistry and the piano. The
-                  logo is a spade and a pen nib in one, made of glass like the
-                  lamp by my bed.
+                  logo is the three of clubs, my favorite card, with a pen nib
+                  on top.
                 </p>
               </div>
               <ul className="links">

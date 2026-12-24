@@ -23,8 +23,8 @@ export interface PagesState {
   active: number;
   /** the page nearest the scroll position */
   near: number;
-  /** the lower of the two pages the scroll is between */
-  between: number;
+  /** the two pages that are trading places, the lower one first */
+  between: number[];
   /** for scrolling normally: the pages that have been on screen */
   seen: number[];
   /** `level[i]` says the titles of pages i and i + 1 sit in the same place */
@@ -63,6 +63,9 @@ const hash = (x: number, y: number) => {
  * when the page changes on the way (WebKit bugs 173830, 245722 and 300086), and this one always
  * does.
  *
+ * A link to a page further off turns straight to it. The pages in between never show, up and down
+ * or sideways.
+ *
  * `colors[i]` holds the colours of page i, then of each page to the side of it.
  */
 export function usePages(
@@ -77,7 +80,7 @@ export function usePages(
     paged: false,
     active: -1,
     near: 0,
-    between: 0,
+    between: [0, 1],
     seen: [],
     level: [],
     side: [],
@@ -104,6 +107,8 @@ export function usePages(
       side: 0,
       /** where the track is on its way there; only used under a finger */
       x: 0,
+      /** on the way to a side page further off: page `from` stands where page `via` belongs */
+      hop: null as { from: number; via: number; to: number } | null,
     }));
     const links = pages.map((p) =>
       document.querySelector(`.index .inside a[href="#${p.el.id}"]`),
@@ -116,6 +121,10 @@ export function usePages(
     let swipe: Swipe | null = null;
     let prog = 0;
     let target = 0;
+    /** A turn between two pages that are not neighbours. `prog` is already where it ends. */
+    let leap: { lo: number; hi: number; t: number; to: number } | null = null;
+    /** the page a link or a key asked for, until the way there is clear */
+    let dest = -1;
     let dir = 1;
     let last = 0;
     let raf = 0;
@@ -174,12 +183,17 @@ export function usePages(
       // Between one way of paging and the other, stay on the same page.
       if (touch && was && !paged)
         pages[current]?.el.scrollIntoView({ behavior: "instant" });
+      if (!paged || !was) {
+        leap = null;
+        dest = -1;
+      }
       if (touch && paged && !was) {
         if (current >= 0) target = prog = current;
         scrollTo({ top: 0, behavior: "instant" });
       }
       for (const [i, p] of pages.entries()) {
         if (!p.track) continue;
+        land(i);
         if (touch) place(i);
         // A new width moves every page across.
         else {
@@ -212,11 +226,38 @@ export function usePages(
 
     /** Puts a track where its `x` says. Only the pages in sight are there at all. */
     function place(i: number) {
-      const { track, panels, x, side } = pages[i];
+      const { track, panels, x, side, hop } = pages[i];
       track!.style.transform = x ? `translate3d(${-x * 100}%,0,0)` : "";
       panels.forEach((q, j) => {
-        q.style.visibility = Math.abs(x - j) < 1 || j === side ? "" : "hidden";
+        const at = j === hop?.from ? hop.via : j;
+        const seen = Math.abs(x - at) < 1 || j === side;
+        q.style.visibility = seen && j !== hop?.via ? "" : "hidden";
       });
+    }
+
+    /** Moves the side page on screen next to the one it is to give way to. */
+    function hop(i: number, to: number) {
+      const p = pages[i];
+      const from = p.side;
+      const via = to - Math.sign(to - from);
+      p.hop = { from, via, to };
+      p.panels[from].style.transform = `translateX(${(via - from) * 100}%)`;
+      p.panels[via].style.visibility = "hidden";
+      if (touch) p.x += via - from;
+      else
+        p.track!.scrollTo({
+          left: via * p.track!.clientWidth,
+          behavior: "instant",
+        });
+    }
+    /** Puts the pages of a track back in their own places. */
+    function land(i: number) {
+      const p = pages[i];
+      if (!p.hop) return;
+      p.panels[p.hop.from].style.transform = "";
+      p.panels[p.hop.via].style.visibility = "";
+      p.hop = null;
+      if (touch) place(i);
     }
 
     const setSide = (i: number, to: number) => {
@@ -231,22 +272,31 @@ export function usePages(
     function go(i: number, side?: number, now = false) {
       const p = pages[i];
       const jump = now || calm.matches;
+      const away = !!leap || Math.abs(prog - i) >= 1;
+      const far = !!leap || Math.abs(prog - i) > 1;
+      if (now) leap = null;
+      dest = paged && far && !now ? i : -1;
       if (touch && paged) {
         target = i;
         if (jump) prog = i;
       } else if (now || i !== current || Math.abs(target - i) > 0.01)
-        p.el.scrollIntoView({ behavior: now ? "instant" : smoothly() });
+        p.el.scrollIntoView({ behavior: now || far ? "instant" : smoothly() });
       if (side === undefined || !p.track) return wake();
       const to = clamp(side, 0, p.panels.length - 1);
+      land(i);
+      const still = jump || (away && i !== current);
+      if (!still && Math.abs(to - p.side) > 1) hop(i, to);
       if (touch) {
-        if (jump || Math.abs(prog - i) >= 1) p.x = to;
+        if (still) p.x = to;
         setSide(i, to);
         place(i);
-      } else
+      } else {
+        if (p.hop) setSide(i, to);
         p.track.scrollTo({
           left: to * p.track.clientWidth,
-          behavior: now ? "instant" : smoothly(),
+          behavior: still ? "instant" : smoothly(),
         });
+      }
       wake();
     }
     turner.current = (by) => {
@@ -328,31 +378,68 @@ export function usePages(
             p.x += gap * (1 - Math.exp(-dt * 11));
             wake();
           }
+          if (p.x === p.side) land(i);
           place(i);
         });
 
-      const gap = target - prog;
-      if (gap) dir = Math.sign(gap);
-      if (!paged || Math.abs(gap) < 0.0005) prog = target;
-      else {
-        // Ease toward the target, slowly enough that each change can be seen.
-        const held = swipe?.axis === "y";
+      // Ease toward the target, slowly enough that each change can be seen.
+      const ease = (gap: number, held = false) => {
+        dir = Math.sign(gap);
         const cap = held ? 1 : dt * 1.55 * Math.max(1, Math.abs(gap) * 1.4);
-        prog += clamp(gap * (1 - Math.exp(-dt * (held ? 24 : 9))), -cap, cap);
         wake();
+        return clamp(gap * (1 - Math.exp(-dt * (held ? 24 : 9))), -cap, cap);
+      };
+      // This close to a page nothing of the other one shows, so a waiting turn can begin.
+      const close = 0.02;
+      if (leap && dest >= 0) {
+        // Asked for one of its two pages it goes there. For any other, it first clears the way.
+        const ends = [leap.lo, leap.hi];
+        leap.to = ends.includes(dest) ? ends.indexOf(dest) : Math.round(leap.t);
+        prog = ends[leap.to];
+        if (prog === dest) dest = -1;
       }
-      const near = Math.round(prog);
+      if (leap) {
+        const gap = leap.to - leap.t;
+        if (Math.abs(gap) < (dest < 0 ? 0.0005 : close)) leap = null;
+        else leap.t += ease(gap);
+      }
+      if (!leap) {
+        let aim = target;
+        if (dest >= 0) {
+          const here = Math.round(prog);
+          if (Math.abs(dest - prog) <= 1) dest = -1;
+          else if (Math.abs(prog - here) > close) aim = here;
+          else {
+            const to = dest > here ? 1 : 0;
+            leap = {
+              lo: Math.min(here, dest),
+              hi: Math.max(here, dest),
+              t: 1 - to,
+              to,
+            };
+            aim = prog = dest;
+            dest = -1;
+            leap.t += ease(to - leap.t);
+          }
+        }
+        const gap = aim - prog;
+        if (leap) wake();
+        else if (!paged || Math.abs(gap) < 0.0005) prog = aim;
+        else prog += ease(gap, swipe?.axis === "y");
+      }
+      const near = leap ? (leap.t > 0.5 ? leap.hi : leap.lo) : Math.round(prog);
       setCurrent(near);
       clearTimeout(settling);
       settling = window.setTimeout(address, 300);
       if (!paged) return publish({ near });
 
-      const lo = Math.min(Math.floor(prog), pages.length - 1);
-      const t = prog - lo;
+      const lo = leap?.lo ?? Math.min(Math.floor(prog), pages.length - 1);
+      const hi = leap?.hi ?? Math.min(lo + 1, pages.length - 1);
+      const t = leap?.t ?? prog - lo;
       root.classList.toggle("turning", t > 0);
-      drawGround(colorsOf(lo), colorsOf(Math.min(lo + 1, pages.length - 1)), t);
+      drawGround(colorsOf(lo), colorsOf(hi), t);
       pages.forEach((p, i) => {
-        const d = Math.abs(prog - i);
+        const d = i === lo ? t : i === hi ? 1 - t : 1;
         p.el.classList.toggle("near", d < 0.999);
         if (d < 1)
           for (const f of p.fades)
@@ -364,14 +451,14 @@ export function usePages(
           ? t < 0.1
             ? lo
             : t > 0.6
-              ? lo + 1
+              ? hi
               : -1
           : t > 0.9
-            ? lo + 1
+            ? hi
             : t < 0.4
               ? lo
               : -1;
-      publish({ active, near, between: lo });
+      publish({ active, near, between: [lo, hi] });
     }
 
     const io = new IntersectionObserver(
@@ -389,12 +476,23 @@ export function usePages(
     // ---------- With a mouse, a trackpad or keys ----------
 
     const slide = pages.map((p, i) => () => {
-      if (!touch)
-        setSide(i, Math.round(p.track!.scrollLeft / p.track!.clientWidth));
+      if (touch) return;
+      const x = p.track!.scrollLeft / p.track!.clientWidth;
+      if (p.hop && Math.abs(x - p.hop.to) * vw >= 1) return;
+      land(i);
+      setSide(i, Math.round(x));
     });
-    pages.forEach((p, i) =>
-      p.track?.addEventListener("scroll", slide[i], { passive: true }),
-    );
+    /** Whatever stopped it, a track at rest has its pages in place. */
+    const rest = pages.map((p, i) => () => {
+      const x = p.track!.scrollLeft / p.track!.clientWidth;
+      if (touch || !p.hop || Math.abs(x - p.hop.via) < 0.005) return;
+      land(i);
+      setSide(i, Math.round(x));
+    });
+    pages.forEach((p, i) => {
+      p.track?.addEventListener("scroll", slide[i], { passive: true });
+      p.track?.addEventListener("scrollend", rest[i]);
+    });
     // Snapping alone sends a short flick back where it started. Any deliberate one turns the page,
     // up and down through the projects or sideways through one of them.
     let push = 0;
@@ -433,8 +531,17 @@ export function usePages(
       }, 70);
     };
     const key = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.altKey || e.ctrlKey || e.shiftKey) return;
       if ((e.target as Element).closest?.("input, textarea, select")) return;
+      // To either end, the way a Mac or any other keyboard asks for it.
+      const end = e.metaKey
+        ? { ArrowUp: 0, ArrowDown: pages.length - 1 }[e.key]
+        : { Home: 0, End: pages.length - 1 }[e.key];
+      if (paged && end !== undefined) {
+        e.preventDefault();
+        return go(end);
+      }
+      if (e.metaKey) return;
       const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       const down =
         touch && paged
@@ -495,6 +602,8 @@ export function usePages(
           return;
         }
         swipe.axis = flat ? "x" : "y";
+        if (flat) land(swipe.page);
+        else dest = -1;
         swipe.from = flat ? p.x : prog;
         swipe.home = flat ? p.side : Math.round(target);
         // Start from here, so nothing jumps by the distance it took to tell.
@@ -552,17 +661,34 @@ export function usePages(
     // ---------- Addresses, focus and size ----------
 
     /** Goes to the page or side page an address like #statpearls-app names. */
-    const visit = (now = false) => {
-      const el = document.getElementById(location.hash.slice(1));
+    const visit = (now = false, hash = location.hash) => {
+      const id = hash.slice(1);
+      // Going back to the address without a page in it means the first one.
+      if (!id && paged && !now) return go(0);
+      const el = document.getElementById(id);
       const i = pages.findIndex((p) => p.el === el || p.track?.contains(el));
       if (!el || i < 0) return;
       go(i, Math.max(0, pages[i].panels.indexOf(el.closest(".panel")!)), now);
     };
-    const follows = () => visit();
-    // The address may already be the one that was clicked, so listen to the click as well.
+    /** the address of a link that has been followed before the browser says so */
+    let asked = "";
+    const follows = () => {
+      if (location.hash !== asked) visit();
+      asked = "";
+    };
+    // Following the click itself gets there before the browser starts to scroll past every page on
+    // the way. It still moves the address and the focus.
     const click = (e: MouseEvent) => {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element).closest?.('a[href^="#"]');
-      if (a && a.getAttribute("href") === location.hash) visit();
+      const hash = a?.getAttribute("href");
+      if (!hash) return;
+      asked = hash === location.hash ? "" : hash;
+      if (paged) {
+        root.style.scrollBehavior = "auto";
+        setTimeout(() => (root.style.scrollBehavior = ""), 60);
+      }
+      visit(false, hash);
     };
     let timer = 0;
     let w = innerWidth;
@@ -632,7 +758,10 @@ export function usePages(
       clearTimeout(quiet);
       clearTimeout(settling);
       io.disconnect();
-      pages.forEach((p, i) => p.track?.removeEventListener("scroll", slide[i]));
+      pages.forEach((p, i) => {
+        p.track?.removeEventListener("scroll", slide[i]);
+        p.track?.removeEventListener("scrollend", rest[i]);
+      });
       for (const [who, what, f] of on) who.removeEventListener(what, f);
       root.classList.remove("paged", "settled", "touch", "turning");
     };
