@@ -1,0 +1,277 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --pine: #123e35;
+  --paper: #fffcf1;
+  --line: #dadac7;
+  --red: #9c3027;
+  color: var(--pine);
+  background: var(--paper);
+  font:
+    17px/1.4 "Avenir Next",
+    system-ui,
+    sans-serif;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  background: var(--pine);
+  color: var(--paper);
+  overflow: hidden;
+}
+.cover,
+main,
+.controls {
+  width: min(92%, 850px);
+  margin: auto;
+}
+.cover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+}
+h1,
+h2,
+blockquote {
+  font-family: Georgia, serif;
+}
+h1 {
+  font-size: clamp(38px, 8vw, 78px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  margin: 0;
+  padding-bottom: 16px;
+}
+h1 span {
+  display: block;
+  color: #f6d387;
+  font-size: clamp(16px, 3.1vw, 28px);
+  letter-spacing: 0;
+  font-weight: 400;
+  line-height: 1.18;
+  margin-top: 6px;
+}
+#scene {
+  width: 46%;
+  max-width: 345px;
+}
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.inside .cover {
+  padding: 14px 0;
+}
+.inside h1 {
+  font-size: 27px;
+  padding: 0;
+}
+.inside h1 span {
+  display: inline;
+  font-size: 16px;
+  margin-left: 12px;
+}
+.inside #scene {
+  display: none;
+}
+main {
+  flex: 1;
+  margin: 0 auto;
+  padding: 20px 0;
+}
+h2 {
+  font-size: clamp(25px, 4vw, 34px);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+ul {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 24px;
+  margin: 0 0 16px;
+}
+li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.22;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+}
+img {
+  width: 62px;
+  height: 62px;
+  border-radius: 6px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+li b {
+  display: block;
+  color: #58634f;
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 3px;
+}
+aside {
+  background: #fff0d7;
+  border-left: 4px solid #c25130;
+  padding: 12px 16px;
+  font-size: 15px;
+  color: #61301c;
+}
+aside strong {
+  color: var(--red);
+  display: block;
+  font-size: 17px;
+  margin-bottom: 2px;
+}
+figure {
+  margin: 0 auto 16px;
+  width: min(100%, 620px);
+  background: #edf1df;
+  border-radius: 18px;
+}
+blockquote {
+  margin: 12px auto 24px;
+  padding: 18px;
+  color: #512f17;
+  background: #f1dcb3;
+  font-size: 21px;
+  text-align: center;
+  max-width: 510px;
+}
+nav {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+}
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+}
+button {
+  min-height: 52px;
+  border: 1px solid var(--pine);
+  border-radius: 12px;
+  color: var(--pine);
+  font: 600 17px/1 system-ui;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button span {
+  font-size: 28px;
+  line-height: 0;
+  margin-top: -4px;
+}
+#next {
+  background: var(--pine);
+  color: white;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid #cc6500;
+  outline-offset: 3px;
+}
+#reset {
+  border: none;
+  margin: 8px auto 0;
+  text-decoration: underline;
+  font-size: 15px;
+}
+#reset[hidden] {
+  display: none;
+}
+#status {
+  text-align: center;
+  font-size: 14px;
+}
+progress {
+  width: 100%;
+  height: 6px;
+  display: block;
+  margin: 6px 0;
+  accent-color: var(--pine);
+  border: none;
+  background: #e2e4d3;
+  border-radius: 8px;
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  background: #e2e4d3;
+}
+progress::-webkit-progress-value {
+  background: var(--pine);
+}
+@media (max-width: 720px) {
+  ul {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 12px;
+  }
+  li {
+    font-size: 14px;
+    gap: 7px;
+  }
+  img {
+    width: clamp(40px, 13vw, 60px);
+    height: clamp(40px, 13vw, 60px);
+  }
+  li b {
+    font-size: 13px;
+  }
+  h1 {
+    width: 52%;
+  }
+  .inside h1 {
+    width: auto;
+  }
+  .inside h1 span {
+    font-size: 14px;
+  }
+  main {
+    padding: 16px 0;
+  }
+  aside {
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 370px) {
+  .inside h1 span {
+    display: block;
+    margin: 3px 0 0;
+  }
+  button {
+    font-size: 15px;
+    gap: 4px;
+  }
+  li {
+    font-size: 13px;
+  }
+  #status {
+    font-size: 12px;
+  }
+}
