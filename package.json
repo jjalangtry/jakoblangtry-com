@@ -1,6 +1,6 @@
 {
   "name": "jakoblangtry-com",
-  "version": "2.4.43",
+  "version": "2.4.44",
   "description": "Jakob Langtry's personal website",
   "scripts": {
     "dev": "astro dev",
