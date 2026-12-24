@@ -466,9 +466,9 @@ article aside {
   margin-top: 16px;
 }
 dialog {
-  max-width: min(94vw, 680px);
+  max-width: min(98vw, 680px);
   max-height: 95dvh;
-  padding: 16px;
+  padding: clamp(5px, 1.5vw, 16px);
   border-radius: 20px;
   border: none;
   color: var(--ink);
@@ -480,20 +480,20 @@ dialog::backdrop {
 }
 dialog svg,
 dialog img {
-  width: min(80vw, 600px);
+  width: min(94vw, 600px);
   height: min(60dvh, 600px);
   object-fit: contain;
   display: block;
   margin: auto;
 }
 dialog button {
-  margin: 16px auto 0;
+  margin: 16px auto 8px;
   min-width: 120px;
 }
 dialog p {
   font-size: 18px;
   font-weight: 600;
-  margin-top: 10px;
+  margin: 10px 10px 0;
 }
 body:has(dialog[open]) {
   overflow: hidden;
