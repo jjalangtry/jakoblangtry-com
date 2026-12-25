@@ -764,7 +764,7 @@ html:not(.paged, .fitting) .panel {
     height: 42px;
   }
   .index {
-    gap: clamp(6px, 3vw, 18px);
+    gap: clamp(6px, 1.7vw, 18px);
     font-size: clamp(12px, 3.55vw, 15px);
     padding-right: 0;
   }

@@ -1,7 +1,6 @@
 /* The page to hire me on: five cards on a red table, and the letter that picking one begins.
    Everything on the table is placed by its size: cqw and cqh are hundredths of the table. */
-.hire .view {
-  display: grid;
+.hold {
   overflow: clip;
 }
 .felt {
@@ -12,9 +11,6 @@
   position: relative;
   container-type: size;
   min-height: 460px;
-}
-.paged .page.on .felt {
-  pointer-events: auto;
 }
 
 /* ---------- What to do ---------- */
@@ -191,8 +187,13 @@
 .offer a {
   position: relative;
   z-index: 1;
+  display: table;
   font-size: 0.93em;
+  line-height: 1.5;
   color: var(--pen);
+}
+.offer .play {
+  font-weight: 700;
 }
 .offer button {
   font: inherit;
@@ -339,6 +340,15 @@
 }
 .paper textarea:focus {
   background-color: color-mix(in srgb, var(--pen) 6%, transparent);
+}
+.help {
+  margin-bottom: 0.6em;
+  font-size: 0.88em;
+  line-height: 1.4;
+}
+.help a {
+  color: var(--pen);
+  font-weight: 700;
 }
 .trap {
   position: absolute;
@@ -574,8 +584,8 @@
 }
 
 /* While the keyboard is up the browser may move the page, to show what is being written. */
-.touch.paged:has(.paper :is(input, textarea):focus)
-  :is(body, main, .view, .felt) {
+.touch.paged:has(:is(.paper, .stake) :is(input, textarea):focus)
+  :is(body, main, .view, .track, .figure, .felt) {
   touch-action: auto;
 }
 

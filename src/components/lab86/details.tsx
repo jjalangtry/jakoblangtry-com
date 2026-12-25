@@ -60,7 +60,7 @@ export interface Detail {
 }
 
 /** The colours the pages are printed in. */
-const TONE = {
+export const TONE = {
   navy: { bg: "#0b2f4f", ink: "#eef8ff", soft: "#8fd3ff" },
   blue: { bg: "#0061b0", ink: "#ffffff", soft: "#cde8ff" },
   sky: { bg: "#9cc9f5", ink: "#0a1838", soft: "#123f9c" },

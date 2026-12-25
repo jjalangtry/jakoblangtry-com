@@ -12,6 +12,7 @@ import { InkText } from "@/components/ui/ink-text";
 import { cn } from "@/lib/utils";
 import jakob from "@/assets/lab86/jakob.webp";
 import { HEADS, Mark } from "./Mark";
+import type { Note } from "./Plays";
 
 const MAIL = "jakob@lab86.io";
 /** A Cloudflare Worker that emails the letter on. Its source is in ~/services/letters-lab86. */
@@ -24,6 +25,8 @@ interface Offer {
   line: string;
   /** where I have done it before */
   like: [text: string, href: string];
+  /** the page beside the hand that goes with it */
+  play: [text: string, href: string];
   /** what picking it writes in the letter */
   wants: string;
   /** what I would ask next */
@@ -59,6 +62,7 @@ const OFFERS: Offer[] = [
     name: "Build something new",
     line: "A web app, a phone app or an AI assistant, from the idea to launch.",
     like: ["Like Albatross", "#albatross"],
+    play: ["Draw it first", "#hire-sketch"],
     wants: "We want to build something new.",
     ask: "What should it do, and who is it for?",
     art: (
@@ -77,6 +81,7 @@ const OFFERS: Offer[] = [
     name: "Replace an old system",
     line: "A rewrite of the software your company has outgrown.",
     like: ["Like StatPearls", "#statpearls"],
+    play: ["Plan the move", "#hire-move"],
     wants: "We need to replace an old system.",
     ask: "What runs it today, and what is wrong with it?",
     art: (
@@ -114,6 +119,7 @@ const OFFERS: Offer[] = [
     name: "Sell more online",
     line: "Checkout, subscriptions, renewals and the emails that bring people back.",
     like: ["Like StatPearls renewals", "#statpearls-renewals"],
+    play: ["Work out what’s at stake", "#hire-stake"],
     wants: "We want to sell more online.",
     ask: "What do you sell, and where do people drop off?",
     art: (
@@ -153,6 +159,7 @@ const OFFERS: Offer[] = [
     name: "Hire me full-time",
     line: "I’m open to software engineering roles. I graduated in May 2026.",
     like: ["Read my résumé", "https://resume.lab86.io"],
+    play: ["See what fits your role", "#hire-role"],
     wants: "We’re hiring a software engineer.",
     ask: "What is the role, and where is the team?",
     art: <img src={jakob.src} alt="" width="800" height="775" loading="lazy" />,
@@ -162,6 +169,7 @@ const OFFERS: Offer[] = [
     name: "Make releases safe",
     line: "A staging site, releases you can undo, and backups that get checked.",
     like: ["Like CardHunt", "#cardhunt-releases"],
+    play: ["Check your releases", "#hire-check"],
     wants: "We need safer releases.",
     ask: "Where does it run, and what keeps going wrong?",
     art: (
@@ -205,10 +213,13 @@ export type Pick = Rank | "other" | null;
 export function Hire({
   show,
   pick,
+  note,
   onPick,
 }: {
   show: boolean;
   pick: Pick;
+  /** what the page beside the hand wrote, for the letter of its card */
+  note: Note | null;
   onPick: (pick: Pick) => void;
 }) {
   const offer = OFFERS.find((o) => o.rank === pick);
@@ -283,6 +294,9 @@ export function Hire({
                   </button>
                 </h3>
                 <p>{o.line}</p>
+                <a className="play" href={o.play[1]}>
+                  {o.play[0]}
+                </a>
                 <a href={o.like[1]}>{o.like[0]}</a>
               </div>
               <Corner rank={o.rank} />
@@ -298,6 +312,8 @@ export function Hire({
           form={letter}
           wants={(offer ?? PLAIN).wants}
           ask={(offer ?? PLAIN).ask}
+          play={offer?.play}
+          note={note && note.rank === pick ? note.text : ""}
           back={back}
         />
       </div>
@@ -318,11 +334,15 @@ function Letter({
   form,
   wants,
   ask,
+  play,
+  note,
   back,
 }: {
   form: React.RefObject<HTMLFormElement | null>;
   wants: string;
   ask: string;
+  play?: Offer["play"];
+  note: string;
   back: () => void;
 }) {
   const id = useId();
@@ -341,6 +361,20 @@ function Letter({
     onChange: (e: { target: { value: string } }) =>
       setBy((b) => ({ ...b, [name]: e.target.value })),
   });
+  // The note goes in front of whatever they wrote themselves, and gives way to the next one.
+  const had = useRef("");
+  useEffect(() => {
+    const old = had.current;
+    had.current = note;
+    if (note === old) return;
+    if (note) setState("writing");
+    setBy((b) => {
+      const own = b.message.startsWith(old)
+        ? b.message.slice(old.length).trimStart()
+        : b.message;
+      return { ...b, message: [note, own].filter(Boolean).join("\n") };
+    });
+  }, [note]);
   useEffect(() => {
     if (state === "sent") done.current?.focus({ preventScroll: true });
   }, [state]);
@@ -407,6 +441,12 @@ function Letter({
           maxLength={8000}
           rows={4}
         />
+        {play && (
+          <p className="help">
+            {note ? "Something to change?" : "Not sure what to write?"}{" "}
+            <a href={play[1]}>{play[0]}</a>
+          </p>
+        )}
         <p className="who">
           <span>
             <label htmlFor={id + "email"}>Write back to me at</label>{" "}

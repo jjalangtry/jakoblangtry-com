@@ -1,4 +1,10 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useCallback,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { BubbleSvg } from "@/components/ui/bubble-svg";
 import { BubbleText } from "@/components/ui/bubble-text";
 import { Button } from "@/components/ui/button";
@@ -18,6 +24,7 @@ import { Bird, Cards, Note, Pack, Transceiver } from "./Objects";
 import { KINDS, Split } from "./Split";
 import { DETAILS, type Detail } from "./details";
 import { cardFor, Hire, type Pick } from "./Hire";
+import { Begin, PLAYS, type Note as Written } from "./Plays";
 import { usePages, type PageColors } from "./use-pages";
 
 const COLORS: PageColors[] = [
@@ -69,9 +76,10 @@ const PARTS = KINDS.map(({ name, to, work }) => ({
 /** The colours of each page, then of the pages to the side of it. */
 const TONES: PageColors[][] = COLORS.map((cover, i) => [
   cover,
-  ...(DETAILS[INDEX.find(([page]) => page === i)?.[1] ?? ""] ?? []).map(
-    (d) => ({ ...cover, ...d.tone }),
-  ),
+  ...(i === HIRE
+    ? PLAYS
+    : (DETAILS[INDEX.find(([page]) => page === i)?.[1] ?? ""] ?? [])
+  ).map((d) => ({ ...cover, ...d.tone })),
 ]);
 
 /** Each kind of work has its own lettering: Lab86 products bubble, consulting is inked, jobs are pixels. */
@@ -108,6 +116,12 @@ export default function Home() {
   const ground = useRef<HTMLCanvasElement>(null);
   const at = usePages(main, ground, TONES);
   const [pick, setPick] = useState<Pick>(null);
+  const [note, setNote] = useState<Written | null>(null);
+  /** From a page beside the hand to the letter, with what it wrote. */
+  const begin = useCallback((n: Written) => {
+    setNote(n);
+    setPick(n.rank);
+  }, []);
   const shown = (i: number) =>
     at.paged ? at.active === i : at.seen.includes(i);
 
@@ -159,6 +173,15 @@ export default function Home() {
         >
           <Chevron d="M12.5 4 6.5 10l6 6" />
           All work
+        </a>
+        <a
+          className="back"
+          href="#hire"
+          hidden={at.near !== HIRE || !at.side[HIRE]}
+          aria-label="Back to all cards"
+        >
+          <Chevron d="M12.5 4 6.5 10l6 6" />
+          All cards
         </a>
         <nav aria-label="Contact">
           <a href={RESUME}>Résumé</a>
@@ -544,14 +567,36 @@ export default function Home() {
         </section>
 
         <section
-          className="page hire"
+          className="page project hire"
           id="hire"
           data-page
           style={vars(COLORS[HIRE])}
           aria-labelledby="hire-t"
         >
           <div className="view">
-            <Hire show={shown(HIRE)} pick={pick} onPick={setPick} />
+            <div className="track">
+              <div className="panel hold">
+                <Hire
+                  show={shown(HIRE)}
+                  pick={pick}
+                  note={note}
+                  onPick={setPick}
+                />
+              </div>
+              <Begin value={begin}>
+                <Posters
+                  details={PLAYS}
+                  tones={TONES[HIRE]}
+                  live={shown(HIRE) ? (at.side[HIRE] ?? 0) : 0}
+                />
+              </Begin>
+            </div>
+            <Pager
+              details={PLAYS}
+              tones={TONES[HIRE]}
+              side={at.side[HIRE] ?? 0}
+              turn={at.turn}
+            />
           </div>
         </section>
       </main>
@@ -704,7 +749,6 @@ function Project({
   children: ReactNode;
 }) {
   const details = DETAILS[id];
-  const next = details[side];
   return (
     <section
       className={`page project ${kind}`}
@@ -731,48 +775,81 @@ function Project({
             </div>
             <div className="stage">{stage}</div>
           </div>
-          {details.map((d, i) => (
-            <article
-              key={d.id}
-              id={d.id}
-              className={cn("panel detail", d.look)}
-              style={{ ...vars(tones[i + 1]), ...widths(d.title) }}
-              aria-labelledby={`${d.id}-t`}
-            >
-              <h3 id={`${d.id}-t`} data-fade>
-                <Headline live={on && side === i + 1} text={d.title[0]} />{" "}
-                {d.title[1] && (
-                  <Headline live={on && side === i + 1} text={d.title[1]} />
-                )}
-              </h3>
-              <div className="text" data-fade>
-                {d.text}
-              </div>
-              <div className="figure" data-fade>
-                {d.figure}
-              </div>
-            </article>
-          ))}
+          <Posters details={details} tones={tones} live={on ? side : 0} />
         </div>
-        <div className="pager" data-fade style={vars(tones[side])}>
-          <Button
-            aria-label="Previous page"
-            disabled={!side}
-            onClick={() => turn(-1)}
-          >
-            <Chevron d="M12.5 4 6.5 10l6 6" />
-          </Button>
-          <Button
-            aria-label={next ? `Next page: ${name(next)}` : "Next page"}
-            disabled={!next}
-            onClick={() => turn(1)}
-          >
-            {next && <span>{name(next)}</span>}
-            <Chevron d="M7.5 4 13.5 10l-6 6" />
-          </Button>
-        </div>
+        <Pager details={details} tones={tones} side={side} turn={turn} />
       </div>
     </section>
+  );
+}
+
+/** The pages to the side. */
+const Posters = ({
+  details,
+  tones,
+  live,
+}: {
+  details: Detail[];
+  /** the colours of the cover, then of each page beside it */
+  tones: PageColors[];
+  /** the one on screen, counted from 1 */
+  live: number;
+}) => (
+  <>
+    {details.map((d, i) => (
+      <article
+        key={d.id}
+        id={d.id}
+        className={cn("panel detail", d.look)}
+        style={{ ...vars(tones[i + 1]), ...widths(d.title) }}
+        aria-labelledby={`${d.id}-t`}
+      >
+        <h3 id={`${d.id}-t`} data-fade>
+          <Headline live={live === i + 1} text={d.title[0]} />{" "}
+          {d.title[1] && <Headline live={live === i + 1} text={d.title[1]} />}
+        </h3>
+        <div className="text" data-fade>
+          {d.text}
+        </div>
+        <div className="figure" data-fade>
+          {d.figure}
+        </div>
+      </article>
+    ))}
+  </>
+);
+
+/** The buttons that turn them. */
+function Pager({
+  details,
+  tones,
+  side,
+  turn,
+}: {
+  details: Detail[];
+  tones: PageColors[];
+  side: number;
+  turn: (by: number) => void;
+}) {
+  const next = details[side];
+  return (
+    <div className="pager" data-fade style={vars(tones[side])}>
+      <Button
+        aria-label="Previous page"
+        disabled={!side}
+        onClick={() => turn(-1)}
+      >
+        <Chevron d="M12.5 4 6.5 10l6 6" />
+      </Button>
+      <Button
+        aria-label={next ? `Next page: ${name(next)}` : "Next page"}
+        disabled={!next}
+        onClick={() => turn(1)}
+      >
+        {next && <span>{name(next)}</span>}
+        <Chevron d="M7.5 4 13.5 10l-6 6" />
+      </Button>
+    </div>
   );
 }
 
