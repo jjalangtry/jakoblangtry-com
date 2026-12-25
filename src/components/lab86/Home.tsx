@@ -45,7 +45,7 @@ const COLORS: PageColors[] = [
 ];
 
 /** The same page as resume.lab86.io, which can take its place once that name exists. */
-const RESUME = "/resume";
+const RESUME = "https://resume.lab86.io";
 
 /** The bar at the bottom: the kinds of work, always in the same place, then the pages of the kind
     that is open. The numbers are the pages above. */
@@ -491,8 +491,7 @@ export default function Home() {
                   For my senior project I fixed memory leaks in BeyondRGB, an
                   open-source imaging app for archiving museum art. Away from
                   the screen it’s fountain pens, cardistry and the piano. The
-                  logo is the three of clubs, my favorite card, with a pen nib
-                  on top.
+                  logo is the three of clubs, my favorite card.
                 </p>
               </div>
               <ul className="links">
