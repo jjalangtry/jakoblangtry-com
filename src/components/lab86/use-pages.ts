@@ -566,12 +566,16 @@ export function usePages(
 
     // ---------- Under a finger ----------
 
+    /** Someone is writing, so half the screen may be keyboard. The page stays as it is. */
+    const writing = () =>
+      touch &&
+      !!document.activeElement?.matches('input:not([type="range"]), textarea');
     const start = (e: PointerEvent) => {
-      if (e.pointerType === "mouse" || !touch) return;
+      if (e.pointerType === "mouse" || !touch || writing()) return;
       const at = e.target as Element;
       // A second finger is a pinch, and a page that is zoomed in has to pan.
       if (!e.isPrimary || (visualViewport?.scale ?? 1) > 1.02) return finish();
-      if (at.closest?.("textarea, select")) return;
+      if (at.closest?.("textarea:not(.paper *), select")) return;
       swipe = {
         id: e.pointerId,
         x: e.clientX,
@@ -700,7 +704,7 @@ export function usePages(
     const resize = () => {
       const toolbar =
         innerWidth === w && Math.abs(innerHeight - h) < 170 && coarse.matches;
-      if (toolbar) return wake();
+      if (toolbar || (innerWidth === w && writing())) return wake();
       w = innerWidth;
       h = innerHeight;
       clearTimeout(timer);
@@ -713,6 +717,14 @@ export function usePages(
       if (paged && i >= 0 && i !== current && at.matches(":focus-visible"))
         go(i);
     };
+
+    /** Puts back what the browser moved to make room for the keyboard. */
+    const wrote = () =>
+      setTimeout(() => {
+        if (!touch || !paged || writing()) return;
+        scrollTo({ top: 0, behavior: "instant" });
+        resize();
+      }, 120);
 
     const el = main.current!;
     const on = [
@@ -727,6 +739,7 @@ export function usePages(
       [document, "pointerup", finish],
       [document, "pointercancel", finish],
       [el, "focusin", focus],
+      [el, "focusout", wrote],
       [el, "tone", repaint],
       [calm, "change", relayout],
       [coarse, "change", relayout],

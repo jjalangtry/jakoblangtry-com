@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BubbleSvg } from "@/components/ui/bubble-svg";
 import { BubbleText } from "@/components/ui/bubble-text";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { Mark } from "./Mark";
 import { Bird, Cards, Note, Pack, Transceiver } from "./Objects";
 import { KINDS, Split } from "./Split";
 import { DETAILS, type Detail } from "./details";
+import { cardFor, Hire, type Pick } from "./Hire";
 import { usePages, type PageColors } from "./use-pages";
 
 const COLORS: PageColors[] = [
@@ -42,9 +43,11 @@ const COLORS: PageColors[] = [
   { bg: "#43c8d2", ink: "#06254f", soft: "#084f6d" },
   { bg: "#ffb43d", ink: "#3a1704", soft: "#8a3207" },
   { bg: "#17331b", ink: "#eaf6dd", soft: "#a4d68e" },
+  { bg: "#c8301c", ink: "#fff6ea", soft: "#ffd9c9" },
 ];
+const JAKOB = 8;
+const HIRE = 9;
 
-/** The same page as resume.lab86.io, which can take its place once that name exists. */
 const RESUME = "https://resume.lab86.io";
 
 /** The bar at the bottom: the kinds of work, always in the same place, then the pages of the kind
@@ -88,6 +91,7 @@ const ROLES: (Role | null)[] = [
   "Software engineer",
   "Software engineer",
   null,
+  null,
 ];
 
 const vars = ({ bg, ink, soft, role, name }: PageColors) =>
@@ -103,6 +107,7 @@ export default function Home() {
   const main = useRef<HTMLElement>(null);
   const ground = useRef<HTMLCanvasElement>(null);
   const at = usePages(main, ground, TONES);
+  const [pick, setPick] = useState<Pick>(null);
   const shown = (i: number) =>
     at.paged ? at.active === i : at.seen.includes(i);
 
@@ -157,8 +162,24 @@ export default function Home() {
         </a>
         <nav aria-label="Contact">
           <a href={RESUME}>Résumé</a>
-          <a href="https://github.com/jjalangtry">GitHub</a>
-          <a href="mailto:jakob@lab86.io">Email</a>
+          <Button asChild className="go">
+            <a
+              href="#hire"
+              aria-current={at.near === HIRE || undefined}
+              onClick={() => {
+                // It opens with the card for the work they were looking at.
+                const id = INDEX.find(([page]) => page === at.near)?.[1];
+                const side = DETAILS[id ?? ""]?.[(at.side[at.near] ?? 0) - 1];
+                const card = cardFor(
+                  at.near === JAKOB ? "jakob" : id,
+                  side?.id,
+                );
+                if (card) setPick(card);
+              }}
+            >
+              Hire me
+            </a>
+          </Button>
         </nav>
       </header>
 
@@ -179,17 +200,19 @@ export default function Home() {
             </h1>
             <div className="copy" data-fade>
               <p className="lead">
-                I’m Jakob Langtry, and Lab86 is my software company. I make my
-                own products here and write software for other companies.
+                I’m Jakob Langtry, and Lab86 is my software company. I’m
+                rewriting StatPearls with a team of four and leading engineering
+                at CardHunt.
               </p>
-              <p>
-                I’m also open to full-time software engineering roles.{" "}
-                <a href={RESUME}>Read my résumé</a> or{" "}
-                <a href="mailto:jakob@lab86.io">email me</a>.
-              </p>
-              <Button asChild className="go">
-                <a href="#work">See my work</a>
-              </Button>
+              <p>You can hire me for a project, or full-time.</p>
+              <div className="acts">
+                <Button asChild className="go">
+                  <a href="#hire">Hire me</a>
+                </Button>
+                <Button asChild className="go quiet">
+                  <a href="#work">See my work</a>
+                </Button>
+              </div>
             </div>
           </div>
         </section>
@@ -463,12 +486,12 @@ export default function Home() {
           className="page me"
           id="jakob"
           data-page
-          style={vars(COLORS[8])}
+          style={vars(COLORS[JAKOB])}
           aria-labelledby="jakob-t"
         >
           <div className="view">
             <h2 id="jakob-t" aria-label="Jakob Langtry">
-              <Name show={shown(8)} bubble="#6fc257" stagger={0.065}>
+              <Name show={shown(JAKOB)} bubble="#6fc257" stagger={0.065}>
                 Jakob Langtry
               </Name>
             </h2>
@@ -498,7 +521,9 @@ export default function Home() {
               <ul className="links">
                 <li>
                   <Button asChild className="go">
-                    <a href="mailto:jakob@lab86.io">Email jakob@lab86.io</a>
+                    <a href="#hire" onClick={() => setPick("J")}>
+                      Hire me
+                    </a>
                   </Button>
                 </li>
                 <li>
@@ -515,6 +540,18 @@ export default function Home() {
                 </li>
               </ul>
             </div>
+          </div>
+        </section>
+
+        <section
+          className="page hire"
+          id="hire"
+          data-page
+          style={vars(COLORS[HIRE])}
+          aria-labelledby="hire-t"
+        >
+          <div className="view">
+            <Hire show={shown(HIRE)} pick={pick} onPick={setPick} />
           </div>
         </section>
       </main>
@@ -543,7 +580,7 @@ export default function Home() {
         <a
           className="part"
           href="#jakob"
-          aria-current={at.near === 8 || undefined}
+          aria-current={at.near === JAKOB || undefined}
         >
           Jakob
         </a>

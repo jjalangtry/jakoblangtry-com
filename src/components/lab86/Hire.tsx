@@ -1,0 +1,465 @@
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { Button } from "@/components/ui/button";
+import { InkText } from "@/components/ui/ink-text";
+import { cn } from "@/lib/utils";
+import jakob from "@/assets/lab86/jakob.webp";
+import { HEADS, Mark } from "./Mark";
+
+const MAIL = "jakob@lab86.io";
+/** A Cloudflare Worker that emails the letter on. Its source is in ~/services/letters-lab86. */
+const POST = "https://lab86.io/api/letter";
+
+export type Rank = "A" | "K" | "Q" | "J" | "10";
+interface Offer {
+  rank: Rank;
+  name: string;
+  line: string;
+  /** where I have done it before */
+  like: [text: string, href: string];
+  /** what picking it writes in the letter */
+  wants: string;
+  /** what I would ask next */
+  ask: string;
+  art: ReactNode;
+}
+
+const CLUB =
+  "M50 6a21 21 0 0 1 17.6 32.5A21 21 0 1 1 55 72.5Q56 85 66 92H34Q44 85 45 72.5A21 21 0 1 1 32.4 38.5 21 21 0 0 1 50 6Z";
+const Club = (props: { className?: string }) => (
+  <svg viewBox="0 0 100 100" aria-hidden {...props}>
+    <path d={CLUB} fill="currentColor" />
+  </svg>
+);
+const Art = ({ children }: { children: ReactNode }) => (
+  <svg viewBox="0 0 120 80" aria-hidden>
+    {children}
+  </svg>
+);
+
+/** Ten of them, the way a ten has them. The last is the one that is live. */
+const PIPS = [0, 1, 2].flatMap((row) =>
+  (row === 1 ? [0, 1, 2, 3] : [0, 1, 2]).map((n) => [
+    row === 1 ? 24 + n * 24 : 36 + n * 24,
+    15 + row * 25,
+  ]),
+);
+
+/** The best hand there is, all in clubs. The jack is Jakob. */
+const OFFERS: Offer[] = [
+  {
+    rank: "A",
+    name: "Build something new",
+    line: "A web app, a phone app or an AI assistant, from the idea to launch.",
+    like: ["Like Albatross", "#albatross"],
+    wants: "We want to build something new.",
+    ask: "What should it do, and who is it for?",
+    art: (
+      // The top club of the logo.
+      <svg viewBox="33 9 34 40" fill="currentColor" aria-hidden>
+        <path d="M49 33H51V40Q51.4 44.5 54.5 46.8H45.5Q48.6 44.5 49 40Z" />
+        <path d="M42 34.5H58V36.5H42Z" />
+        {HEADS.slice(6).map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </svg>
+    ),
+  },
+  {
+    rank: "K",
+    name: "Replace an old system",
+    line: "A rewrite of the software your company has outgrown.",
+    like: ["Like StatPearls", "#statpearls"],
+    wants: "We need to replace an old system.",
+    ask: "What runs it today, and what is wrong with it?",
+    art: (
+      <Art>
+        <g transform="rotate(-7 45 34)">
+          <path d="M14 8H76V58H14Z" fill="#c3bfb2" />
+          <path d="M14 58V8H76" fill="none" stroke="#efece2" strokeWidth="2" />
+          <path d="M76 8V58H14" fill="none" stroke="#7d7a70" strokeWidth="2" />
+          <path d="M17 11H73V18H17Z" fill="#7d7a70" />
+          <path
+            d="M20 24H50M20 31H44M20 38H48"
+            stroke="#7d7a70"
+            strokeWidth="3"
+          />
+        </g>
+        <rect x="44" y="24" width="66" height="48" rx="6" fill="#1257f0" />
+        <rect
+          x="44"
+          y="24"
+          width="66"
+          height="48"
+          rx="6"
+          fill="none"
+          stroke="#fffdf6"
+          strokeWidth="3"
+        />
+        <rect x="52" y="33" width="50" height="9" rx="4.5" fill="#ffffff" />
+        <rect x="52" y="48" width="23" height="16" rx="3" fill="#ffc933" />
+        <rect x="79" y="48" width="23" height="16" rx="3" fill="#9cc9f5" />
+      </Art>
+    ),
+  },
+  {
+    rank: "Q",
+    name: "Sell more online",
+    line: "Checkout, subscriptions, renewals and the emails that bring people back.",
+    like: ["Like StatPearls renewals", "#statpearls-renewals"],
+    wants: "We want to sell more online.",
+    ask: "What do you sell, and where do people drop off?",
+    art: (
+      <Art>
+        <path
+          d="M32 6H80V72L74 67 68 72 62 67 56 72 50 67 44 72 38 67 32 72Z"
+          fill="#ffd75e"
+        />
+        <path
+          d="M40 18H60M40 28H54M40 38H58M66 18H72M66 28H72M66 38H72"
+          stroke="#7a4300"
+          strokeWidth="3.4"
+          strokeLinecap="round"
+        />
+        <path d="M40 48H72" stroke="#7a4300" strokeWidth="1.6" />
+        <circle
+          cx="82"
+          cy="52"
+          r="17"
+          fill="#14613b"
+          stroke="#fffdf6"
+          strokeWidth="3"
+        />
+        <path
+          d="M74.5 52.5 80 58 90 46.5"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="4.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Art>
+    ),
+  },
+  {
+    rank: "J",
+    name: "Hire me full-time",
+    line: "I’m open to software engineering roles. I graduated in May 2026.",
+    like: ["Read my résumé", "https://resume.lab86.io"],
+    wants: "We’re hiring a software engineer.",
+    ask: "What is the role, and where is the team?",
+    art: <img src={jakob.src} alt="" width="800" height="775" loading="lazy" />,
+  },
+  {
+    rank: "10",
+    name: "Make releases safe",
+    line: "A staging site, releases you can undo, and backups that get checked.",
+    like: ["Like CardHunt", "#cardhunt-releases"],
+    wants: "We need safer releases.",
+    ask: "Where does it run, and what keeps going wrong?",
+    art: (
+      <Art>
+        {PIPS.map(([x, y], i) => (
+          <path
+            key={i}
+            transform={`translate(${x - 10} ${y - 10}) scale(.2)`}
+            d={CLUB}
+            fill={i === 9 ? "#1f9d4d" : "#17140f"}
+          />
+        ))}
+      </Art>
+    ),
+  },
+];
+const PLAIN = {
+  wants: "I have something else in mind.",
+  ask: "What is it?",
+};
+
+/** The card that goes with the page someone was on when they decided to write. */
+export const cardFor = (page?: string, side = ""): Rank | null =>
+  /checkout|renewals|forecast|codes|seats|invoices|mail/.test(side)
+    ? "Q"
+    : ((
+        {
+          music: "A",
+          albatross: "A",
+          statpearls: "K",
+          cardhunt: "10",
+          wethehobby: "J",
+          precision: "J",
+          jakob: "J",
+        } as Record<string, Rank>
+      )[page ?? ""] ?? null);
+
+export type Pick = Rank | "other" | null;
+
+/** Pick a card to say what you need, and the letter to me has already begun. */
+export function Hire({
+  show,
+  pick,
+  onPick,
+}: {
+  show: boolean;
+  pick: Pick;
+  onPick: (pick: Pick) => void;
+}) {
+  const offer = OFFERS.find((o) => o.rank === pick);
+  const hand = useRef<HTMLUListElement>(null);
+  const letter = useRef<HTMLFormElement>(null);
+  const put = (rank: Pick) => {
+    onPick(rank);
+    // On to the first blank, but not on a phone, where that would bring up the keyboard.
+    if (rank && matchMedia("(pointer: fine)").matches)
+      setTimeout(
+        () =>
+          letter.current
+            ?.querySelector<HTMLInputElement>("input")
+            ?.focus({ preventScroll: true }),
+        420,
+      );
+  };
+  const back = () => {
+    onPick(null);
+    const i = Math.max(
+      0,
+      OFFERS.findIndex((o) => o.rank === pick),
+    );
+    hand.current?.querySelectorAll("button")[i]?.focus({ preventScroll: true });
+  };
+  let k = 0;
+  return (
+    <div
+      className={cn(
+        "felt",
+        show && "dealt",
+        pick && "writing",
+        pick === "other" && "none",
+      )}
+    >
+      <div className="call" data-fade>
+        <h2 id="hire-t" aria-label="Pick a card">
+          <InkText data-real show={show} stagger={0.07}>
+            Pick a card
+          </InkText>
+        </h2>
+        <div className="how" inert={!!pick}>
+          <p>You can hire me for any of these.</p>
+          <p>
+            <button type="button" onClick={() => put("other")}>
+              Write about something else
+            </button>{" "}
+            or email <a href={`mailto:${MAIL}`}>{MAIL}</a>.
+          </p>
+        </div>
+      </div>
+      <ul className="hand" ref={hand} data-fade>
+        {OFFERS.map((o, i) => (
+          <li
+            key={o.rank}
+            className={cn("card", o.rank === pick && "picked")}
+            style={
+              { "--i": i, "--k": o.rank === pick ? 4 : k++ } as CSSProperties
+            }
+          >
+            <div className="front">
+              <Corner rank={o.rank} />
+              <div className="art">{o.art}</div>
+              <div className="offer">
+                <h3>
+                  <button
+                    type="button"
+                    aria-pressed={o.rank === pick}
+                    onClick={() => (o.rank === pick ? back() : put(o.rank))}
+                  >
+                    {o.name}
+                  </button>
+                </h3>
+                <p>{o.line}</p>
+                <a href={o.like[1]}>{o.like[0]}</a>
+              </div>
+              <Corner rank={o.rank} />
+            </div>
+            <div className="reverse" aria-hidden>
+              <Mark />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="blotter" data-fade inert={!pick}>
+        <Letter
+          form={letter}
+          wants={(offer ?? PLAIN).wants}
+          ask={(offer ?? PLAIN).ask}
+          back={back}
+        />
+      </div>
+    </div>
+  );
+}
+
+const Corner = ({ rank }: { rank: Rank }) => (
+  <span className="corner" aria-hidden>
+    {rank}
+    <Club />
+  </span>
+);
+
+type State = "writing" | "sending" | "sent" | "failed";
+
+function Letter({
+  form,
+  wants,
+  ask,
+  back,
+}: {
+  form: React.RefObject<HTMLFormElement | null>;
+  wants: string;
+  ask: string;
+  back: () => void;
+}) {
+  const id = useId();
+  const [state, setState] = useState<State>("writing");
+  const [by, setBy] = useState({
+    name: "",
+    email: "",
+    company: "",
+    message: "",
+  });
+  const done = useRef<HTMLParagraphElement>(null);
+  const field = (name: keyof typeof by) => ({
+    id: id + name,
+    name,
+    value: by[name],
+    onChange: (e: { target: { value: string } }) =>
+      setBy((b) => ({ ...b, [name]: e.target.value })),
+  });
+  useEffect(() => {
+    if (state === "sent") done.current?.focus({ preventScroll: true });
+  }, [state]);
+
+  const send = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (state === "sending") return;
+    const website = new FormData(e.currentTarget).get("website");
+    setState("sending");
+    try {
+      const r = await fetch(POST, {
+        method: "POST",
+        // Plain text, so that no other request has to go first to ask whether it may.
+        body: JSON.stringify({ ...by, wants, website }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      setState(r.ok ? "sent" : "failed");
+    } catch {
+      setState("failed");
+    }
+  };
+  const mail = `mailto:${MAIL}?subject=${encodeURIComponent(wants)}&body=${encodeURIComponent(
+    `Dear Jakob,\n\nI’m ${by.name}${by.company && ` from ${by.company}`}. ${wants}\n\n${by.message}\n\nWrite back to me at ${by.email}.`,
+  )}`;
+
+  return (
+    <div className={cn("letter", state === "sent" && "turned")}>
+      <form
+        ref={form}
+        className="paper"
+        onSubmit={send}
+        inert={state === "sent"}
+        aria-label="Letter to Jakob"
+      >
+        <p className="dear">Dear Jakob,</p>
+        <p className="who">
+          <span>
+            <label htmlFor={id + "name"}>I’m</label>{" "}
+            <input
+              {...field("name")}
+              required
+              maxLength={100}
+              autoComplete="name"
+              placeholder="your name"
+            />
+          </span>{" "}
+          <span>
+            <label htmlFor={id + "company"}>from</label>{" "}
+            <input
+              {...field("company")}
+              maxLength={120}
+              autoComplete="organization"
+              placeholder="your company"
+            />
+          </span>
+        </p>
+        <p className="wants" aria-live="polite">
+          <span key={wants}>{wants}</span>
+        </p>
+        <textarea
+          {...field("message")}
+          aria-label={ask}
+          placeholder={ask}
+          maxLength={8000}
+          rows={4}
+        />
+        <p className="who">
+          <span>
+            <label htmlFor={id + "email"}>Write back to me at</label>{" "}
+            <input
+              {...field("email")}
+              type="email"
+              required
+              maxLength={200}
+              autoComplete="email"
+              placeholder="your email"
+            />
+          </span>
+        </p>
+        <input
+          className="trap"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden
+        />
+        <div className="acts">
+          <Button className="go" disabled={state === "sending"}>
+            {state === "sending" ? "Sending" : "Send letter"}
+          </Button>
+          <Button type="button" className="go quiet" onClick={back}>
+            Pick another card
+          </Button>
+        </div>
+        {state === "failed" && (
+          <p className="failed" role="alert">
+            That didn’t go through.{" "}
+            <a href={mail}>Send it from your own email</a>, with everything you
+            wrote already in it.
+          </p>
+        )}
+      </form>
+      <div className="reverse sent" inert={state !== "sent"}>
+        <Mark />
+        <p ref={done} tabIndex={-1}>
+          Sent. I’ll write back to {by.email}.
+        </p>
+        <Button
+          type="button"
+          className="go"
+          onClick={() => {
+            setBy((b) => ({ ...b, message: "" }));
+            setState("writing");
+            back();
+          }}
+        >
+          Write another
+        </Button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,606 @@
+/* The page to hire me on: five cards on a red table, and the letter that picking one begins.
+   Everything on the table is placed by its size: cqw and cqh are hundredths of the table. */
+.hire .view {
+  display: grid;
+  overflow: clip;
+}
+.felt {
+  --card: #fffdf6;
+  --print: #17140f;
+  --pen: #1746a8;
+  --spring: cubic-bezier(0.3, 1.25, 0.5, 1);
+  position: relative;
+  container-type: size;
+  min-height: 460px;
+}
+.paged .page.on .felt {
+  pointer-events: auto;
+}
+
+/* ---------- What to do ---------- */
+
+.call {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-items: end;
+  column-gap: 32px;
+}
+.call h2 {
+  font-size: min(9.1cqw, 19cqh);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+.how {
+  padding-bottom: 0.9em;
+  transition: opacity 0.25s;
+}
+.how p:first-child {
+  font-weight: 700;
+  margin-bottom: 0.25em;
+}
+.how button {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.how button:hover {
+  text-decoration-thickness: 3px;
+}
+.writing .how {
+  opacity: 0;
+}
+
+/* ---------- The hand ---------- */
+
+.hand {
+  --w: min(19cqw, 46cqh);
+  --h: calc(var(--w) * 1.44);
+  --top: 24cqh;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.card {
+  /* how far from the middle one, either way */
+  --off: max(var(--i) - 2, 2 - var(--i));
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  height: var(--h);
+  z-index: var(--i);
+  font-size: calc(var(--w) / 15.2);
+  color: var(--print);
+  /* waiting in the deck, face down */
+  transform: translate(calc(50cqw - var(--w) / 2), 118cqh) rotate(-8deg)
+    scale(1) perspective(1400px) rotateY(180deg);
+  transform-origin: 50% 118%;
+  transform-style: preserve-3d;
+  pointer-events: auto;
+}
+.dealt .card {
+  transform: translate(
+      calc((100cqw - var(--w)) / 4 * var(--i)),
+      calc(
+        var(--top) + (100cqh - var(--top) - var(--h)) * 0.42 + var(--off) *
+          var(--off) * 5px
+      )
+    )
+    rotate(calc((var(--i) - 2) * 1.5deg)) scale(1) perspective(1400px)
+    rotateY(0deg);
+}
+/* The one that was picked, in front of the rest of the hand. */
+.dealt.writing .card {
+  z-index: var(--k);
+  transform: translate(
+      calc(24cqw - var(--w) / 2),
+      calc(var(--top) + (98cqh - var(--top) - var(--h)) / 2)
+    )
+    rotate(calc((var(--k) - 3.8) * 9deg)) scale(1) perspective(1400px)
+    rotateY(0deg);
+}
+.dealt.writing .card.picked {
+  z-index: 9;
+}
+/* None of them: the whole hand, held open. */
+.dealt.writing.none .card {
+  transform: translate(
+      calc(21cqw - var(--w) / 2),
+      calc(var(--top) + (98cqh - var(--top) - var(--h)) / 2)
+    )
+    rotate(calc((var(--i) - 2) * 11deg)) scale(1) perspective(1400px)
+    rotateY(0deg);
+}
+.front,
+.card > .reverse {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--w) * 0.062);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px rgb(60 8 0 / 0.16),
+    0 14px 28px -12px rgb(60 8 0 / 0.55);
+  backface-visibility: hidden;
+}
+.card > .reverse {
+  transform: rotateY(180deg);
+  display: grid;
+  place-items: center;
+  background: #17331b;
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.045) var(--card);
+  color: #a4d68e;
+}
+.reverse .mark {
+  width: 46%;
+  fill: currentColor;
+}
+.front {
+  padding: 0.8em 1.15em 0.8em;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.corner {
+  display: inline-grid;
+  justify-items: center;
+  justify-self: start;
+  margin-left: -0.25em;
+  font: 700 1.7em / 0.95 var(--head);
+  letter-spacing: -0.06em;
+}
+.corner svg {
+  width: 0.62em;
+  margin-top: 0.08em;
+}
+.corner:last-child {
+  justify-self: end;
+  margin: 0 -0.25em 0 0;
+  rotate: 180deg;
+}
+.art {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin-top: -1.6em;
+  padding: 0 0.5em 0.3em;
+}
+.art > * {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.art img {
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 62% 60%;
+}
+.offer h3 {
+  font: 700 1.36em / 1.08 var(--head);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.offer p {
+  margin: 0.35em 0 0.3em;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.offer a {
+  position: relative;
+  z-index: 1;
+  font-size: 0.93em;
+  color: var(--pen);
+}
+.offer button {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* The whole card is the button; the link in it lies on top. */
+.offer button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--w) * 0.062);
+}
+.offer button:focus-visible {
+  outline: none;
+}
+.offer button:focus-visible::after {
+  outline: 4px solid var(--pen);
+  outline-offset: -8px;
+}
+/* Only the front card can be followed out of the hand. */
+.writing .card:not(.picked) .offer a {
+  visibility: hidden;
+}
+@media (hover: hover) {
+  .dealt:not(.writing) .card:hover {
+    translate: 0 -16px;
+  }
+  .writing .card:not(.picked):hover {
+    translate: -10px -10px;
+  }
+}
+
+/* ---------- The letter ---------- */
+
+.blotter {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(50cqw, 660px);
+  display: grid;
+  align-items: center;
+  perspective: 1800px;
+  pointer-events: none;
+  visibility: hidden;
+}
+.writing .blotter {
+  pointer-events: auto;
+  visibility: visible;
+}
+.letter {
+  position: relative;
+  color: var(--print);
+  transform: translateX(115%) rotate(7deg) rotateY(0deg);
+  transform-style: preserve-3d;
+}
+.dealt.writing .letter {
+  transform: translateX(0) rotate(0.8deg) rotateY(0deg);
+}
+.dealt.writing .letter.turned {
+  transform: translateX(0) rotate(-1.4deg) rotateY(180deg);
+}
+.paper,
+.sent {
+  border-radius: 6px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px rgb(60 8 0 / 0.14),
+    0 24px 50px -20px rgb(60 8 0 / 0.6);
+  backface-visibility: hidden;
+}
+.paper {
+  --ink: var(--print);
+  --bg: var(--card);
+  --line: 1.8em;
+  padding: clamp(18px, 4cqh, 38px) clamp(20px, 3.2cqw, 44px);
+  font-size: clamp(16px, 2.5cqh, 20px);
+  line-height: var(--line);
+}
+.paper .dear {
+  margin-bottom: 0.2em;
+}
+.who span {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 0.35em;
+}
+.who label {
+  white-space: nowrap;
+}
+.paper input,
+.paper textarea {
+  font: inherit;
+  color: var(--pen);
+  background: none;
+  border-radius: 0;
+  outline: none;
+}
+.who input {
+  field-sizing: content;
+  min-width: 6.4em;
+  max-width: 100%;
+  height: 1.5em;
+  padding-inline: 0.2em;
+  border-bottom: 2px solid color-mix(in srgb, var(--pen) 45%, transparent);
+}
+.who input[type="email"] {
+  min-width: 8em;
+}
+.who input:hover,
+.who input:focus {
+  border-color: var(--pen);
+}
+.who input:focus {
+  background: color-mix(in srgb, var(--pen) 9%, transparent);
+}
+.paper ::placeholder {
+  color: color-mix(in srgb, var(--pen) 82%, var(--card));
+  opacity: 1;
+}
+.wants {
+  margin: 0.35em 0 0.4em;
+  min-height: 1.15em;
+  font: 700 1.62em / 1.15 var(--head);
+  letter-spacing: -0.01em;
+  color: var(--pen);
+}
+.wants span {
+  display: block;
+}
+.paper textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  line-height: var(--line);
+  height: calc(var(--line) * 4);
+  margin-bottom: 0.5em;
+  background: repeating-linear-gradient(
+      transparent 0 calc(var(--line) - 1.5px),
+      color-mix(in srgb, var(--pen) 26%, transparent) calc(var(--line) - 1.5px)
+        var(--line)
+    )
+    local;
+}
+.paper textarea:focus {
+  background-color: color-mix(in srgb, var(--pen) 6%, transparent);
+}
+.trap {
+  position: absolute;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+}
+.paper .acts {
+  margin-top: 1em;
+  line-height: 1.4;
+}
+.failed {
+  margin-top: 0.8em;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.sent {
+  --ink: #eaf6dd;
+  --bg: #17331b;
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.1em;
+  padding: 32px 48px;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 14px var(--card);
+  text-align: center;
+}
+.sent .mark {
+  width: min(34%, 170px);
+  color: #a4d68e;
+}
+.sent p {
+  font: 700 1.6em / 1.2 var(--head);
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      transform 0.5s ease-in,
+      translate 0.22s;
+  }
+  .dealt .card {
+    transition:
+      transform 0.72s calc(var(--i) * 0.075s) var(--spring),
+      translate 0.22s;
+  }
+  .dealt.writing .card {
+    transition:
+      transform 0.6s var(--spring),
+      translate 0.22s;
+  }
+  .letter {
+    transition: transform 0.4s ease-in;
+  }
+  .writing .letter {
+    transition: transform 0.7s cubic-bezier(0.2, 1.05, 0.4, 1);
+  }
+  /* Written from left to right, and wet until it is all there. */
+  .writing .wants span {
+    animation: write 0.75s 0.3s ease-in-out backwards;
+  }
+  .blotter {
+    transition: visibility 0s 0.4s;
+  }
+  .writing .blotter {
+    transition: none;
+  }
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(-0.2em 100% -0.3em 0);
+    color: #6f93e6;
+  }
+  to {
+    clip-path: inset(-0.2em -0.1em -0.3em 0);
+  }
+}
+
+/* ---------- Narrow screens: the cards lie on each other, and each shows what it says ---------- */
+
+@media (max-width: 860px) {
+  .felt {
+    min-height: 452px;
+  }
+  .call {
+    grid-template-columns: minmax(0, 1fr);
+    transition: opacity 0.2s;
+  }
+  .writing .call {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .call h2 {
+    font-size: min(17cqw, 11cqh);
+  }
+  .how {
+    padding: 0;
+    line-height: 1.35;
+  }
+  .how p:first-child {
+    margin: 0;
+  }
+  .hand {
+    --w: 100cqw;
+    --under: 18px;
+    --top: calc(min(17cqw, 11cqh) + 4.6em);
+    --strip: calc((100cqh - var(--top) - var(--under)) / 5);
+    --h: calc(var(--strip) + var(--under));
+  }
+  .card {
+    font-size: inherit;
+    transform-origin: 50% 50%;
+  }
+  .front,
+  .card > .reverse,
+  .offer button::after {
+    border-radius: 14px;
+  }
+  .card > .reverse {
+    box-shadow: inset 0 0 0 7px var(--card);
+  }
+  .card > .reverse .mark {
+    width: auto;
+    height: 60%;
+  }
+  .dealt .card {
+    transform: translate(0, calc(var(--top) + var(--strip) * var(--i)))
+      rotate(0deg) scale(1) perspective(1400px) rotateY(0deg);
+  }
+  .dealt.writing .card,
+  .dealt.writing.none .card {
+    transform: translate(0, 118cqh) rotate(4deg) scale(1) perspective(1400px)
+      rotateY(0deg);
+  }
+  .dealt.writing .card.picked {
+    transform: translate(0, 0) rotate(0deg) scale(1) perspective(1400px)
+      rotateY(0deg);
+  }
+  .front {
+    grid-template: minmax(0, 1fr) / 34px minmax(0, 1fr) clamp(56px, 18cqw, 78px);
+    column-gap: 10px;
+    padding: 9px 14px calc(var(--under) + 4px) 14px;
+    box-shadow:
+      0 0 0 1px rgb(60 8 0 / 0.16),
+      0 -7px 16px -8px rgb(60 8 0 / 0.5);
+  }
+  .corner {
+    margin: 0;
+    justify-self: center;
+    align-self: start;
+    font-size: 27px;
+  }
+  .corner:last-child {
+    display: none;
+  }
+  .offer {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+  .offer h3 {
+    font-size: clamp(18px, 5.2cqw, 23px);
+  }
+  .offer p {
+    margin: 2px 0 0;
+    line-height: 1.25;
+  }
+  .offer a {
+    display: none;
+  }
+  .art {
+    grid-area: 1 / 3;
+    margin: 0;
+    padding: 0;
+  }
+  .art img {
+    width: 100%;
+    height: auto;
+  }
+  .blotter {
+    inset: calc((100cqh - min(17cqw, 11cqh) - 6em) / 5 + 26px) 0 0;
+    width: auto;
+    align-items: start;
+  }
+  .none .blotter {
+    top: 8px;
+  }
+  .paper {
+    --line: 1.62em;
+    padding: 12px 18px 16px;
+    font-size: 16px;
+  }
+  .paper .dear {
+    display: none;
+  }
+  .wants {
+    font-size: 1.42em;
+  }
+  .paper textarea {
+    height: calc(var(--line) * 5);
+  }
+  .paper .acts {
+    margin-top: 0.7em;
+    font-size: 15px;
+  }
+}
+@media (max-width: 860px) and (min-height: 740px) {
+  .paper {
+    --line: 1.75em;
+    padding: 18px 20px 22px;
+  }
+  .paper .dear {
+    display: block;
+  }
+  .paper textarea {
+    height: calc(var(--line) * 5);
+  }
+}
+@media (max-width: 860px) and (max-height: 620px) {
+  .offer p {
+    display: none;
+  }
+  .paper textarea {
+    height: calc(var(--line) * 3);
+  }
+}
+
+/* While the keyboard is up the browser may move the page, to show what is being written. */
+.touch.paged:has(.paper :is(input, textarea):focus)
+  :is(body, main, .view, .felt) {
+  touch-action: auto;
+}
+
+/* Until then a finger on the empty lines turns the page, like anywhere else. */
+.touch.paged .paper textarea:not(:focus) {
+  touch-action: pinch-zoom;
+}
+
+/* ---------- The way here, on every page ---------- */
+
+.bar nav {
+  align-items: center;
+}
+.bar nav .go {
+  padding: 0.42em 1em 0.46em;
+}
+.bar nav .go:hover {
+  text-decoration: none;
+}
+.bar nav .go[aria-current] {
+  display: none;
+}
+.hero .copy .acts {
+  margin-top: 1em;
+}
+.hero .copy .acts .go {
+  margin: 0;
+}
