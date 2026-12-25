@@ -163,7 +163,7 @@
 .bar .back:hover svg {
   translate: -3px 0;
 }
-/* Ink fills the nine heads of the three clubs, one after another. */
+/* Ink fills the nine heads, one after another, and rises into the nib last. */
 .home .head {
   transform-box: fill-box;
   transform-origin: center;
@@ -173,10 +173,22 @@
     animation: drop 0.42s calc(var(--i) * 0.09s) cubic-bezier(0.3, 0.7, 0.3, 1)
       both;
   }
+  .home:is(:hover, :focus-visible) .head:last-child {
+    animation-name: rise;
+    animation-duration: 0.6s;
+  }
 }
 @keyframes drop {
   from {
     transform: scale(0);
+  }
+}
+@keyframes rise {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 .index {

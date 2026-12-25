@@ -491,7 +491,8 @@ export default function Home() {
                   For my senior project I fixed memory leaks in BeyondRGB, an
                   open-source imaging app for archiving museum art. Away from
                   the screen it’s fountain pens, cardistry and the piano. The
-                  logo is the three of clubs, my favorite card.
+                  logo is the three of clubs, my favorite card, with a pen nib
+                  on top.
                 </p>
               </div>
               <ul className="links">
