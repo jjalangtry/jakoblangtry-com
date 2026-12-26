@@ -414,30 +414,28 @@ export default function Home() {
               <Cards />
             </BubbleSvg>
           }
-          more="How it runs"
+          more="How it works"
           go={<Go href="https://cardhunt.ai">Visit cardhunt.ai</Go>}
         >
           <p className="when">Head of engineering, March 2026 to now</p>
           <p className="lead">
-            CardHunt searches sports and Pokémon cards across marketplaces so
-            collectors can compare prices. I own how it gets deployed.
+            CardHunt finds sports and Pokémon cards for sale across
+            marketplaces, so collectors can compare prices. I built most of its
+            search and card pages.
           </p>
           <ul>
             <li>
-              Built the release pipeline with GitHub Actions, PM2 and Nginx on
-              AWS EC2.
+              Search by plain words or by photo, which works out the card you
+              mean.
             </li>
             <li>
-              Set up a locked-down staging site, and releases that roll back
-              instantly.
+              A page for each of nearly 200,000 cards, so looking one up in
+              Google leads to its price.
             </li>
-            <li>
-              Automated verified Postgres and Redis backups, with restore
-              scripts and a runbook.
-            </li>
+            <li>Releases that can be undone, and backups that get checked.</li>
           </ul>
           <p className="stack">
-            AWS, Docker, PostgreSQL, Redis, Node.js, TypeScript, Fastify
+            TypeScript, Node.js, Fastify, Elasticsearch, PostgreSQL, Redis, AWS
           </p>
         </Project>
 

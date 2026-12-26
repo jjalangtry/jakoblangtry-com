@@ -268,8 +268,8 @@ export function usePages(
       wake();
     };
 
-    /** Goes to a page, and to one of the pages beside it. */
-    function go(i: number, side?: number, now = false) {
+    /** Goes to a page, and to one of the pages beside it: that one without a slide if `straight`. */
+    function go(i: number, side?: number, now = false, straight = false) {
       const p = pages[i];
       const jump = now || calm.matches;
       const away = !!leap || Math.abs(prog - i) >= 1;
@@ -284,7 +284,7 @@ export function usePages(
       if (side === undefined || !p.track) return wake();
       const to = clamp(side, 0, p.panels.length - 1);
       land(i);
-      const still = jump || (away && i !== current);
+      const still = jump || straight || (away && i !== current);
       if (!still && Math.abs(to - p.side) > 1) hop(i, to);
       if (touch) {
         if (still) p.x = to;
@@ -296,6 +296,16 @@ export function usePages(
           left: to * p.track.clientWidth,
           behavior: still ? "instant" : smoothly(),
         });
+        // Whatever the browser had moved it by itself is added to the jump, so once that has
+        // stopped it jumps again.
+        if (straight)
+          setTimeout(() => {
+            if (p.side === to && !p.hop)
+              p.track!.scrollTo({
+                left: to * p.track!.clientWidth,
+                behavior: "instant",
+              });
+          }, 60);
       }
       wake();
     }
@@ -665,19 +675,22 @@ export function usePages(
     // ---------- Addresses, focus and size ----------
 
     /** Goes to the page or side page an address like #statpearls-app names. */
-    const visit = (now = false, hash = location.hash) => {
+    const visit = (now = false, hash = location.hash, straight = false) => {
       const id = hash.slice(1);
       // Going back to the address without a page in it means the first one.
       if (!id && paged && !now) return go(0);
       const el = document.getElementById(id);
       const i = pages.findIndex((p) => p.el === el || p.track?.contains(el));
       if (!el || i < 0) return;
-      go(i, Math.max(0, pages[i].panels.indexOf(el.closest(".panel")!)), now);
+      const side = pages[i].panels.indexOf(el.closest(".panel")!);
+      go(i, Math.max(0, side), now, straight);
     };
     /** the address of a link that has been followed before the browser says so */
     let asked = "";
+    // For an address typed or pasted in, the browser is moving sideways to it as well, and would
+    // cut a slide off halfway.
     const follows = () => {
-      if (location.hash !== asked) visit();
+      if (location.hash !== asked) visit(false, location.hash, true);
       asked = "";
     };
     // Following the click itself gets there before the browser starts to scroll past every page on

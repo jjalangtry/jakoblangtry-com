@@ -195,17 +195,19 @@ const PLAIN = {
 export const cardFor = (page?: string, side = ""): Rank | null =>
   /checkout|renewals|forecast|codes|seats|invoices|mail/.test(side)
     ? "Q"
-    : ((
-        {
-          music: "A",
-          albatross: "A",
-          statpearls: "K",
-          cardhunt: "10",
-          wethehobby: "J",
-          precision: "J",
-          jakob: "J",
-        } as Record<string, Rank>
-      )[page ?? ""] ?? null);
+    : /releases|backups/.test(side)
+      ? "10"
+      : ((
+          {
+            music: "A",
+            albatross: "A",
+            statpearls: "K",
+            cardhunt: "A",
+            wethehobby: "J",
+            precision: "J",
+            jakob: "J",
+          } as Record<string, Rank>
+        )[page ?? ""] ?? null);
 
 export type Pick = Rank | "other" | null;
 

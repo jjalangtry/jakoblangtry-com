@@ -681,10 +681,12 @@ html:not(.paged, .fitting) .panel {
 .paged .page:not(.near) .view {
   opacity: 0;
 }
-/* While one page turns into another, the ground shows their colours. At rest each page has its own
-   again, and nothing but plain colour is left behind it: browsers that tint their address bar to
-   match look at the backgrounds at the top of the page, and can't see into a canvas. */
-.paged:not(.turning) :is(.panel, .page.on:not(.project)) {
+/* While one page turns into another, the ground shows their colours. At rest the page on screen has
+   its own again, and nothing but plain colour is left behind it: browsers that tint their address
+   bar to match look at the backgrounds at the top of the page, and can't see into a canvas. Only
+   the page on screen, because Dia counts the see-through ones lying on top of it as well. */
+.paged:not(.turning) .page.on:not(.project),
+.paged:not(.turning) .page.on .panel {
   background: var(--bg);
 }
 .paged:not(.turning) #ground {
