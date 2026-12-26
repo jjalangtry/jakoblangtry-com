@@ -8,10 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/button";
-import { InkText } from "@/components/ui/ink-text";
 import { cn } from "@/lib/utils";
 import jakob from "@/assets/lab86/jakob.webp";
 import { HEADS, Mark } from "./Mark";
+import { Name } from "./Name";
 import type { Note } from "./Plays";
 
 const MAIL = "jakob@lab86.io";
@@ -217,12 +217,15 @@ export function Hire({
   pick,
   note,
   onPick,
+  children,
 }: {
   show: boolean;
   pick: Pick;
   /** what the page beside the hand wrote, for the letter of its card */
   note: Note | null;
   onPick: (pick: Pick) => void;
+  /** what lies under the hand */
+  children: ReactNode;
 }) {
   const offer = OFFERS.find((o) => o.rank === pick);
   const hand = useRef<HTMLUListElement>(null);
@@ -258,18 +261,27 @@ export function Hire({
       )}
     >
       <div className="call" data-fade>
-        <h2 id="hire-t" aria-label="Pick a card">
-          <InkText data-real show={show} stagger={0.07}>
-            Pick a card
-          </InkText>
-        </h2>
+        <h1 id="top-t" aria-label="Lab86">
+          <Name show={show} bubble="#48a83a">
+            Lab86
+          </Name>
+        </h1>
         <div className="how" inert={!!pick}>
-          <p>You can hire me for any of these.</p>
+          <p className="lead">
+            I’m Jakob Langtry, and Lab86 is my software company.{" "}
+            <span>
+              I’m rewriting StatPearls with a team of four and leading
+              engineering at CardHunt.
+            </span>
+          </p>
+          <h2>Pick a card to hire me</h2>
           <p>
             <button type="button" onClick={() => put("other")}>
               Write about something else
             </button>{" "}
-            or email <a href={`mailto:${MAIL}`}>{MAIL}</a>.
+            <span>
+              or email <a href={`mailto:${MAIL}`}>{MAIL}</a>.
+            </span>
           </p>
         </div>
       </div>
@@ -309,6 +321,7 @@ export function Hire({
           </li>
         ))}
       </ul>
+      {children}
       <div className="blotter" data-fade inert={!pick}>
         <Letter
           form={letter}

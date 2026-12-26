@@ -263,38 +263,6 @@
   padding: calc(var(--bar) + 8px) var(--side) calc(var(--foot) + 12px);
 }
 
-/* Hero: the name runs from margin to margin. */
-.hero .view {
-  display: grid;
-  grid-template-rows: 1fr auto;
-}
-.hero h1 {
-  font-size: min(calc((100vw - var(--side) * 2) / var(--w-lab86)), 58svh);
-  line-height: 0.98;
-  align-self: center;
-  cursor: pointer;
-}
-.hero h1 br {
-  display: none;
-}
-.hero .copy {
-  max-width: 72ch;
-  padding-bottom: clamp(8px, 3svh, 36px);
-}
-.hero .lead {
-  font-size: 1.35em;
-  line-height: 1.35;
-  margin-bottom: 0.5em;
-  text-wrap: balance;
-}
-.hero .copy a {
-  white-space: nowrap;
-}
-
-.hero .copy .go {
-  margin-top: 1em;
-}
-
 /* The three kinds of work: panes of coloured glass, set in lead like the ones in the mark. */
 .work .view {
   display: grid;
@@ -776,19 +744,6 @@ html:not(.paged, .fitting) .panel {
   .pager button span {
     display: none;
   }
-  .hero h1 {
-    font-size: min(calc(var(--full) / var(--w-lab)), 30svh);
-    line-height: 0.9;
-  }
-  .hero h1 br {
-    display: inline;
-  }
-  .hero .lead {
-    font-size: 1.25em;
-  }
-  .hero .copy {
-    padding-bottom: 12px;
-  }
   .bar nav {
     gap: 14px;
   }
@@ -993,6 +948,12 @@ html:not(.paged, .fitting) .panel {
   }
 }
 
+@media (min-width: 861px) and (max-width: 1240px) and (max-height: 760px) {
+  .cover .stack {
+    display: none;
+  }
+}
+
 @media (min-width: 861px) and (max-height: 700px) {
   :root {
     --bar: 54px;
@@ -1017,6 +978,9 @@ html:not(.paged, .fitting) .panel {
 }
 
 @media (min-width: 861px) and (max-height: 620px) {
+  .panel {
+    padding-top: var(--bar);
+  }
   .cover .copy > * + * {
     margin-top: 0.45em;
   }

@@ -160,7 +160,8 @@ export function usePages(
       root.classList.toggle("touch", touch);
       root.classList.add("fitting");
       for (const p of pages) for (const f of p.fades) f.style.cssText = "";
-      const screen = pages[0].el.offsetHeight;
+      // Every page is at least a screen high, and some are too full for it.
+      const screen = Math.min(...pages.map((p) => p.el.offsetHeight));
       // A page that is too full for the screen leaves out what it can.
       const details = pages.flatMap((p) => p.panels.slice(1));
       for (const q of details) q.classList.remove("tight");
@@ -338,7 +339,7 @@ export function usePages(
       if (!paged || swipe || !root.classList.contains("settled")) return;
       if (target !== Math.round(target)) return;
       const { el, panels, side } = pages[current];
-      const id = panels[side]?.id || (current ? el.id : "");
+      const id = current || side ? panels[side]?.id || el.id : "";
       if (location.hash.slice(1) !== id)
         history.replaceState(
           history.state,
@@ -678,7 +679,7 @@ export function usePages(
     const visit = (now = false, hash = location.hash, straight = false) => {
       const id = hash.slice(1);
       // Going back to the address without a page in it means the first one.
-      if (!id && paged && !now) return go(0);
+      if (!id && paged && !now) return go(0, 0);
       const el = document.getElementById(id);
       const i = pages.findIndex((p) => p.el === el || p.track?.contains(el));
       if (!el || i < 0) return;

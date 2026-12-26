@@ -630,3 +630,10 @@
     padding-block: 0.28em;
   }
 }
+
+/* A laptop with a lot of browser around the page. */
+@media (min-width: 1201px) and (max-height: 760px) {
+  .sketch svg {
+    height: min(41svh, 100svh - 372px);
+  }
+}

@@ -50,10 +50,10 @@ const COLORS: PageColors[] = [
   { bg: "#43c8d2", ink: "#06254f", soft: "#084f6d" },
   { bg: "#ffb43d", ink: "#3a1704", soft: "#8a3207" },
   { bg: "#17331b", ink: "#eaf6dd", soft: "#a4d68e" },
-  { bg: "#c8301c", ink: "#fff6ea", soft: "#ffd9c9" },
 ];
+/** The first page is the one to hire me on. */
+const HIRE = 0;
 const JAKOB = 8;
-const HIRE = 9;
 
 const RESUME = "https://resume.lab86.io";
 
@@ -72,6 +72,16 @@ const PARTS = KINDS.map(({ name, to, work }) => ({
   to,
   pages: INDEX.filter(([, id]) => work.some((w) => w[0] === id)),
 }));
+
+/** All of it again on the first page, with what is happening now in front. */
+const WORK: [page: number, id: string, name: string, what: string][] = [
+  [4, "statpearls", "StatPearls", "Software consultant"],
+  [5, "cardhunt", "CardHunt", "Head of engineering"],
+  [2, "music", "Lab86 Music", "My song link app"],
+  [3, "albatross", "Albatross", "My email app"],
+  [6, "wethehobby", "WeTheHobby", "Co-op"],
+  [7, "precision", "Precision Optical", "Co-op"],
+];
 
 /** The colours of each page, then of the pages to the side of it. */
 const TONES: PageColors[][] = COLORS.map((cover, i) => [
@@ -98,7 +108,6 @@ const ROLES: (Role | null)[] = [
   "Consulting",
   "Software engineer",
   "Software engineer",
-  null,
   null,
 ];
 
@@ -208,35 +217,56 @@ export default function Home() {
 
       <main ref={main}>
         <section
-          className="page hero"
+          className="page project hire"
           id="top"
           data-page
-          style={vars(COLORS[0])}
+          style={vars(COLORS[HIRE])}
+          aria-labelledby="top-t"
         >
           <div className="view">
-            <h1 aria-label="Lab86">
-              <Name show={shown(0)} bubble="#48a83a">
-                Lab
-                <br />
-                86
-              </Name>
-            </h1>
-            <div className="copy" data-fade>
-              <p className="lead">
-                I’m Jakob Langtry, and Lab86 is my software company. I’m
-                rewriting StatPearls with a team of four and leading engineering
-                at CardHunt.
-              </p>
-              <p>You can hire me for a project, or full-time.</p>
-              <div className="acts">
-                <Button asChild className="go">
-                  <a href="#hire">Hire me</a>
-                </Button>
-                <Button asChild className="go quiet">
-                  <a href="#work">See my work</a>
-                </Button>
+            <div className="track">
+              <div className="panel hold" id="hire">
+                <Hire
+                  show={shown(HIRE)}
+                  pick={pick}
+                  note={note}
+                  onPick={setPick}
+                >
+                  <nav
+                    className="seen"
+                    aria-labelledby="seen-t"
+                    inert={!!pick}
+                    data-fade
+                  >
+                    <h2 id="seen-t">
+                      <a href="#work">See my work</a>
+                    </h2>
+                    <ul>
+                      {WORK.map(([page, id, name, what]) => (
+                        <li key={id} style={vars(COLORS[page])}>
+                          <a href={`#${id}`}>
+                            <b>{name}</b> <span>{what}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                </Hire>
               </div>
+              <Begin value={begin}>
+                <Posters
+                  details={PLAYS}
+                  tones={TONES[HIRE]}
+                  live={shown(HIRE) ? (at.side[HIRE] ?? 0) : 0}
+                />
+              </Begin>
             </div>
+            <Pager
+              details={PLAYS}
+              tones={TONES[HIRE]}
+              side={at.side[HIRE] ?? 0}
+              turn={at.turn}
+            />
           </div>
         </section>
 
@@ -561,40 +591,6 @@ export default function Home() {
                 </li>
               </ul>
             </div>
-          </div>
-        </section>
-
-        <section
-          className="page project hire"
-          id="hire"
-          data-page
-          style={vars(COLORS[HIRE])}
-          aria-labelledby="hire-t"
-        >
-          <div className="view">
-            <div className="track">
-              <div className="panel hold">
-                <Hire
-                  show={shown(HIRE)}
-                  pick={pick}
-                  note={note}
-                  onPick={setPick}
-                />
-              </div>
-              <Begin value={begin}>
-                <Posters
-                  details={PLAYS}
-                  tones={TONES[HIRE]}
-                  live={shown(HIRE) ? (at.side[HIRE] ?? 0) : 0}
-                />
-              </Begin>
-            </div>
-            <Pager
-              details={PLAYS}
-              tones={TONES[HIRE]}
-              side={at.side[HIRE] ?? 0}
-              turn={at.turn}
-            />
           </div>
         </section>
       </main>
