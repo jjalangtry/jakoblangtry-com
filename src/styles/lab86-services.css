@@ -1,0 +1,81 @@
+/* lab86.io/services: the offer and the questions, on two bands of colour. */
+.services .bar {
+  position: absolute;
+}
+.part {
+  padding: clamp(40px, 6vw, 84px) var(--side);
+  background: var(--bg);
+  color: var(--ink);
+}
+.part.first {
+  padding-top: calc(var(--bar) + clamp(24px, 4vw, 56px));
+}
+.part h1 {
+  max-width: 14em;
+  font-size: clamp(40px, 6.2vw, 104px);
+  text-wrap: balance;
+}
+.part h2 {
+  font-size: clamp(30px, 3vw, 48px);
+}
+.part .lead {
+  max-width: 46ch;
+  margin-top: 0.9em;
+  font-size: 1.3em;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.part .acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 1.5em;
+}
+.offers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 60px) clamp(28px, 5vw, 96px);
+  margin-block: clamp(44px, 6vw, 88px);
+}
+.offers li {
+  max-width: 58ch;
+  scroll-margin-top: 24px;
+  text-wrap: pretty;
+}
+.offers .what {
+  margin: 0.5em 0 0.6em;
+  font-size: 1.15em;
+  font-weight: 700;
+}
+.tools,
+.questions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px clamp(28px, 4vw, 64px);
+  margin-top: 1.3em;
+}
+.questions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(28px, 5vw, 96px);
+}
+.part dt {
+  color: var(--soft);
+  font-weight: 700;
+}
+.questions dt {
+  margin-bottom: 0.3em;
+  font-size: 1.15em;
+}
+.questions dd {
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+@media (max-width: 860px) {
+  .offers,
+  .tools,
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

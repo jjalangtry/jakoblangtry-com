@@ -307,7 +307,8 @@ export function Hire({
         </h1>
         <div className="how" inert={!!pick}>
           <p className="lead">
-            I’m Jakob Langtry, and Lab86 is my software company.{" "}
+            I’m Jakob Langtry, and Lab86 is my software company in Rochester,
+            NY.{" "}
             <span>
               I’m rewriting StatPearls with a team of four and leading
               engineering at CardHunt.

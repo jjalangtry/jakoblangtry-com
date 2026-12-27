@@ -1,0 +1,142 @@
+---
+import "@/styles/lab86.css";
+import "@/styles/lab86-services.css";
+import { buttonVariants } from "@/components/ui/button";
+import { Mark } from "@/components/lab86/Mark.tsx";
+import { night, vars } from "@/components/lab86/night";
+import displayFont from "@/assets/lab86/fonts/cooper-medium.woff2?url";
+import { cn } from "@/lib/utils";
+import {
+  MAIL,
+  PLACE,
+  QUESTIONS,
+  RESUME,
+  SERVICES,
+  TOOLS,
+  servicesData,
+} from "@/lib/lab86-facts";
+
+// lab86.io/services: the offer in plain text, for people who came from a search and for whatever
+// reads the page to them.
+export const prerender = true;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const title = "Software consulting in Rochester, NY | Lab86";
+const about =
+  "Jakob Langtry builds web apps, phone apps and AI assistants, replaces old systems, and works on Stripe checkout and subscriptions. Based in Rochester, NY.";
+const TOP = { bg: "#cbe2b8", ink: "#163a19", soft: "#285f24" };
+const ASK = { bg: "#17331b", ink: "#eaf6dd", soft: "#a4d68e" };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>{title}</title>
+    <meta name="description" content={about} />
+    <link rel="canonical" href="https://lab86.io/services" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lab86" />
+    <meta property="og:url" content="https://lab86.io/services" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={about} />
+    <meta
+      property="og:image"
+      content="https://lab86.io/lab86/logo/og.png?v=2"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content={TOP.bg}
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content={night(TOP).bg}
+    />
+    <link
+      rel="icon"
+      href={`${base}/lab86/logo/icon.svg?v=5`}
+      type="image/svg+xml"
+    />
+    <link rel="apple-touch-icon" href={`${base}/lab86/logo/icon-180.png?v=5`} />
+    <link
+      rel="preload"
+      href={displayFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline type="application/ld+json" set:html={servicesData()} />
+  </head>
+  <body class="services">
+    <header class="bar">
+      <a class="home" href="/" aria-label="Lab86, home">
+        <Mark />
+      </a>
+      <nav aria-label="Main">
+        <a href="/#work">Work</a>
+        <a href="/#jakob">About</a>
+        <a href={RESUME}>Résumé</a>
+      </nav>
+    </header>
+    <main>
+      <section class="part first" style={vars(TOP)}>
+        <h1>Software consulting in {PLACE}</h1>
+        <p class="lead">
+          I’m Jakob Langtry, and Lab86 is my software company. I’m rewriting
+          StatPearls with a team of four and leading engineering at CardHunt.
+        </p>
+        <p class="acts">
+          <a class={cn(buttonVariants(), "go")} href="/#hire">Write to me</a>
+          <span>or email <a href={`mailto:${MAIL}`}>{MAIL}</a></span>
+        </p>
+        <ul class="offers">
+          {
+            SERVICES.map((s) => (
+              <li id={s.id}>
+                <h2>{s.name}</h2>
+                <p class="what">{s.what}</p>
+                <p>
+                  {s.proof} <a href={s.see[1]}>{s.see[0]}</a>
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+        <h2 id="tools">What I work with</h2>
+        <dl class="tools">
+          {
+            TOOLS.map(([kind, names]) => (
+              <div>
+                <dt>{kind}</dt>
+                <dd>{names}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+      <section class="part" style={vars(ASK)} aria-labelledby="questions">
+        <h2 id="questions">Questions</h2>
+        <dl class="questions">
+          {
+            QUESTIONS.map(([q, a]) => (
+              <div>
+                <dt>{q}</dt>
+                <dd>{a}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="acts">
+          <a class={cn(buttonVariants(), "go")} href="/#hire">Write to me</a>
+          <span>or email <a href={`mailto:${MAIL}`}>{MAIL}</a></span>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

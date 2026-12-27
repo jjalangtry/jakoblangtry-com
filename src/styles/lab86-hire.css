@@ -534,6 +534,13 @@ html:not(.paged, .fitting) .hold {
     display: none;
   }
 }
+/* Laptops: a name and what it was, each on its one line, or the strip grows out of its frame. */
+@media (min-width: 1161px) and (max-width: 1420px) {
+  .seen li a {
+    padding-inline: 8px;
+    font-size: 0.9em;
+  }
+}
 @media (min-width: 861px) and (max-height: 760px) {
   .how .lead {
     font-size: 1.1em;

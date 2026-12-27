@@ -5,9 +5,13 @@ import "@/styles/lab86-hire.css";
 import "@/styles/lab86-plays.css";
 import Home from "@/components/lab86/Home.tsx";
 import { night } from "@/components/lab86/night";
+import { homeData } from "@/lib/lab86-facts";
 import displayFont from "@/assets/lab86/fonts/cooper-medium.woff2?url";
 
 export const prerender = true;
+const title = "Lab86: software development by Jakob Langtry, Rochester NY";
+const about =
+  "Jakob Langtry’s software company in Rochester, NY. Web apps, phone apps, AI assistants, rewrites of old systems and online checkout. Work for StatPearls and CardHunt.";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
@@ -19,19 +23,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>Lab86, the software company of Jakob Langtry</title>
-    <meta
-      name="description"
-      content="Lab86 is Jakob Langtry's software company. It makes Lab86 Music and Albatross, and does engineering work for StatPearls and CardHunt."
-    />
+    <title>{title}</title>
+    <meta name="description" content={about} />
     <link rel="canonical" href="https://lab86.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://lab86.io/" />
-    <meta property="og:title" content="Lab86" />
-    <meta
-      property="og:description"
-      content="The software company of Jakob Langtry. Lab86 Music, Albatross, and engineering work for StatPearls and CardHunt."
-    />
+    <meta property="og:site_name" content="Lab86" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={about} />
     <meta
       property="og:image"
       content="https://lab86.io/lab86/logo/og.png?v=2"
@@ -60,6 +59,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       type="font/woff2"
       crossorigin
     />
+    <script is:inline type="application/ld+json" set:html={homeData()} />
     <noscript>
       <style>
         [data-real] > span {

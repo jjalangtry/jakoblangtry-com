@@ -34,3 +34,5 @@ See `package.json` scripts. Quick reference:
 - No backend, database, or Docker required. Everything is client-side.
 - `pnpm approve-builds` is interactive and must NOT be run in non-interactive environments. Build scripts for `esbuild` and `sharp` are skipped by default but the project builds and runs successfully without them.
 - `src/pages/lab86.astro` is the home page of lab86.io. That domain reaches this app through a small mirror on another server, which asks for `/lab86` when someone opens `/`. jakoblangtry.com and jjalangtry.com open on the terminal in `src/pages/index.astro`.
+- What search engines and AI assistants read about Lab86 (`/services`, `/llms.txt`, `/robots.txt`, `/sitemap.xml` and the JSON-LD on the home page) is written from `src/lib/lab86-facts.ts`. Change it when the home page or the résumé changes.
+- `public/444e3bed37f893581d5734e8d0e9ed8e.txt` is the IndexNow key, which lets us tell Bing about new pages on lab86.io. It is public by design.

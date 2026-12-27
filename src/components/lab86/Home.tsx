@@ -559,6 +559,9 @@ export default function Home() {
                   </Button>
                 </li>
                 <li>
+                  <a href="/services">Services</a>
+                </li>
+                <li>
                   <a href={RESUME}>Résumé</a>
                 </li>
                 <li>
