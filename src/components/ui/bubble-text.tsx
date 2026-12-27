@@ -65,7 +65,7 @@ export function BubbleText({
           ...s,
           pull,
           flat: outline
-            ? rgb(outline)
+            ? rgb(outline, s.text)
             : (s.color.map((c) => c * 0.32) as typeof s.color),
         },
       );

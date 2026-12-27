@@ -2,6 +2,7 @@ import type { ComponentProps, ComponentType, CSSProperties } from "react";
 import { BubbleText } from "@/components/ui/bubble-text";
 import { InkText } from "@/components/ui/ink-text";
 import { PixelText } from "@/components/ui/pixel-text";
+import { dim } from "./night";
 
 interface Kind {
   name: string;
@@ -67,7 +68,12 @@ export const KINDS: Kind[] = [
 export const Split = ({ show }: { show: boolean }) => (
   <ul className="panes" data-fade>
     {KINDS.map(({ name, to, what, bg, ink, Lettering, work }, i) => (
-      <li key={name} style={{ "--pane": bg, "--on": ink } as CSSProperties}>
+      <li
+        key={name}
+        style={
+          { "--day": bg, "--day-on": ink, "--night": dim(bg) } as CSSProperties
+        }
+      >
         <h3>
           <a href={`#${to}`} aria-label={`${name}: ${what}`}>
             <Lettering show={show} delay={0.1 + i * 0.12}>

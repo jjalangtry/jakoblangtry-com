@@ -3,6 +3,7 @@ import "@/styles/lab86.css";
 import "@/styles/lab86-resume.css";
 import Resume from "@/components/lab86/Resume.tsx";
 import { resume } from "@/lib/resume-tex";
+import { night } from "@/components/lab86/night";
 import displayFont from "@/assets/lab86/fonts/cooper-medium.woff2?url";
 
 // Served as resume.lab86.io. The mirror in front of lab86.io asks for this page on that name.
@@ -21,7 +22,7 @@ const about =
 ---
 
 <!doctype html>
-<html lang="en" style="--bg: #17331b; --ink: #eaf6dd">
+<html lang="en" class="resume">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -40,7 +41,16 @@ const about =
       content="https://lab86.io/lab86/logo/og.png?v=2"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#17331b" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#17331b"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content={night({ bg: "#17331b", ink: "#eaf6dd", soft: "#a4d68e" }).bg}
+    />
     <link
       rel="icon"
       href={`${base}/lab86/logo/icon.svg?v=5`}

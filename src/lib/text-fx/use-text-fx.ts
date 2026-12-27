@@ -297,7 +297,7 @@ export function useTextFx<T extends HTMLElement>(
           dpr,
           size,
           color: rgb(cs.color),
-          ground: rgb(opts.current.ground ?? "#ffffff"),
+          ground: rgb(opts.current.ground ?? "#ffffff", t),
         });
       }
       if (dead || me !== seq) return next?.dispose?.();
@@ -363,6 +363,9 @@ export function useTextFx<T extends HTMLElement>(
       io.observe(r);
     }
     calm.addEventListener("change", build);
+    // The other theme has other colours.
+    const dark = matchMedia("(prefers-color-scheme: dark)");
+    dark.addEventListener("change", build);
 
     return () => {
       dead = true;
@@ -373,6 +376,7 @@ export function useTextFx<T extends HTMLElement>(
       removeEventListener("resize", check);
       io?.disconnect();
       calm.removeEventListener("change", build);
+      dark.removeEventListener("change", build);
       unwatch();
       r.removeEventListener("pointerdown", down);
       r.removeEventListener("mousedown", press);

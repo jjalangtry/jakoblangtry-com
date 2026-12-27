@@ -138,8 +138,10 @@ export function silhouette(
   };
 }
 
-/** Any CSS colour as 0..1 rgb. */
-export function rgb(color: string): [number, number, number] {
+/** Any CSS colour as 0..1 rgb. `var(--name)` is what that is on `el`. */
+export function rgb(color: string, el?: Element): [number, number, number] {
+  const name = color.match(/^var\((--[\w-]+)\)$/)?.[1];
+  if (name && el) color = getComputedStyle(el).getPropertyValue(name).trim();
   const g = probe();
   g.fillStyle = color;
   g.fillRect(0, 0, 1, 1);

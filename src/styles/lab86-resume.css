@@ -1,4 +1,8 @@
 /* resume.lab86.io: one tall page, a band of colour for each place. */
+.resume {
+  --bg: #17331b;
+  --ink: #eaf6dd;
+}
 .cv {
   color: var(--ink);
 }
@@ -144,6 +148,11 @@
 
 /* On paper: black on white, without the lettering effects. The PDF is still the better print. */
 @media print {
+  html.resume {
+    --bg: #fff;
+    --ink: #000;
+    --soft: #444;
+  }
   .strip {
     --ink: #000;
     --soft: #444;

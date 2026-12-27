@@ -26,7 +26,6 @@
 /* ---------- What goes in the letter ---------- */
 
 .draft {
-  --pen: #1746a8;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -34,7 +33,7 @@
   min-height: 4.6em;
   padding: 0.7em 0.8em 0.7em 1.2em;
   border-radius: 6px;
-  background: #fffdf6;
+  background: var(--card);
   color: var(--pen);
   box-shadow: 0 14px 28px -16px rgb(0 0 0 / 0.55);
 }
@@ -45,11 +44,11 @@
 .draft[data-blank] p {
   font: inherit;
   line-height: 1.3;
-  color: #57503f;
+  color: var(--faint);
 }
 .draft .go {
-  --ink: #17140f;
-  --bg: #fffdf6;
+  --ink: var(--print);
+  --bg: var(--card);
   flex: none;
 }
 
@@ -60,7 +59,7 @@
   width: 100%;
   height: min(46svh, 440px);
   border-radius: 6px;
-  background: #fffdf6;
+  background: var(--card);
   box-shadow: 0 24px 44px -24px rgb(20 8 60 / 0.6);
 }
 .sheet {
@@ -72,7 +71,7 @@
 }
 .sheet path {
   fill: none;
-  stroke: #17205c;
+  stroke: var(--nib, #17205c);
   stroke-width: 3.3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -84,7 +83,7 @@
   stroke-width: 4.6;
 }
 .sheet .wash {
-  fill: var(--wash);
+  fill: color-mix(in srgb, var(--wash) var(--thin, 100%), var(--card));
   stroke: none;
 }
 .bit path {
@@ -101,7 +100,7 @@
 }
 /* The phone stands in front of the window. */
 .bit:last-child .wash:first-child {
-  fill: #fffdf6;
+  fill: var(--card);
 }
 
 /* ---------- The king: two houses on a street ---------- */
@@ -150,7 +149,7 @@
   right: 0;
   background:
     linear-gradient(#f0371f 0 0) 0 0 / 100% 3cqh no-repeat,
-    #fffdf6;
+    var(--card);
 }
 /* the rooms with nobody in them */
 .house i {
@@ -277,7 +276,7 @@
   width: 5.6em;
   padding: 0.1em 0.4em 0.14em;
   border-radius: 6px;
-  background: #fff3c9;
+  background: var(--blank, #fff3c9);
   box-shadow: inset 0 0 0 2px var(--ink);
   font: 700 1em / 1.3 var(--text);
   text-align: right;
@@ -308,7 +307,7 @@
 }
 .often button[aria-pressed="true"] {
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
 }
 .stake .slip .sum {
   align-items: end;
@@ -333,8 +332,8 @@
   height: min(38svh, 21vw, 350px);
   padding: 1.1em 1em;
   border-radius: 14px;
-  background: #fffdf6;
-  color: #17140f;
+  background: var(--card);
+  color: var(--print);
   box-shadow: 0 18px 30px -16px rgb(0 0 0 / 0.6);
   rotate: calc((var(--i) - 1) * 2deg);
   text-decoration: none;
@@ -343,7 +342,7 @@
 .seat li strong {
   font: 700 min(3.5em, 3.9vw) / 0.94 var(--display);
   letter-spacing: -0.02em;
-  color: #14613b;
+  color: var(--club, #14613b);
 }
 .seat li span {
   font-size: 1.24em;
@@ -372,20 +371,20 @@
   filter: drop-shadow(0 20px 24px rgb(0 0 0 / 0.5));
 }
 .ten rect {
-  fill: #fffdf6;
+  fill: var(--card);
 }
 .ten path {
-  fill: #fffdf6;
+  fill: var(--card);
   stroke: #c9c3b2;
   stroke-width: 5;
 }
 .ten path[data-in] {
-  fill: #17140f;
-  stroke: #17140f;
+  fill: var(--print);
+  stroke: var(--print);
 }
 .ten text {
   font: 700 15px var(--display);
-  fill: #17140f;
+  fill: var(--print);
 }
 /* on a phone, in place of the card */
 .ten .row {
@@ -635,5 +634,21 @@
 @media (min-width: 1201px) and (max-height: 760px) {
   .sketch svg {
     height: min(41svh, 100svh - 372px);
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  .sketch svg {
+    --nib: #dfe5ff;
+    --thin: 48%;
+  }
+  .stake {
+    --blank: #453a17;
+  }
+  .seat {
+    --club: #9ddc8f;
+  }
+  .was {
+    filter: brightness(0.62);
   }
 }

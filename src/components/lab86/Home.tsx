@@ -15,12 +15,12 @@ import { cn } from "@/lib/utils";
 import albatross from "@/assets/lab86/albatross.webp";
 import jakob from "@/assets/lab86/jakob.webp";
 import music from "@/assets/lab86/music.webp";
-import statpearlsLogo from "@/assets/lab86/statpearls.svg?raw";
 import statpearlsNew from "@/assets/lab86/statpearls-new.webp";
 import statpearlsOld from "@/assets/lab86/statpearls-old.webp";
 import { Name } from "./Name";
+import { vars } from "./night";
 import { Mark } from "./Mark";
-import { Bird, Cards, Note, Pack, Transceiver } from "./Objects";
+import { Bird, Cards, Crown, Note, Pack, Transceiver } from "./Objects";
 import { KINDS, Split } from "./Split";
 import { DETAILS, type Detail } from "./details";
 import { cardFor, Hire } from "./Hire";
@@ -111,15 +111,6 @@ const ROLES: (Role | null)[] = [
   null,
 ];
 
-const vars = ({ bg, ink, soft, role, name }: PageColors) =>
-  ({
-    "--bg": bg,
-    "--ink": ink,
-    "--soft": soft,
-    "--role": role ?? soft,
-    "--name": name ?? ink,
-  }) as CSSProperties;
-
 export default function Home() {
   const main = useRef<HTMLElement>(null);
   const ground = useRef<HTMLCanvasElement>(null);
@@ -166,7 +157,7 @@ export default function Home() {
         id={id}
         role={ROLES[i]!}
         name={name}
-        outline={COLORS[i].line}
+        outline={COLORS[i].line && "var(--edge)"}
         show={shown(i)}
         roleShow={role(i)}
       />
@@ -284,16 +275,19 @@ export default function Home() {
 
         <Project
           {...project(2, "statpearls", "StatPearls")}
+          charm={
+            <BubbleSvg
+              movable
+              label="The StatPearls crown"
+              show={shown(2)}
+              delay={0.35}
+              ground="var(--bg)"
+            >
+              <Crown />
+            </BubbleSvg>
+          }
           stage={
             <div className="rebuild">
-              <BubbleSvg
-                movable
-                markup={statpearlsLogo}
-                label="StatPearls logo"
-                show={shown(2)}
-                delay={0.2}
-                ground={COLORS[2].bg}
-              />
               <div className="proof" data-fade>
                 <Compare
                   show={shown(2)}
@@ -357,7 +351,7 @@ export default function Home() {
               className="object"
               show={shown(3)}
               delay={0.1}
-              ground={COLORS[3].bg}
+              ground="var(--bg)"
             >
               <Cards />
             </BubbleSvg>
@@ -390,12 +384,7 @@ export default function Home() {
         <Project
           {...project(4, "music", "Music")}
           charm={
-            <BubbleSvg
-              movable
-              show={shown(4)}
-              delay={0.35}
-              ground={COLORS[4].bg}
-            >
+            <BubbleSvg movable show={shown(4)} delay={0.35} ground="var(--bg)">
               <Note />
             </BubbleSvg>
           }
@@ -430,12 +419,7 @@ export default function Home() {
         <Project
           {...project(5, "albatross", "Albatross")}
           charm={
-            <BubbleSvg
-              movable
-              show={shown(5)}
-              delay={0.35}
-              ground={COLORS[5].bg}
-            >
+            <BubbleSvg movable show={shown(5)} delay={0.35} ground="var(--bg)">
               <Bird />
             </BubbleSvg>
           }
@@ -474,7 +458,7 @@ export default function Home() {
               className="object"
               show={shown(6)}
               delay={0.1}
-              ground={COLORS[6].bg}
+              ground="var(--bg)"
             >
               <Pack />
             </BubbleSvg>
@@ -505,7 +489,7 @@ export default function Home() {
               className="object"
               show={shown(7)}
               delay={0.1}
-              ground={COLORS[7].bg}
+              ground="var(--bg)"
             >
               <Transceiver />
             </BubbleSvg>

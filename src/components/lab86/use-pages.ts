@@ -5,6 +5,7 @@ import {
   useState,
   type RefObject,
 } from "react";
+import { night, vars } from "./night";
 
 export interface PageColors {
   bg: string;
@@ -92,6 +93,7 @@ export function usePages(
     const g = canvas.getContext("2d", { alpha: false })!;
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const coarse = matchMedia("(pointer: coarse)");
+    const dark = matchMedia("(prefers-color-scheme: dark)");
     const pages = [
       ...main.current!.querySelectorAll<HTMLElement>("[data-page]"),
     ].map((el) => ({
@@ -134,7 +136,8 @@ export function usePages(
     const changed = new Map<HTMLElement, PageColors>();
     const colorsOf = (i: number) => {
       const { side, panels } = pages[i];
-      return changed.get(panels[side]) ?? colors[i][side] ?? colors[i][0];
+      const day = changed.get(panels[side]) ?? colors[i][side] ?? colors[i][0];
+      return dark.matches ? night(day) : day;
     };
     const publish = (next: Partial<PagesState>) =>
       setState((s) =>
@@ -318,9 +321,9 @@ export function usePages(
         tone = next;
         root.style.setProperty("--bg", next.bg);
         root.style.setProperty("--ink", next.ink);
-        document.querySelector<HTMLMetaElement>(
-          'meta[name="theme-color"]',
-        )!.content = next.bg;
+        document
+          .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+          .forEach((m) => (m.content = next.bg));
       }
       if (i === current) return;
       current = i;
@@ -563,8 +566,8 @@ export function usePages(
       if (!panel) return;
       const next = (e as CustomEvent<PageColors>).detail;
       changed.set(panel, next);
-      for (const k of ["bg", "ink", "soft"] as const)
-        panel.style.setProperty(`--${k}`, next[k]);
+      for (const [k, v] of Object.entries(vars(next)))
+        panel.style.setProperty(k, v);
       wake();
     };
 
@@ -750,6 +753,7 @@ export function usePages(
       [el, "tone", repaint],
       [calm, "change", relayout],
       [coarse, "change", relayout],
+      [dark, "change", relayout],
     ] as [EventTarget, string, EventListener][];
     for (const [who, what, f] of on)
       who.addEventListener(what, f, { passive: what !== "keydown" });

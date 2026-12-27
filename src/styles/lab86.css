@@ -36,6 +36,13 @@
   --bg: #cbe2b8;
   --ink: #163a19;
   --soft: #2f7a2c;
+  /* what lies on the pages: white paper, card, and what is printed or written on them */
+  --paper: #fff;
+  --card: #fffdf6;
+  --print: #17140f;
+  --pen: #1746a8;
+  --faint: #57503f;
+  color-scheme: light dark;
   --bar: 68px;
   --foot: 60px;
   --side: clamp(20px, 4.4vw, 72px);
@@ -53,9 +60,54 @@
   --w-jakob-langtry: 5.98;
   --w-langtry: 3.27;
   --w-music: 9.4; /* "Lab86 Albatross" and the object after it */
-  --w-consulting: 9.3;
+  --w-consulting: 10.2; /* "Consulting StatPearls" and the crown after it */
   --w-wethehobby: 6.05;
   --w-precision: 7.55;
+}
+
+/* Every page brings its colours for the day and for the night. */
+[style*="--day-bg"] {
+  --bg: var(--day-bg);
+  --ink: var(--day-ink);
+  --soft: var(--day-soft);
+  --role: var(--day-role);
+  --name: var(--day-name);
+  --edge: var(--day-line);
+}
+.panes > li {
+  --pane: var(--day);
+  --on: var(--day-on);
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --bg: #162612;
+    --ink: #e8f1e2;
+    --soft: #95d589;
+    --paper: #27231d;
+    --card: #211d18;
+    --print: #f4ead7;
+    --pen: #a9c0ff;
+    --faint: #b9ae9a;
+  }
+  [style*="--day-bg"] {
+    --bg: var(--night-bg);
+    --ink: var(--night-ink);
+    --soft: var(--night-soft);
+    --role: var(--night-role);
+    --name: var(--night-name);
+    --edge: var(--night-line);
+    /* Paper takes a little of the page it lies on. */
+    --card: color-mix(in oklab, var(--bg) 90%, var(--ink));
+    --paper: color-mix(in oklab, var(--bg) 87%, var(--ink));
+  }
+  .panes > li {
+    --pane: var(--night);
+    --on: #fdf6e6;
+  }
+  /* Pictures of white screens, a little less white. */
+  :is(.shot, .phones, .both, .stage, .proof) img {
+    filter: brightness(0.88);
+  }
 }
 
 @layer base {
@@ -507,12 +559,9 @@ button.back:hover {
 .rebuild {
   align-self: start;
   width: 100%;
-  max-width: calc((var(--room) - 17svh) * 1.6);
+  max-width: calc((var(--room) - 4svh) * 1.6);
   display: grid;
   gap: clamp(12px, 2.8svh, 30px);
-}
-.rebuild > [data-slot="bubble-svg"] {
-  width: min(100%, 56svh);
 }
 .rebuild [data-slot="compare"] {
   border-radius: 14px;
@@ -796,6 +845,14 @@ html:not(.paged, .fitting) .panel {
     width: 1.35em;
     margin: 0;
   }
+  /* The crown is StatPearls' own, so it follows the name, which is 4.06em long. */
+  #statpearls .charm {
+    top: auto;
+    right: auto;
+    bottom: 0.36em;
+    left: 4.13em;
+    width: 0.67em;
+  }
   .cover {
     grid-template:
       "band" auto
@@ -840,9 +897,6 @@ html:not(.paged, .fitting) .panel {
     gap: 12px;
     max-width: none;
     justify-items: center;
-  }
-  .rebuild > [data-slot="bubble-svg"] {
-    width: min(76%, 34svh);
   }
   .proof {
     width: min(100%, 21svh * 1.6);

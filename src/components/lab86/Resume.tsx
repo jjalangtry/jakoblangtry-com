@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { InkText } from "@/components/ui/ink-text";
 import { PixelText } from "@/components/ui/pixel-text";
 import { Name } from "./Name";
+import { vars } from "./night";
 import type { Entry, ResumeData, Rich } from "@/lib/resume-tex";
 import { Mark } from "./Mark";
 
@@ -88,9 +89,6 @@ function tally(point: Rich): [numbers: [string, string][], rest: Rich] {
   ];
 }
 
-const vars = (bg: string, ink: string, soft: string) =>
-  ({ "--bg": bg, "--ink": ink, "--soft": soft }) as CSSProperties;
-
 export default function Resume({ data }: { data: ResumeData }) {
   const jobs = data.experience.filter((e) => e.points.length);
   const before = data.experience.filter((e) => !e.points.length);
@@ -98,21 +96,27 @@ export default function Resume({ data }: { data: ResumeData }) {
   // The page behind everything, and the browser's own bars, take the colour of the band at the top.
   useEffect(() => {
     const bands = [...document.querySelectorAll<HTMLElement>("[data-band]")];
-    const theme = document.querySelector<HTMLMetaElement>(
+    const themes = document.querySelectorAll<HTMLMetaElement>(
       'meta[name="theme-color"]',
-    )!;
+    );
+    const dark = matchMedia("(prefers-color-scheme: dark)");
     let was = "";
     const paint = () => {
       const top =
         bands.findLast((b) => b.getBoundingClientRect().top <= 8) ?? bands[0];
-      const bg = top.style.getPropertyValue("--bg");
+      const bg = getComputedStyle(top).getPropertyValue("--bg").trim();
       if (bg === was) return;
-      was = theme.content = bg;
+      was = bg;
+      themes.forEach((m) => (m.content = bg));
       document.documentElement.style.setProperty("--bg", bg);
     };
     paint();
     addEventListener("scroll", paint, { passive: true });
-    return () => removeEventListener("scroll", paint);
+    dark.addEventListener("change", paint);
+    return () => {
+      removeEventListener("scroll", paint);
+      dark.removeEventListener("change", paint);
+    };
   }, []);
 
   return (
@@ -245,7 +249,7 @@ function Band({
     <section
       data-band
       className={`strip ${className}`}
-      style={vars(bg, ink, soft)}
+      style={vars({ bg, ink, soft })}
     >
       {children}
     </section>

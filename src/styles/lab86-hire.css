@@ -11,9 +11,6 @@ html:not(.paged, .fitting) .hold {
   padding-block: calc(var(--bar) + 6px) calc(var(--foot) + 12px);
 }
 .felt {
-  --card: #fffdf6;
-  --print: #17140f;
-  --pen: #1746a8;
   --spring: cubic-bezier(0.3, 1.25, 0.5, 1);
   /* the work under the hand, and what goes between the two */
   --strip: clamp(54px, 11cqh, 92px);
@@ -92,9 +89,12 @@ html:not(.paged, .fitting) .hold {
   gap: 5px;
   padding: 5px;
   border-radius: 14px;
-  background: var(--ink);
+  background: var(--lead, var(--ink));
 }
+/* Glass keeps its colours at night; it is lit from behind. */
 .seen li {
+  --bg: var(--day-bg);
+  --ink: var(--day-ink);
   display: grid;
   background: var(--bg);
   color: var(--ink);
@@ -775,4 +775,17 @@ html:not(.paged, .fitting) .hold {
 }
 .bar nav .go[aria-current] {
   display: none;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  .felt {
+    --lead: #0b1509;
+    --card: #211d18;
+  }
+  .front,
+  .paper {
+    box-shadow:
+      0 0 0 1px rgb(255 240 210 / 0.16),
+      0 18px 34px -14px rgb(0 0 0 / 0.8);
+  }
 }

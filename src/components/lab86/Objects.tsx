@@ -26,6 +26,38 @@ const n = (v: number) => +v.toFixed(2);
 const poly = (pts: number[][]) =>
   `M${pts.map((p) => p.map(n).join(" ")).join("L")}Z`;
 
+/** StatPearls' own crown, out of its logo. */
+export const Crown = () => (
+  <svg
+    viewBox="0 3 67.3 41.8"
+    fill="none"
+    style={{ isolation: "isolate" }}
+    aria-hidden
+  >
+    <defs>
+      <radialGradient
+        id="crown"
+        cx="33.6"
+        cy="23.9"
+        r="25.9"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop stopColor="#d7e9e2" />
+        <stop offset="0.33" stopColor="#b5dfd6" />
+        <stop offset="0.6" stopColor="#8dd4c7" />
+        <stop offset="1" stopColor="#42bfac" />
+      </radialGradient>
+    </defs>
+    {[
+      ["M66.92 8.89 12.99 44.55H54.29Z", "#efd800"],
+      ["M12.99 44.55.36 8.89 54.29 44.55Z", "#02bbe7"],
+      ["M33.56 3.21 12.99 44.55H54.29Z", "url(#crown)"],
+    ].map(([d, fill]) => (
+      <path key={fill} d={d} fill={fill} style={{ mixBlendMode: "multiply" }} />
+    ))}
+  </svg>
+);
+
 export const Note = () => (
   <Sheet>
     <P d="M31 30L85 16V64H78V38L38 48V76H31Z" fill="#c6ea4b" round={3.5} />

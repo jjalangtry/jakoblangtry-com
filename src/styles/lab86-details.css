@@ -144,9 +144,9 @@ figcaption {
 }
 /* Anything printed on white paper. */
 .slip {
-  --bg: #fff;
-  --line: color-mix(in srgb, var(--ink) 24%, #fff);
-  background: #fff;
+  --bg: var(--paper);
+  --line: color-mix(in srgb, var(--ink) 24%, var(--paper));
+  background: var(--paper);
   color: var(--ink);
 }
 
@@ -375,9 +375,9 @@ figcaption {
   border: 0.09em solid;
   border-radius: 0.16em;
   font: 700 5.6em / 1 var(--display);
-  color: #c8301c;
+  color: var(--stamp, #c8301c);
   rotate: -13deg;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--press, multiply);
   cursor: pointer;
 }
 .till .why {
@@ -501,14 +501,14 @@ figcaption {
   gap: 0.8em;
   padding: 0.62em 0.8em;
   border-radius: 14px;
-  background: #fff;
+  background: var(--paper);
   font-size: 1.12em;
   text-align: left;
   cursor: pointer;
   transition: background 0.15s;
 }
 .question li button:enabled:hover {
-  background: color-mix(in srgb, var(--soft) 12%, #fff);
+  background: color-mix(in srgb, var(--soft) 12%, var(--paper));
 }
 .question li i {
   flex: none;
@@ -518,7 +518,7 @@ figcaption {
   height: 1.8em;
   border-radius: 50%;
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
   font-style: normal;
   font-weight: 700;
 }
@@ -962,7 +962,7 @@ figcaption {
   border: 0;
   border-radius: 4px 22px 22px 22px;
   background: var(--ink);
-  color: #ffe3ee;
+  color: var(--typed, #ffe3ee);
   font:
     0.95em / 1.6 ui-monospace,
     Menlo,
@@ -972,7 +972,7 @@ figcaption {
 .read {
   padding: 18px 22px;
   border-radius: 22px 4px 22px 22px;
-  background: #fff;
+  background: var(--paper);
   overflow: hidden;
 }
 .read > * + * {
@@ -1094,10 +1094,11 @@ figcaption {
 }
 .banks .a {
   background: var(--soft);
-  color: #fff;
+  color: var(--bg);
 }
 .banks .b {
   background: #ffd75e;
+  color: #3a1704;
 }
 .banks .bad {
   grid-column: span 2;
@@ -1515,5 +1516,27 @@ html:not(.paged) .detail {
 @media (max-width: 860px) and (max-height: 780px) {
   .phones figcaption {
     display: none;
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  .till {
+    --stamp: #ff8f7d;
+    --press: normal;
+  }
+  .banks .bad {
+    background: var(--paper);
+    color: #ff9d8f;
+  }
+  /* Some phones only read a code that is dark on light. */
+  .scan svg {
+    padding: 5%;
+    border-radius: 16px;
+    background: var(--ink);
+    color: var(--bg);
+  }
+  /* The editor stays the dark one of the two. */
+  .markdown textarea {
+    background: #14060d;
   }
 }

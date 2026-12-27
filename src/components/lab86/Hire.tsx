@@ -107,7 +107,7 @@ const OFFERS: Offer[] = [
           height="48"
           rx="6"
           fill="none"
-          stroke="#fffdf6"
+          stroke="var(--card)"
           strokeWidth="3"
         />
         <rect x="52" y="33" width="50" height="9" rx="4.5" fill="#ffffff" />
@@ -142,7 +142,7 @@ const OFFERS: Offer[] = [
           cy="52"
           r="17"
           fill="#14613b"
-          stroke="#fffdf6"
+          stroke="var(--card)"
           strokeWidth="3"
         />
         <path
@@ -181,7 +181,7 @@ const OFFERS: Offer[] = [
             key={i}
             transform={`translate(${x - 10} ${y - 10}) scale(.2)`}
             d={CLUB}
-            fill={i === 9 ? "#1f9d4d" : "#17140f"}
+            fill={i === 9 ? "#1f9d4d" : "var(--print)"}
           />
         ))}
       </Art>
