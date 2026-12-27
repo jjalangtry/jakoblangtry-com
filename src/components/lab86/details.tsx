@@ -11,15 +11,12 @@ import spAssignments from "@/assets/lab86/sp-app-assignments.webp";
 import spQuiz from "@/assets/lab86/sp-app-quiz.webp";
 import spToday from "@/assets/lab86/sp-app-today.webp";
 import spPubmed from "@/assets/lab86/sp-pubmed.webp";
-import spWelcome from "@/assets/lab86/sp-welcome.webp";
 import {
   Banks,
   Breakout,
   Contents,
-  Grader,
   Markdown,
   Modules,
-  Nightly,
   Phones,
   Question,
   Recovery,
@@ -27,20 +24,9 @@ import {
   Services,
   Shot,
   Steps,
-  Times,
 } from "./Figures";
-import { Blocks, Race } from "./Impact";
-import {
-  Bill,
-  Chat,
-  Coupon,
-  Desk,
-  Forecast,
-  Seats,
-  Switches,
-  Till,
-  Tries,
-} from "./Money";
+import { Blocks } from "./Impact";
+import { Till, Tries } from "./Money";
 import { Owed, Painting, Records, Scan, Wall, Wheel } from "./More";
 import type { PageColors } from "./use-pages";
 
@@ -393,34 +379,14 @@ export const DETAILS: Record<string, Detail[]> = {
             runs on. Each square is 1,000 lines of the new code, and the filled
             ones are mine: 230 of 502, the most on the team.
           </p>
-          <p>
-            It’s everything from the store, the courses and the phone app to the
-            tools staff use to write articles, answer readers and publish to
-            PubMed.
-          </p>
-        </>
-      ),
-      figure: <Blocks />,
-    },
-    {
-      id: "statpearls-numbers",
-      title: ["One of four,", "almost half"],
-      tone: TONE.night,
-      look: "floor",
-      text: (
-        <>
-          <p>
+          <p id="statpearls-numbers">
             The rewrite was 18 days old when I joined it on October 5. Since
             then I’ve made more commits than the other three engineers put
             together.
           </p>
-          <p>
-            Of the four of us, I have the most commits, the most merged pull
-            requests and the most lines still in the code.
-          </p>
         </>
       ),
-      figure: <Race />,
+      figure: <Blocks />,
     },
     {
       id: "statpearls-new",
@@ -429,8 +395,8 @@ export const DETAILS: Record<string, Detail[]> = {
       look: "floor",
       text: (
         <p>
-          These are my biggest parts, starting with the ones that bring in
-          money. The number is how much of that part’s code I wrote.
+          My biggest parts, and how much of the code in each one is mine. Pick
+          one to read what it does. The underlined ones have a page.
         </p>
       ),
       figure: (
@@ -439,32 +405,115 @@ export const DETAILS: Record<string, Detail[]> = {
             {
               name: "Selling",
               items: [
-                ["statpearls-checkout", "Checkout", 93],
-                ["statpearls-renewals", "Renewals", 99],
-                ["statpearls-forecast", "The forecast", 95],
-                ["statpearls-codes", "Discount codes", 94],
-                ["statpearls-seats", "Seats for schools"],
-                ["statpearls-desk", "The front desk", 97],
+                {
+                  id: "statpearls-checkout",
+                  name: "Checkout",
+                  share: 93,
+                  page: true,
+                  did: "One page that takes cards, Apple Pay and Google Pay, then turns into the receipt.",
+                },
+                {
+                  id: "statpearls-renewals",
+                  name: "Renewals",
+                  share: 99,
+                  page: true,
+                  did: "A failed payment gets three more tries over a week, and the reader keeps their access.",
+                },
+                {
+                  id: "statpearls-forecast",
+                  name: "The forecast",
+                  share: 95,
+                  did: "Staff see twelve months of renewals ahead, with what’s at risk and why.",
+                },
+                {
+                  id: "statpearls-codes",
+                  name: "Discount codes",
+                  share: 94,
+                  did: "Sales makes its own codes and sets their limits, without asking an engineer.",
+                },
+                {
+                  id: "statpearls-seats",
+                  name: "Seats for schools",
+                  did: "An invitation holds its seat until it’s accepted, canceled or runs out.",
+                },
+                {
+                  id: "statpearls-desk",
+                  name: "The front desk",
+                  share: 97,
+                  did: "Sales inquiries, messages and problem reports in one inbox, each with a name on it.",
+                },
               ],
             },
             {
               name: "Reading and learning",
               items: [
-                ["statpearls-question", "Question of the Day", 99],
-                ["statpearls-welcome", "A guided welcome", 99],
-                ["statpearls-app", "A phone app", 99],
+                {
+                  id: "statpearls-question",
+                  name: "Question of the Day",
+                  share: 99,
+                  page: true,
+                  did: "A board-style question by email every morning, answered with one tap.",
+                },
+                {
+                  id: "statpearls-welcome",
+                  name: "A guided welcome",
+                  share: 99,
+                  did: "New accounts get one question a screen, and only the ones their profession needs.",
+                },
+                {
+                  id: "statpearls-app",
+                  name: "A phone app",
+                  share: 99,
+                  page: true,
+                  did: "The first version for iPhone and Android, with quizzes that work offline.",
+                },
               ],
             },
             {
               name: "Running it",
               items: [
-                ["statpearls-invoices", "Invoices", 70],
-                ["statpearls-mail", "Email", 91],
-                ["statpearls-assistant", "The assistant", 92],
-                ["statpearls-ai", "AI for editors", 48],
-                ["statpearls-pubmed", "PubMed", 98],
-                ["statpearls-data", "Moving in", 42],
-                ["statpearls-speed", "Speed"],
+                {
+                  id: "statpearls-pubmed",
+                  name: "PubMed",
+                  share: 98,
+                  page: true,
+                  did: "One button sends articles to PubMed, and staff can follow them until they’re live.",
+                },
+                {
+                  id: "statpearls-invoices",
+                  name: "Invoices",
+                  share: 70,
+                  did: "A contributor’s invoice opens with their work already on it. Finance approves in bulk.",
+                },
+                {
+                  id: "statpearls-mail",
+                  name: "Email",
+                  share: 91,
+                  did: "Staff can turn each email off, reword it and see whether it arrived.",
+                },
+                {
+                  id: "statpearls-assistant",
+                  name: "The assistant",
+                  share: 92,
+                  did: "It answers staff’s how-to questions, and checks what they’re allowed to do first.",
+                },
+                {
+                  id: "statpearls-ai",
+                  name: "AI for editors",
+                  share: 48,
+                  did: "Every new question gets a grade with reasons, and suggested edits if it needs them.",
+                },
+                {
+                  id: "statpearls-data",
+                  name: "Moving in",
+                  share: 42,
+                  did: "A nightly import of what changed on the old site. I wrote the first version.",
+                },
+                {
+                  id: "statpearls-speed",
+                  name: "Speed",
+                  did: "Learners’ pages make 84 requests for data where they used to make 184.",
+                },
               ],
             },
           ]}
@@ -513,85 +562,6 @@ export const DETAILS: Record<string, Detail[]> = {
       figure: <Tries />,
     },
     {
-      id: "statpearls-forecast",
-      title: ["Next year’s", "renewals"],
-      tone: TONE.blue,
-      look: "floor",
-      text: (
-        <>
-          <p>
-            Staff can see twelve months of renewals before they happen. Each
-            month shows what’s on track and what’s at risk, because a charge
-            failed or the card runs out first.
-          </p>
-          <p>
-            The same page gives refunds, in full or in part, and lists every
-            charge that’s coming up.
-          </p>
-        </>
-      ),
-      figure: <Forecast />,
-    },
-    {
-      id: "statpearls-codes",
-      title: ["A code for", "anyone"],
-      tone: TONE.pink,
-      look: "beside",
-      text: (
-        <>
-          <p>
-            Sales makes its own discount codes, without asking an engineer.
-            Percent or dollars off, which products, which professions, until
-            when and how many times.
-          </p>
-          <p>
-            Checkout works the price out itself, so a code can’t be stretched
-            past what it was made for.
-          </p>
-        </>
-      ),
-      figure: <Coupon />,
-    },
-    {
-      id: "statpearls-seats",
-      title: ["Save me", "a seat"],
-      tone: TONE.mint,
-      text: (
-        <>
-          <p>
-            Schools and hospitals buy a number of seats. An invitation used to
-            go out even with no seat free, and the person found out when they
-            tried to join.
-          </p>
-          <p>
-            Now an invitation holds its seat from the moment it’s sent until
-            it’s accepted, canceled or runs out.
-          </p>
-        </>
-      ),
-      figure: <Seats />,
-    },
-    {
-      id: "statpearls-desk",
-      title: ["The front", "desk"],
-      tone: TONE.lilac,
-      look: "beside",
-      text: (
-        <>
-          <p>
-            Sales inquiries, contact messages and problem reports land in one
-            inbox. Each is new, answered or closed, and has one person’s name on
-            it.
-          </p>
-          <p>
-            They show up in that person’s task list too, so a school asking for
-            a price doesn’t wait in somebody’s spam folder.
-          </p>
-        </>
-      ),
-      figure: <Desk />,
-    },
-    {
       id: "statpearls-question",
       title: ["Question", "of the Day"],
       tone: TONE.sky,
@@ -613,37 +583,9 @@ export const DETAILS: Record<string, Detail[]> = {
       figure: <Question />,
     },
     {
-      id: "statpearls-welcome",
-      title: ["A guided", "welcome"],
-      tone: TONE.tomato,
-      look: "beside",
-      text: (
-        <>
-          <p>
-            New accounts start with one question a screen, and only the ones
-            their profession needs. Stop halfway and pick it up later.
-          </p>
-          <p>
-            It looks up your NPI, the ID number US clinicians carry, and says
-            what’s missing before you can claim credit. Contributors can fill
-            theirs in from a CV.
-          </p>
-        </>
-      ),
-      figure: (
-        <Shot
-          src={spWelcome.src}
-          width={1280}
-          height={720}
-          alt="A welcome screen asking for an NPI, with the matching clinician found by name and a profile card that is 67 percent complete."
-          note="Sample data."
-        />
-      ),
-    },
-    {
       id: "statpearls-app",
       title: ["Study on", "a plane"],
-      tone: TONE.butter,
+      tone: TONE.lilac,
       look: "beside",
       text: (
         <>
@@ -682,81 +624,6 @@ export const DETAILS: Record<string, Detail[]> = {
       ),
     },
     {
-      id: "statpearls-invoices",
-      title: ["Invoices that", "fill themselves in"],
-      tone: TONE.mint,
-      text: (
-        <>
-          <p>
-            Contributors bill StatPearls for their work. The site already knows
-            what they did, so the invoice opens with every line on it. Change
-            what’s wrong right on the page, and send it.
-          </p>
-          <p>
-            Finance approves them in bulk, sees any rate that isn’t the agreed
-            one, and can send one back with a note.
-          </p>
-        </>
-      ),
-      figure: <Bill />,
-    },
-    {
-      id: "statpearls-mail",
-      title: ["Every email", "has a switch"],
-      tone: TONE.navy,
-      text: (
-        <>
-          <p>
-            Receipts, reminders and certificates used to be buried in code. Now
-            staff can turn each one off, rewrite it next to a live preview and
-            send themselves a test.
-          </p>
-          <p>
-            They can also look up every email one reader was sent, and whether
-            it arrived, was opened or bounced.
-          </p>
-        </>
-      ),
-      figure: <Switches />,
-    },
-    {
-      id: "statpearls-assistant",
-      title: ["It knows", "your job"],
-      tone: TONE.coral,
-      look: "beside",
-      text: (
-        <>
-          <p>
-            The staff side has an assistant that answers how-to questions and
-            can walk you through a page.
-          </p>
-          <p>
-            It checks what you’re allowed to do first. If a step isn’t yours, it
-            says so, names the one that is, and tells you which role comes next.
-          </p>
-        </>
-      ),
-      figure: <Chat />,
-    },
-    {
-      id: "statpearls-ai",
-      title: ["A grade, and", "the reasons"],
-      tone: TONE.lilac,
-      text: (
-        <>
-          <p>
-            Every new question gets a grade when it reaches an editor, with the
-            reasons under it. A C or lower also brings suggested edits.
-          </p>
-          <p>
-            The editor accepts or rejects each one. Every run has a cost and a
-            limit, and past the limit it waits for a person.
-          </p>
-        </>
-      ),
-      figure: <Grader />,
-    },
-    {
       id: "statpearls-pubmed",
       title: ["Straight", "to PubMed"],
       tone: TONE.blue,
@@ -784,44 +651,6 @@ export const DETAILS: Record<string, Detail[]> = {
           note="Sample data."
         />
       ),
-    },
-    {
-      id: "statpearls-data",
-      title: ["Moving in", "overnight"],
-      tone: TONE.navy,
-      text: (
-        <>
-          <p>
-            The old site stays open while we build. Every night an import brings
-            over what changed, down to each quiz anyone has ever taken. I wrote
-            the first version, and the team has built on it since.
-          </p>
-          <p>
-            It only reads the old site and never writes to it. Each kind of
-            record runs on its own clock, so one slow part can’t hold up the
-            rest.
-          </p>
-        </>
-      ),
-      figure: <Nightly />,
-    },
-    {
-      id: "statpearls-speed",
-      title: ["Next question", "in 11 ms"],
-      tone: TONE.pink,
-      text: (
-        <>
-          <p>
-            I timed 24 everyday actions before and after a round of speed work.
-            These five got clearly faster. The other 19 stayed about the same.
-          </p>
-          <p>
-            The learners’ pages now make 84 requests for data where they used to
-            make 184.
-          </p>
-        </>
-      ),
-      figure: <Times />,
     },
   ],
 

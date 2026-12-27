@@ -122,13 +122,6 @@ figcaption {
   margin-top: 0.9em;
   text-wrap: pretty;
 }
-.decide {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  min-height: 3em;
-}
 .picks {
   display: grid;
   gap: 8px;
@@ -150,9 +143,7 @@ figcaption {
   color: var(--bg);
 }
 /* Anything printed on white paper. */
-.slip,
-.bill,
-.desk li {
+.slip {
   --bg: #fff;
   --line: color-mix(in srgb, var(--ink) 24%, #fff);
   background: #fff;
@@ -232,31 +223,39 @@ figcaption {
 
 /* ---------- StatPearls ---------- */
 
-/* Contents */
+/* Contents: a name for everything, and a line about the one pointed at */
 .topics {
   align-self: end;
   display: grid;
   grid-template-columns: repeat(3, auto);
   justify-content: space-between;
-  gap: 24px;
+  gap: clamp(12px, 3svh, 30px) 24px;
+}
+.topics .reading {
+  grid-column: 1 / -1;
+}
+.topics .reading strong {
+  min-width: 0;
 }
 .topics h4 {
   margin-bottom: 0.5em;
   color: var(--soft);
 }
-.topics a {
-  font: 700 1em / 1.2 var(--display);
-  text-decoration: none;
-}
-.topics a:hover {
-  color: var(--soft);
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-}
-
 .topics li {
-  font-size: min(2.5vw, 4.6svh);
+  font-size: max(17px, min(2.5vw, 4.1svh, 6.8svh - 26px));
   line-height: 1.2;
+}
+.topics :is(a, button) {
+  font: 700 1em / 1.2 var(--display);
+  text-align: left;
+  cursor: pointer;
+}
+.topics a {
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.14em;
+}
+.topics [data-on] {
+  color: var(--soft);
 }
 .topics small {
   margin-left: 0.6em;
@@ -271,13 +270,10 @@ figcaption {
   --cell: min((100cqw - 330px) / 43, (100cqh - 12.4em) / 13, 30px);
   align-self: end;
 }
-/* These two draw themselves as big as the room they get, so they say how little they can do with. */
-.figure:has(.blocks, .race) {
+/* It draws itself as big as the room it gets, so it says how little it can do with. */
+.figure:has(.blocks) {
   container-type: size;
   min-height: calc(12.4em + 13 * 9px);
-}
-.figure:has(.race) {
-  min-height: 236px;
 }
 .blocks ul {
   display: flex;
@@ -326,108 +322,6 @@ figcaption {
 }
 .blocks .reading strong {
   min-width: 0;
-}
-
-/* One line for me, one for the other three together */
-.race {
-  align-self: stretch;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--gap);
-}
-.race dl {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-}
-.race dl div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.race dd {
-  font: 700 min(7.6cqw, 20cqh) / 1.12 var(--display);
-  letter-spacing: -0.02em;
-  color: var(--soft);
-}
-.race dt {
-  font-weight: 700;
-}
-.plot {
-  display: grid;
-  grid-template-rows: auto minmax(110px, 1fr) auto;
-}
-.race .reading strong {
-  min-width: 5.6em;
-}
-.race .reading .me {
-  background: var(--soft);
-}
-.lines {
-  position: relative;
-  margin: 14px 10px 0 0;
-  border-bottom: 2px solid var(--line);
-  cursor: crosshair;
-  touch-action: pan-y;
-}
-.lines svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.lines path {
-  fill: none;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-.lines .them {
-  stroke: var(--ink);
-  stroke-width: 3px;
-}
-.lines path.me {
-  stroke: var(--soft);
-  stroke-width: 9px;
-}
-.lines u {
-  position: absolute;
-  inset: 0 auto 0 calc(var(--x) * 1%);
-  width: 2px;
-  margin-left: -1px;
-  background: var(--line);
-}
-.lines b {
-  position: absolute;
-  left: calc(var(--x) * 1%);
-  top: calc(var(--y) * 1%);
-  width: 14px;
-  height: 14px;
-  margin: -7px;
-  border-radius: 50%;
-  background: var(--ink);
-  box-shadow: 0 0 0 3px var(--bg);
-}
-.lines b.me {
-  width: 20px;
-  height: 20px;
-  margin: -10px;
-  background: var(--soft);
-}
-.joined {
-  position: absolute;
-  left: calc(var(--at) * 1%);
-  bottom: 0;
-  height: 36%;
-  margin-left: -1px;
-  padding-left: 8px;
-  border-left: 2px solid;
-  line-height: 1;
-  font-weight: 700;
-  color: var(--soft);
-}
-.race figcaption {
-  margin-top: 0.4em;
 }
 
 /* Checkout */
@@ -566,12 +460,7 @@ figcaption {
   margin-top: 0.2em;
 }
 
-/* The forecast */
-.forecast {
-  align-self: stretch;
-  display: grid;
-  grid-template-rows: auto minmax(150px, 1fr) auto;
-}
+/* What the one pointed at is about, over a figure */
 .reading {
   display: flex;
   flex-wrap: wrap;
@@ -590,240 +479,6 @@ figcaption {
   margin-right: 0.2em;
   border-radius: 4px;
   background: var(--ink);
-}
-.forecast .risk {
-  background: #ffd75e;
-}
-.forecast ol {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: clamp(4px, 1.1vw, 18px);
-  margin-top: 8px;
-}
-.forecast li {
-  min-height: 0;
-}
-.forecast li button {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 2px;
-  cursor: pointer;
-}
-.forecast li i {
-  display: block;
-  height: calc((100% - 1.7em) * var(--h));
-  background: var(--ink);
-  opacity: 0.55;
-  transition: opacity 0.15s;
-}
-.forecast li .risk {
-  border-radius: 6px 6px 0 0;
-}
-.forecast li [aria-pressed="true"] i {
-  opacity: 1;
-}
-.forecast li [aria-pressed="true"] span {
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-}
-.forecast figcaption {
-  margin-top: 0.2em;
-}
-
-/* Discount codes */
-.coupon {
-  display: grid;
-  gap: clamp(20px, 5svh, 48px);
-  max-width: 660px;
-}
-.ticket {
-  display: grid;
-  align-content: center;
-  gap: 0.6em;
-  min-height: min(38svh, 340px);
-  padding: 1.6em 3em 1.8em;
-  background: var(--ink);
-  color: var(--bg);
-  rotate: 2deg;
-  mask:
-    radial-gradient(circle 26px at 0 50%, #0000 97%, #000) 0 / 51% 100%
-      no-repeat,
-    radial-gradient(circle 26px at 100% 50%, #0000 97%, #000) 100% / 51% 100%
-      no-repeat;
-}
-.ticket b {
-  font: 700 min(8.6vw, 18svh) / 0.86 var(--display);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.ticket span {
-  font-size: 1.2em;
-  min-height: 3em;
-  text-wrap: balance;
-}
-
-/* Seats */
-.seats ul {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(8px, 1.9svh, 18px) clamp(6px, 0.8vw, 14px);
-  max-width: calc((var(--high) - 22svh - 150px) * 2.4);
-}
-.seats li {
-  position: relative;
-  aspect-ratio: 1 / 0.86;
-  margin-bottom: 14%;
-  border-radius: 34% 34% 10% 10% / 38% 38% 12% 12%;
-  box-shadow: inset 0 0 0 3px var(--line);
-}
-.seats li::after {
-  content: "";
-  position: absolute;
-  inset: auto -7% -17%;
-  height: 30%;
-  border-radius: 6px 6px 9px 9px;
-  background: var(--line);
-}
-.seats [data-is="used"] {
-  background: var(--soft);
-  box-shadow: none;
-}
-.seats [data-is="used"]::after {
-  background: var(--ink);
-}
-.seats [data-is="held"] {
-  background: #ffd75e;
-  box-shadow: inset 0 0 0 3px var(--ink);
-}
-.seats [data-is="held"]::after {
-  background: var(--ink);
-}
-.seats .say {
-  margin-block: 0.9em 0.6em;
-}
-
-/* Invoices */
-.bill {
-  max-width: 740px;
-  padding: 1.5em 1.8em 1.6em;
-  border-radius: 6px;
-  box-shadow: 0 30px 50px -26px rgb(0 50 30 / 0.55);
-  rotate: 0.9deg;
-}
-.bill table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.bill caption {
-  text-align: left;
-  font: 700 min(3em, 7svh) / 1 var(--display);
-  padding-bottom: 0.35em;
-}
-.bill caption em {
-  float: right;
-  padding-top: 0.8em;
-  font: 400 1rem / 1.2 var(--text);
-  color: var(--soft);
-}
-.bill tbody tr {
-  border-top: 2px solid var(--line);
-}
-.bill :is(tbody th, td) {
-  padding-block: clamp(6px, 1.5svh, 14px);
-  text-align: left;
-  font-size: 1.1em;
-}
-.bill small {
-  display: block;
-  font-weight: 400;
-  font-size: 0.82em;
-  color: var(--soft);
-}
-.bill td:last-child {
-  text-align: right;
-  font-weight: 700;
-  width: 4.2em;
-}
-.bill td b {
-  display: inline-block;
-  min-width: 2em;
-  text-align: center;
-}
-.bill td button {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--soft) 16%, #fff);
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-.bill td button:disabled {
-  visibility: hidden;
-}
-.bill .sum {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.6em;
-  border-top: 4px solid var(--ink);
-}
-.bill .sum b {
-  font: 700 min(3.4em, 8svh) / 1 var(--display);
-}
-
-/* The front desk */
-.desk {
-  display: grid;
-  gap: clamp(10px, 2.4svh, 22px);
-  max-width: 660px;
-}
-.desk li {
-  display: grid;
-  justify-items: start;
-  gap: 0.5em;
-  padding: 1em 1.3em 1.1em;
-  border-radius: 4px 22px 22px 22px;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.desk li:nth-child(2) {
-  margin-left: 9%;
-}
-.desk li:nth-child(3) {
-  margin-left: 18%;
-}
-.desk li:nth-child(-n + 2) {
-  margin-right: 5%;
-}
-.desk li > span {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-}
-.desk em {
-  font-style: normal;
-  font-weight: 700;
-}
-.desk q {
-  font: 700 min(1.5em, 3.4svh) / 1.2 var(--display);
-  quotes: none;
-  text-wrap: balance;
-}
-.desk [data-is="1"] {
-  --bg: #1d1045;
-  --ink: #fff;
-  background: var(--bg);
-}
-.desk [data-is="2"] {
-  background: none;
-  box-shadow: inset 0 0 0 2px var(--line);
 }
 
 /* The question of the day */
@@ -890,215 +545,6 @@ figcaption {
 }
 .question .again {
   margin-left: 0.7em;
-}
-
-/* Emails */
-.switches li + li {
-  border-top: 2px solid var(--line);
-}
-.switches button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1em;
-  padding-block: 0.36em 0.42em;
-  font: 700 min(2.5vw, 5svh) / 1.1 var(--display);
-  text-align: left;
-  cursor: pointer;
-}
-.switches i {
-  flex: none;
-  width: 1.9em;
-  height: 1.08em;
-  padding: 0.13em;
-  border-radius: 1em;
-  background: var(--soft);
-  transition: background 0.2s;
-}
-.switches i::after {
-  content: "";
-  display: block;
-  width: 0.82em;
-  height: 0.82em;
-  border-radius: 50%;
-  background: var(--bg);
-  translate: 0.82em 0;
-  transition: translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-.switches [aria-checked="false"] i {
-  background: var(--line);
-}
-.switches [aria-checked="false"] i::after {
-  background: var(--ink);
-  translate: 0 0;
-}
-.switches [aria-checked="false"] span {
-  color: color-mix(in srgb, var(--ink) 62%, var(--bg));
-  text-decoration: line-through;
-  text-decoration-thickness: 0.07em;
-}
-
-/* The assistant */
-.chat {
-  display: grid;
-  gap: clamp(12px, 2.6svh, 24px);
-  max-width: 680px;
-}
-.chat > p {
-  max-width: 88%;
-  padding: 0.7em 0.95em 0.8em;
-  border-radius: 1.1em;
-  font: 700 min(1.8em, 4.2svh) / 1.22 var(--display);
-}
-.chat .ask {
-  justify-self: end;
-  background: var(--ink);
-  color: var(--bg);
-  border-bottom-right-radius: 0;
-}
-.chat .answer {
-  min-height: 7.6em;
-  background: #fff;
-  border-top-left-radius: 0;
-}
-
-/* Grading */
-.grader {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(20px, 4vw, 60px);
-  align-items: center;
-}
-.grade {
-  text-align: center;
-}
-.grade b {
-  display: block;
-  font: 700 clamp(110px, min(24vw, 48svh), 460px) / 0.8 var(--display);
-  color: var(--soft);
-}
-.grade span {
-  display: block;
-  margin-top: 0.8em;
-  font-weight: 700;
-}
-.notes ul {
-  display: grid;
-  gap: 0.4em;
-  padding-left: 1.05em;
-  list-style: square;
-}
-.notes [data-fixed] {
-  text-decoration: line-through;
-}
-.edit {
-  margin-block: 1em;
-  font: 700 1.4em / 1.3 var(--display);
-}
-.edit del {
-  color: #8f1626;
-  text-decoration-thickness: 2px;
-}
-.edit ins {
-  color: #0a4f33;
-  text-decoration: none;
-}
-
-/* The nightly import */
-.lanes {
-  display: grid;
-  gap: clamp(8px, 2.4svh, 22px);
-}
-.lane {
-  display: grid;
-  grid-template-columns: 8em minmax(0, 1fr);
-  align-items: end;
-}
-.lane > span {
-  font: 700 1.15em / 1.1 var(--display);
-}
-.lane > div {
-  position: relative;
-  height: clamp(20px, 4svh, 34px);
-  border-bottom: 2px solid var(--line);
-}
-.lane i,
-.lane b {
-  position: absolute;
-  bottom: 0;
-  height: 100%;
-  border-radius: 5px 5px 0 0;
-  background: #ffd75e;
-}
-.lane b {
-  width: 7px;
-  margin-left: -3px;
-  height: 60%;
-  background: var(--soft);
-}
-.hours > div {
-  border: 0;
-  font-size: 0.86em;
-  color: var(--soft);
-}
-.lane em {
-  position: absolute;
-  font-style: normal;
-  white-space: nowrap;
-}
-
-/* Before and after, in milliseconds */
-.key {
-  display: flex;
-  gap: 22px;
-  margin-bottom: 1em;
-}
-.key i {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  margin-right: 5px;
-  border-radius: 4px;
-  background: var(--soft);
-  vertical-align: -1px;
-}
-.old {
-  --bar-color: color-mix(in srgb, var(--soft) 36%, var(--bg));
-}
-.key .old {
-  background: var(--bar-color);
-}
-.times table {
-  width: 100%;
-}
-.times tbody tr {
-  display: grid;
-  grid-template-columns: 13em minmax(0, 1fr);
-  align-items: center;
-  padding-block: clamp(5px, 1.3svh, 12px);
-}
-.times th {
-  font: 700 1.1em / 1.15 var(--display);
-  text-align: left;
-}
-.times td {
-  display: grid;
-  gap: 2px;
-}
-.length {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: clamp(17px, 3.1svh, 28px);
-  line-height: 1;
-  white-space: nowrap;
-}
-.length i {
-  width: calc((100% - 5em) * var(--len));
-  height: 100%;
-  border-radius: 0 5px 5px 0;
-  background: var(--bar-color, var(--soft));
 }
 
 /* ---------- Music ---------- */
@@ -1734,22 +1180,31 @@ figcaption {
     grid-template-columns: auto auto;
     justify-content: space-between;
     align-self: center;
-    gap: 1.2svh 16px;
+    gap: 1svh 16px;
+  }
+  .topics .reading {
+    font-size: 0.95em;
+  }
+  .topics .reading strong {
+    font-size: 1.35em;
+  }
+  .topics .reading span {
+    min-height: 2.5em;
+    line-height: 1.25;
   }
   .topics section:last-child {
-    grid-area: 1 / 2 / span 2;
+    grid-area: 2 / 2 / span 2;
   }
   .topics h4 {
     margin-bottom: 0.1em;
   }
   .topics li {
-    font-size: min(4.6vw, 3.1svh);
+    font-size: min(4.2vw, 2.8svh);
     line-height: 1.4;
   }
-  .topics a {
+  .topics :is(a, button) {
     line-height: inherit;
   }
-
   .topics small {
     margin-left: 0.45em;
     font-size: 0.7em;
@@ -1758,9 +1213,6 @@ figcaption {
   /* On a phone each area is a row, filled from the left. */
   .figure:has(.blocks) {
     min-height: calc(9em + 214px);
-  }
-  .figure:has(.race) {
-    min-height: calc(10.4em + 96px);
   }
   .blocks {
     --cell: min((100cqw - 12.2em) / 30, (100cqh - 9em) / 32, 12px);
@@ -1805,32 +1257,10 @@ figcaption {
     min-height: 2.5em;
     line-height: 1.25;
   }
-  .blocks figcaption,
-  .race figcaption {
+  .blocks figcaption {
     margin-top: 0.5em;
     font-size: 0.8em;
     line-height: 1.25;
-  }
-
-  .race {
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-    gap: 8px;
-  }
-  .race dl {
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 14px;
-  }
-  .race dd {
-    font-size: min(9.4cqw, 5.2svh);
-  }
-  .race dt {
-    font-size: 0.82em;
-    line-height: 1.15;
-  }
-
-  .plot {
-    grid-template-rows: auto minmax(60px, 1fr) auto;
   }
 
   .till {
@@ -1872,10 +1302,6 @@ figcaption {
     font-size: 0.82em;
     line-height: 1.15;
   }
-
-  .forecast {
-    grid-template-rows: auto minmax(110px, 1fr) auto;
-  }
   .reading {
     gap: 0 1em;
     font-size: 1em;
@@ -1885,87 +1311,7 @@ figcaption {
     font-size: 1.6em;
   }
 
-  .coupon {
-    gap: 14px;
-  }
-  .ticket {
-    min-height: 0;
-    padding: 1em 2.2em 1.1em;
-    gap: 0.3em;
-    mask:
-      radial-gradient(circle 14px at 0 50%, #0000 97%, #000) 0 / 51% 100%
-        no-repeat,
-      radial-gradient(circle 14px at 100% 50%, #0000 97%, #000) 100% / 51% 100%
-        no-repeat;
-  }
-  .ticket b {
-    font-size: min(16vw, 9svh);
-  }
-  .ticket span {
-    font-size: 1em;
-    min-height: 2.8em;
-  }
-
-  .seats ul {
-    max-width: min(100%, 26svh * 2.4);
-    gap: 6px 5px;
-  }
-  .seats li {
-    box-shadow: inset 0 0 0 2px var(--line);
-  }
-  .seats .say {
-    margin-block: 0.5em 0.4em;
-  }
-  .seats .go {
-    padding-inline: 0.8em;
-  }
-  .decide {
-    gap: 6px;
-  }
-
-  .bill {
-    padding: 0.8em 1em 0.9em;
-  }
-  .bill caption {
-    font-size: 1.7em;
-  }
-  .bill caption em {
-    padding-top: 0.5em;
-    font-size: 0.9rem;
-  }
-  .bill :is(tbody th, td) {
-    padding-block: 5px;
-    font-size: 1em;
-    line-height: 1.2;
-  }
-  .bill td b {
-    min-width: 1.7em;
-  }
-  .bill td button {
-    width: 30px;
-    height: 30px;
-  }
-  .bill .sum b {
-    font-size: 2.2em;
-  }
-
-  .desk {
-    gap: 7px;
-  }
-  .desk li {
-    gap: 0.15em;
-    padding: 0.55em 0.9em 0.6em;
-    border-radius: 3px 14px 14px 14px;
-  }
-  .desk li:nth-child(n) {
-    margin-inline: 0;
-  }
-  .desk q {
-    font-size: 1.15em;
-  }
-
-  .ask,
-  .edit {
+  .ask {
     font-size: 1.18em;
   }
   .question ul {
@@ -1975,61 +1321,6 @@ figcaption {
   .question li button {
     padding: 0.3em 0.5em;
     font-size: 1em;
-  }
-  .edit {
-    margin-block: 0.5em;
-  }
-
-  .switches button {
-    font-size: min(5.6vw, 3.5svh);
-  }
-
-  .chat {
-    gap: 8px;
-  }
-  .chat > p {
-    max-width: 94%;
-    font-size: 1.22em;
-  }
-  .chat .answer {
-    min-height: 6.6em;
-  }
-
-  .grader {
-    gap: 16px;
-  }
-  .grade b {
-    font-size: clamp(84px, 30vw, 150px);
-  }
-
-  .lane {
-    grid-template-columns: 6.4em minmax(0, 1fr);
-  }
-  .lane > span {
-    font-size: 1em;
-  }
-  .lanes {
-    gap: 5px;
-  }
-  .lane > div {
-    height: 20px;
-  }
-  .lane b {
-    width: 4px;
-  }
-  .times tbody tr {
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: 3px;
-  }
-  .times th {
-    font-size: 1em;
-  }
-  .key {
-    margin-bottom: 0.2em;
-  }
-  .length {
-    height: 13px;
-    font-size: 0.86em;
   }
 
   .steps li {

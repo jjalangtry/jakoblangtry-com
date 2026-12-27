@@ -131,7 +131,7 @@ const PARTS: Part[] = [
     did: (
       <>
         New StatPearls accounts get a guided welcome I built.{" "}
-        <a href="#statpearls-welcome">See the welcome</a>
+        <a href="#statpearls-welcome">See what I built there</a>
       </>
     ),
     color: "#ffb3cf",
@@ -168,7 +168,7 @@ const PARTS: Part[] = [
     did: (
       <>
         Every email the new StatPearls sends can be switched off, reworded and
-        tested by staff. <a href="#statpearls-mail">Try the switches</a>
+        tested by staff. <a href="#statpearls-mail">See what I built there</a>
       </>
     ),
     color: "#9cc9f5",
@@ -391,7 +391,7 @@ const ROOMS: { name: string; as: string; did: ReactNode; color: string }[] = [
     did: (
       <>
         New StatPearls accounts get asked one question a screen.{" "}
-        <a href="#statpearls-welcome">See the welcome</a>
+        <a href="#statpearls-welcome">See what I built there</a>
       </>
     ),
     color: "#ffb3cf",
@@ -413,7 +413,7 @@ const ROOMS: { name: string; as: string; did: ReactNode; color: string }[] = [
     did: (
       <>
         At StatPearls, inquiries and problem reports now land in one inbox.{" "}
-        <a href="#statpearls-desk">See the front desk</a>
+        <a href="#statpearls-desk">See what I built there</a>
       </>
     ),
     color: "#c6ea4b",
@@ -424,7 +424,7 @@ const ROOMS: { name: string; as: string; did: ReactNode; color: string }[] = [
     did: (
       <>
         StatPearls’ emails were buried in code. Now staff can edit each one.{" "}
-        <a href="#statpearls-mail">Try the switches</a>
+        <a href="#statpearls-mail">See what I built there</a>
       </>
     ),
     color: "#cbbcff",
@@ -435,7 +435,7 @@ const ROOMS: { name: string; as: string; did: ReactNode; color: string }[] = [
     did: (
       <>
         At StatPearls an import brings over each night what changed that day.{" "}
-        <a href="#statpearls-data">See how it runs</a>
+        <a href="#statpearls-data">See what I built there</a>
       </>
     ),
     color: "#86dfbc",

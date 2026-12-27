@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { Button } from "@/components/ui/button";
 
 /** A picture of the real thing. */
@@ -55,27 +61,76 @@ export function Phones({
   );
 }
 
-/** The table of contents for a long project, with how much of each part is mine where that can be told. */
+interface Topic {
+  id: string;
+  name: string;
+  did: string;
+  /** how much of its code is mine, in percent */
+  share?: number;
+  /** it has a page of its own; the others are only told about here */
+  page?: boolean;
+}
+
+/** Everything in a project by name, and a line about the one pointed at. */
 export function Contents({
   groups,
 }: {
-  groups: {
-    name: string;
-    items: [id: string, name: string, share?: number][];
-  }[];
+  groups: { name: string; items: Topic[] }[];
 }) {
+  const all = groups.flatMap((g) => g.items);
+  const [on, setOn] = useState(all[0].id);
+  const now = all.find((t) => t.id === on)!;
+
+  // A link to one without a page of its own opens the list with that one picked.
+  useEffect(() => {
+    const ids = groups.flatMap((g) => g.items.map((t) => t.id));
+    const pick = () => {
+      const id = location.hash.slice(1);
+      if (ids.includes(id)) setOn(id);
+    };
+    pick();
+    addEventListener("hashchange", pick);
+    return () => removeEventListener("hashchange", pick);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className="topics">
+      <p className="reading" aria-live="polite">
+        <strong>{now.name}</strong>
+        <span>{now.did}</span>
+      </p>
       {groups.map((g) => (
         <section key={g.name}>
           <h4>{g.name}</h4>
           <ul>
-            {g.items.map(([id, name, share]) => (
-              <li key={id}>
-                <a href={`#${id}`}>{name}</a>
-                {share && <small>{share}%</small>}
-              </li>
-            ))}
+            {g.items.map(({ id, name, share, page }) => {
+              const point = {
+                onPointerEnter: (e: PointerEvent) =>
+                  e.pointerType === "mouse" && setOn(id),
+                onFocus: () => setOn(id),
+              };
+              return (
+                <li key={id} data-on={id === on || undefined}>
+                  {page ? (
+                    <a href={`#${id}`} {...point}>
+                      {name}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      id={id}
+                      aria-pressed={id === on}
+                      onClick={() => setOn(id)}
+                      {...point}
+                    >
+                      {name}
+                    </button>
+                  )}
+                  {share && <small>{share}%</small>}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
@@ -146,181 +201,6 @@ export function Question() {
         )}
       </p>
     </div>
-  );
-}
-
-/** A graded question with one suggested edit to accept or reject. */
-export function Grader() {
-  const [choice, setChoice] = useState<"accept" | "reject">();
-  const better = choice === "accept";
-  return (
-    <div className="grader">
-      <div className="grade">
-        <b aria-label={`Grade ${better ? "A" : "C"}`}>{better ? "A" : "C"}</b>
-        <span>{better ? "Up from C" : "AI grade"}</span>
-      </div>
-      <div className="notes">
-        <ul>
-          <li data-fixed={better || undefined}>
-            It asks for the answer that isn’t true, so it tests reading more
-            than medicine.
-          </li>
-          <li data-fixed={better || undefined}>
-            It never describes a patient.
-          </li>
-        </ul>
-        <p className="edit">
-          {choice !== "accept" && (
-            <del>Which of these is not true about asthma?</del>
-          )}{" "}
-          {choice !== "reject" && (
-            <ins>
-              An adult wheezes on and off, mostly at night. Which test best
-              confirms asthma?
-            </ins>
-          )}
-        </p>
-        <p className="decide" aria-live="polite">
-          {choice ? (
-            <>
-              {better
-                ? "Saved as a new revision."
-                : "Rejected. The question stays as it was."}
-              <button
-                type="button"
-                className="again"
-                onClick={() => setChoice(undefined)}
-              >
-                Start over
-              </button>
-            </>
-          ) : (
-            <>
-              <Button className="go" onClick={() => setChoice("accept")}>
-                Accept the edit
-              </Button>
-              <Button className="go quiet" onClick={() => setChoice("reject")}>
-                Reject it
-              </Button>
-            </>
-          )}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-const AREAS = [
-  "People",
-  "Organizations",
-  "Articles",
-  "Questions",
-  "Credits",
-  "Billing",
-  "Quiz history",
-];
-const HOURS = Array.from({ length: 15 }, (_, i) => 9 + 35 / 60 + i);
-
-/** A day of copying the old site into the new one. */
-export function Nightly() {
-  const at = (h: number) => `${(h / 24) * 100}%`;
-  return (
-    <figure className="nightly">
-      <div className="lanes">
-        {AREAS.map((name, i) => (
-          <div key={name} className="lane">
-            <span>{name}</span>
-            <div>
-              <i
-                style={{
-                  left: at(1.08 + i * 0.857),
-                  width: at(0.8),
-                }}
-              />
-              {(name === "People" || name === "Articles") &&
-                HOURS.map((h) => <b key={h} style={{ left: at(h) }} />)}
-            </div>
-          </div>
-        ))}
-        <div className="lane hours" aria-hidden>
-          <span />
-          <div>
-            {["Midnight", "6 AM", "Noon", "6 PM"].map((t, i) => (
-              <em key={t} style={{ left: at(i * 6) }}>
-                {t}
-              </em>
-            ))}
-          </div>
-        </div>
-      </div>
-      <figcaption>
-        Overnight, everything that changed. Through the day, new accounts and
-        article edits every hour. The night’s blocks are drawn the same length;
-        the real ones vary.
-      </figcaption>
-    </figure>
-  );
-}
-
-const TIMES = [
-  ["Next quiz question", 97, 11],
-  ["Save your profile", 81, 14],
-  ["Remove a saved activity", 162, 27],
-  ["Open a question from a queue", 315, 214],
-  ["Open the school reports", 465, 402],
-] as const;
-
-/** Paired bars: how long an action took before and after. */
-export function Times() {
-  const max = 465;
-  return (
-    <figure className="times">
-      <p className="key" aria-hidden>
-        <span>
-          <i className="old" /> Before
-        </span>
-        <span>
-          <i /> After
-        </span>
-      </p>
-      <table>
-        <caption className="sr-only">
-          Milliseconds from the press to the result
-        </caption>
-        <thead className="sr-only">
-          <tr>
-            <th scope="col">Action</th>
-            <th scope="col">Before and after</th>
-          </tr>
-        </thead>
-        <tbody>
-          {TIMES.map(([name, before, after]) => (
-            <tr key={name}>
-              <th scope="row">{name}</th>
-              <td>
-                <span
-                  className="length old"
-                  style={{ "--len": before / max } as React.CSSProperties}
-                >
-                  <i />
-                  {before} ms
-                </span>
-                <span
-                  className="length"
-                  style={{ "--len": after / max } as React.CSSProperties}
-                >
-                  <i />
-                  <b>{after} ms</b>
-                </span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <figcaption>
-        Middle of five timed runs on a test server, December 2026.
-      </figcaption>
-    </figure>
   );
 }
 

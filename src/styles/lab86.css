@@ -520,6 +520,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  color: var(--ink);
 }
 .pager :is(button, a) {
   height: 38px;
