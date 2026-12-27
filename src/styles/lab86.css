@@ -199,15 +199,17 @@
 .home span {
   align-self: center;
   margin-left: 10px;
-  font: var(--display-weight) 1.45em / 1 var(--display);
+  font: var(--display-weight) 1.75em / 1 var(--display);
 }
 .bar nav a[aria-current] {
   text-decoration: underline;
   text-decoration-thickness: 3px;
   text-underline-offset: 0.35em;
 }
-/* Ink fills the nine heads, one after another, and rises into the nib last. */
+/* The heads take the second colour of the page, inside an outline in the first. Ink fills them one
+   after another, and rises into the nib last. */
 .home .head {
+  fill: var(--soft);
   transform-box: fill-box;
   transform-origin: center;
 }

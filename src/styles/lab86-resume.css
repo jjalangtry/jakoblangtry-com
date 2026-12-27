@@ -2,6 +2,7 @@
 .resume {
   --bg: #17331b;
   --ink: #eaf6dd;
+  --soft: #a4d68e;
 }
 .cv {
   color: var(--ink);

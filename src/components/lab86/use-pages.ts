@@ -321,6 +321,7 @@ export function usePages(
         tone = next;
         root.style.setProperty("--bg", next.bg);
         root.style.setProperty("--ink", next.ink);
+        root.style.setProperty("--soft", next.soft);
         document
           .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
           .forEach((m) => (m.content = next.bg));
