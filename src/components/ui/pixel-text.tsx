@@ -43,7 +43,7 @@ export function PixelText({
 }: PixelTextProps) {
   const { root, text, canvas } = useTextFx<HTMLSpanElement>(
     (s) => pixels(s, rows, duration),
-    { show, delay, instant, bleed: 0.2, near: 14, onShown },
+    { show, delay, instant, bleed: 0.2, near: 2, onShown },
     `${children} ${rows} ${duration}`,
   );
   return (

@@ -59,7 +59,7 @@ export function InkText({
       instant,
       still,
       bleed: 0.2,
-      near: 14,
+      near: 2,
       restAsText: true,
       onShown,
     },

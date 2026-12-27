@@ -30,6 +30,8 @@ import { usePages, type PageColors } from "./use-pages";
 const COLORS: PageColors[] = [
   { bg: "#cbe2b8", ink: "#163a19", soft: "#2f7a2c" },
   { bg: "#1b1712", ink: "#fff3d6", soft: "#ffc94f" },
+  { bg: "#e2f3ee", ink: "#0b2f4f", soft: "#016eb8" },
+  { bg: "#1d43c6", ink: "#ffffff", soft: "#b3c8ff" },
   {
     bg: "#2f3a1a",
     ink: "#f4f9de",
@@ -45,8 +47,6 @@ const COLORS: PageColors[] = [
     name: "#1257f0",
     line: "#0a1838",
   },
-  { bg: "#e2f3ee", ink: "#0b2f4f", soft: "#016eb8" },
-  { bg: "#1d43c6", ink: "#ffffff", soft: "#b3c8ff" },
   { bg: "#43c8d2", ink: "#06254f", soft: "#084f6d" },
   { bg: "#ffb43d", ink: "#3a1704", soft: "#8a3207" },
   { bg: "#17331b", ink: "#eaf6dd", soft: "#a4d68e" },
@@ -57,28 +57,27 @@ const JAKOB = 8;
 
 const RESUME = "https://resume.lab86.io";
 
-/** The bar at the bottom: the kinds of work, always in the same place, then the pages of the kind
-    that is open. The numbers are the pages above. */
+/** The work, in the order its pages come in. The numbers are the pages above. */
 const INDEX: [page: number, id: string, name: string][] = [
-  [2, "music", "Music"],
-  [3, "albatross", "Albatross"],
-  [4, "statpearls", "StatPearls"],
-  [5, "cardhunt", "CardHunt"],
+  [2, "statpearls", "StatPearls"],
+  [3, "cardhunt", "CardHunt"],
+  [4, "music", "Music"],
+  [5, "albatross", "Albatross"],
   [6, "wethehobby", "WeTheHobby"],
-  [7, "precision", "Precision Optical"],
+  [7, "precision", "Precision"],
 ];
-const PARTS = KINDS.map(({ name, to, work }) => ({
+/** The bar under the work: every project, by the kind it is. */
+const PARTS = KINDS.map(({ name, work }) => ({
   name,
-  to,
   pages: INDEX.filter(([, id]) => work.some((w) => w[0] === id)),
 }));
 
-/** All of it again on the first page, with what is happening now in front. */
+/** All of it on the first page, in the order the pages come in. */
 const WORK: [page: number, id: string, name: string, what: string][] = [
-  [4, "statpearls", "StatPearls", "Software consultant"],
-  [5, "cardhunt", "CardHunt", "Head of engineering"],
-  [2, "music", "Lab86 Music", "My song link app"],
-  [3, "albatross", "Albatross", "My email app"],
+  [2, "statpearls", "StatPearls", "Software consultant"],
+  [3, "cardhunt", "CardHunt", "Head of engineering"],
+  [4, "music", "Lab86 Music", "My song link app"],
+  [5, "albatross", "Albatross", "My email app"],
   [6, "wethehobby", "WeTheHobby", "Co-op"],
   [7, "precision", "Precision Optical", "Co-op"],
 ];
@@ -102,10 +101,10 @@ type Role = keyof typeof LETTERING;
 const ROLES: (Role | null)[] = [
   null,
   null,
-  "Lab86",
-  "Lab86",
   "Consulting",
   "Consulting",
+  "Lab86",
+  "Lab86",
   "Software engineer",
   "Software engineer",
   null,
@@ -133,6 +132,9 @@ export default function Home() {
   }, []);
   const shown = (i: number) =>
     at.paged ? at.active === i : at.seen.includes(i);
+
+  /** One of the projects is up. */
+  const working = !!ROLES[at.near];
 
   /** Two neighbours with the same role keep that word still while the rest changes. */
   const role = (i: number) => {
@@ -173,26 +175,15 @@ export default function Home() {
       <header className="bar">
         <a className="home" href="#top" aria-label="Lab86, back to the top">
           <Mark />
+          <span hidden={at.near === HIRE && !at.side[HIRE]}>Lab86</span>
         </a>
-        <a
-          className="back"
-          href="#work"
-          hidden={!ROLES[at.near]}
-          aria-label="Back to all work"
-        >
-          <Chevron d="M12.5 4 6.5 10l6 6" />
-          All work
-        </a>
-        <a
-          className="back"
-          href="#hire"
-          hidden={at.near !== HIRE || !at.side[HIRE]}
-          aria-label="Back to all cards"
-        >
-          <Chevron d="M12.5 4 6.5 10l6 6" />
-          All cards
-        </a>
-        <nav aria-label="Contact">
+        <nav aria-label="Main">
+          <a href="#work" aria-current={at.near === 1 || working || undefined}>
+            Work
+          </a>
+          <a href="#jakob" aria-current={at.near === JAKOB || undefined}>
+            About
+          </a>
           <a href={RESUME}>Résumé</a>
           <Button asChild className="go">
             <a
@@ -266,6 +257,7 @@ export default function Home() {
               tones={TONES[HIRE]}
               side={at.side[HIRE] ?? 0}
               turn={at.turn}
+              then={["work", "My work"]}
             />
           </div>
         </section>
@@ -286,99 +278,20 @@ export default function Home() {
         </section>
 
         <Project
-          {...project(2, "music", "Music")}
-          charm={
-            <BubbleSvg
-              movable
-              show={shown(2)}
-              delay={0.35}
-              ground={COLORS[2].bg}
-            >
-              <Note />
-            </BubbleSvg>
-          }
-          stage={
-            <Product
-              src={music.src}
-              alt="The Lab86 Music home page, with a box for pasting a song link and buttons to connect Spotify, Apple Music, TIDAL, YouTube Music and Deezer."
-            />
-          }
-          more="How it works"
-          go={<Go href="https://music.lab86.io">Open Lab86 Music</Go>}
-        >
-          <p className="lead">
-            Paste a song link and get the same song on Spotify, Apple Music,
-            Deezer, TIDAL, YouTube Music and Amazon Music. No account needed.
-          </p>
-          <ul>
-            <li>
-              Matches songs by ISRC, the ID every recording carries, then by
-              fuzzy search, and scores how sure it is.
-            </li>
-            <li>
-              Converts whole playlists, and comes with a public API, an iOS
-              Shortcut and share links.
-            </li>
-          </ul>
-          <p className="stack">
-            Next.js, TypeScript, PostgreSQL, Drizzle, Apple MusicKit
-          </p>
-        </Project>
-
-        <Project
-          {...project(3, "albatross", "Albatross")}
-          charm={
-            <BubbleSvg
-              movable
-              show={shown(3)}
-              delay={0.35}
-              ground={COLORS[3].bg}
-            >
-              <Bird />
-            </BubbleSvg>
-          }
-          stage={
-            <Product
-              src={albatross.src}
-              alt="Albatross with an inbox on the left and its assistant on the right, showing a finished presentation and the files it used. The messages are sample data."
-            />
-          }
-          more="What it does"
-          go={<Go href="https://mail.lab86.io">Open Albatross</Go>}
-        >
-          <p className="lead">
-            An email and calendar app that sorts your mail, shows your calendar
-            and tasks, and writes you a brief each morning.
-          </p>
-          <ul>
-            <li>
-              Puts Google, Microsoft, iCloud and IMAP accounts in one place.
-            </li>
-            <li>
-              Its assistant works through more than 200 typed tools to triage,
-              summarize, draft, label and plan.
-            </li>
-          </ul>
-          <p className="stack">
-            Next.js, TypeScript, Convex, Nylas, Vercel AI SDK, Stripe
-          </p>
-        </Project>
-
-        <Project
-          {...project(4, "statpearls", "StatPearls")}
+          {...project(2, "statpearls", "StatPearls")}
           stage={
             <div className="rebuild">
               <BubbleSvg
                 movable
                 markup={statpearlsLogo}
                 label="StatPearls logo"
-                show={shown(4)}
+                show={shown(2)}
                 delay={0.2}
-                ground={COLORS[4].bg}
+                ground={COLORS[2].bg}
               />
               <div className="proof" data-fade>
                 <Compare
-                  show={shown(4)}
+                  show={shown(2)}
                   width={1440}
                   height={900}
                   label="How much of the old StatPearls home page to show"
@@ -432,14 +345,14 @@ export default function Home() {
         </Project>
 
         <Project
-          {...project(5, "cardhunt", "CardHunt")}
+          {...project(3, "cardhunt", "CardHunt")}
           stage={
             <BubbleSvg
               movable
               className="object"
-              show={shown(5)}
+              show={shown(3)}
               delay={0.1}
-              ground={COLORS[5].bg}
+              ground={COLORS[3].bg}
             >
               <Cards />
             </BubbleSvg>
@@ -466,6 +379,85 @@ export default function Home() {
           </ul>
           <p className="stack">
             TypeScript, Node.js, Fastify, Elasticsearch, PostgreSQL, Redis, AWS
+          </p>
+        </Project>
+
+        <Project
+          {...project(4, "music", "Music")}
+          charm={
+            <BubbleSvg
+              movable
+              show={shown(4)}
+              delay={0.35}
+              ground={COLORS[4].bg}
+            >
+              <Note />
+            </BubbleSvg>
+          }
+          stage={
+            <Product
+              src={music.src}
+              alt="The Lab86 Music home page, with a box for pasting a song link and buttons to connect Spotify, Apple Music, TIDAL, YouTube Music and Deezer."
+            />
+          }
+          more="How it works"
+          go={<Go href="https://music.lab86.io">Open Lab86 Music</Go>}
+        >
+          <p className="lead">
+            Paste a song link and get the same song on Spotify, Apple Music,
+            Deezer, TIDAL, YouTube Music and Amazon Music. No account needed.
+          </p>
+          <ul>
+            <li>
+              Matches songs by ISRC, the ID every recording carries, then by
+              fuzzy search, and scores how sure it is.
+            </li>
+            <li>
+              Converts whole playlists, and comes with a public API, an iOS
+              Shortcut and share links.
+            </li>
+          </ul>
+          <p className="stack">
+            Next.js, TypeScript, PostgreSQL, Drizzle, Apple MusicKit
+          </p>
+        </Project>
+
+        <Project
+          {...project(5, "albatross", "Albatross")}
+          charm={
+            <BubbleSvg
+              movable
+              show={shown(5)}
+              delay={0.35}
+              ground={COLORS[5].bg}
+            >
+              <Bird />
+            </BubbleSvg>
+          }
+          stage={
+            <Product
+              src={albatross.src}
+              alt="Albatross with an inbox on the left and its assistant on the right, showing a finished presentation and the files it used. The messages are sample data."
+            />
+          }
+          more="What it does"
+          go={<Go href="https://mail.lab86.io">Open Albatross</Go>}
+        >
+          <p className="lead">
+            An email and calendar app that sorts your mail, shows your calendar
+            and tasks, and writes you a brief each morning.
+          </p>
+          <ul>
+            <li>
+              Puts Google, Microsoft, iCloud and IMAP accounts in one place.
+            </li>
+            <li>
+              Its assistant works through more than 200 typed tools to triage,
+              summarize, draft, label and plan.
+            </li>
+          </ul>
+          <p className="stack">
+            Next.js, TypeScript, Convex, Nylas, Vercel AI SDK, Stripe
           </p>
         </Project>
 
@@ -595,50 +587,37 @@ export default function Home() {
         </section>
       </main>
 
-      <nav className="index" aria-label="Pages">
-        {PARTS.map(({ name, to, pages }) => {
-          const here = pages.findIndex(([page]) => page === at.near);
-          // Every page of this kind and the pages beside it, in the order they come.
-          const counts = pages.map(([, id]) => 1 + (DETAILS[id]?.length ?? 0));
-          const sum = (n: number) =>
-            counts.slice(0, n).reduce((a, b) => a + b, 0);
-          return (
-            <a
+      <nav
+        className="index"
+        aria-label="Work"
+        hidden={!working && !(at.near === HIRE && at.side[HIRE])}
+      >
+        {at.near === HIRE ? (
+          <a className="back" href="#hire">
+            <Chevron d="M12.5 4 6.5 10l6 6" />
+            All cards
+          </a>
+        ) : (
+          PARTS.map(({ name, pages }) => (
+            <span
               key={name}
               className="part"
-              href={`#${to}`}
-              aria-current={here >= 0 || undefined}
+              role="group"
+              aria-label={name}
+              data-open={pages.some(([page]) => page === at.near) || undefined}
             >
-              {name}
-              {here >= 0 && (
-                <Way of={sum(9)} at={sum(here) + (at.side[at.near] ?? 0)} />
-              )}
-            </a>
-          );
-        })}
-        <a
-          className="part"
-          href="#jakob"
-          aria-current={at.near === JAKOB || undefined}
-        >
-          Jakob
-        </a>
-        {PARTS.map(({ name, pages }) => (
-          <span
-            key={name}
-            className="inside"
-            hidden={!pages.some(([page]) => page === at.near)}
-          >
-            {pages.map(([page, id, name]) => (
-              <a key={id} href={`#${id}`}>
-                {name}
-                {at.near === page && (
-                  <Way of={1 + DETAILS[id].length} at={at.side[page] ?? 0} />
-                )}
-              </a>
-            ))}
-          </span>
-        ))}
+              {pages.map(([page, id, name]) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={at.near === page || undefined}
+                >
+                  {name}
+                </a>
+              ))}
+            </span>
+          ))
+        )}
       </nav>
     </>
   );
@@ -682,15 +661,6 @@ function Title({
     </h2>
   );
 }
-
-/** How far along its pages you are. */
-const Way = ({ of, at }: { of: number; at: number }) => (
-  <i
-    className="way"
-    aria-hidden
-    style={{ "--of": of, "--at": at } as CSSProperties}
-  />
-);
 
 const name = (d: Detail) => d.title.filter(Boolean).join(" ");
 
@@ -743,6 +713,10 @@ function Project({
   children: ReactNode;
 }) {
   const details = DETAILS[id];
+  const after = INDEX[INDEX.findIndex(([, it]) => it === id) + 1];
+  const then: [string, string] = after
+    ? [after[1], after[2]]
+    : ["jakob", "About me"];
   return (
     <section
       className={`page project ${kind}`}
@@ -771,7 +745,13 @@ function Project({
           </div>
           <Posters details={details} tones={tones} live={on ? side : 0} />
         </div>
-        <Pager details={details} tones={tones} side={side} turn={turn} />
+        <Pager
+          details={details}
+          tones={tones}
+          side={side}
+          turn={turn}
+          then={then}
+        />
       </div>
     </section>
   );
@@ -813,21 +793,30 @@ const Posters = ({
   </>
 );
 
-/** The buttons that turn them. */
+/** The buttons that turn them. After the last one, the way on to whatever comes below. */
 function Pager({
   details,
   tones,
   side,
   turn,
+  then,
 }: {
   details: Detail[];
   tones: PageColors[];
   side: number;
   turn: (by: number) => void;
+  /** where to go from the last page */
+  then: [id: string, name: string];
 }) {
   const next = details[side];
+  // The cards are a table to come back to, not the first page of what is beside them.
+  const own = details === PLAYS ? 0 : 1;
   return (
     <div className="pager" data-fade style={vars(tones[side])}>
+      <span className="count">
+        <span className="sr-only">Page </span>
+        {side + own} of {details.length + own}
+      </span>
       <Button
         aria-label="Previous page"
         disabled={!side}
@@ -835,14 +824,19 @@ function Pager({
       >
         <Chevron d="M12.5 4 6.5 10l6 6" />
       </Button>
-      <Button
-        aria-label={next ? `Next page: ${name(next)}` : "Next page"}
-        disabled={!next}
-        onClick={() => turn(1)}
-      >
-        {next && <span>{name(next)}</span>}
-        <Chevron d="M7.5 4 13.5 10l-6 6" />
-      </Button>
+      {next ? (
+        <Button aria-label={`Next page: ${name(next)}`} onClick={() => turn(1)}>
+          <span>{name(next)}</span>
+          <Chevron d="M7.5 4 13.5 10l-6 6" />
+        </Button>
+      ) : (
+        <Button asChild>
+          <a href={`#${then[0]}`} aria-label={`Next: ${then[1]}`}>
+            <span>Next: {then[1]}</span>
+            <Chevron d="M4 7.5 10 13.5l6-6" />
+          </a>
+        </Button>
+      )}
     </div>
   );
 }

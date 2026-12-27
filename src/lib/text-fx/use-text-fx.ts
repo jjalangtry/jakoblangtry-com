@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { rgb } from "./field";
+import { lines, rgb } from "./field";
 
 /** What an effect gets to draw on. Lengths are css px, measured from the top left of the text. */
 export interface Stage {
@@ -41,13 +41,19 @@ export interface FxOptions {
   ground?: string;
   /** Room around the text, in em. */
   bleed: number;
-  /** Hand over to the real text once the entrance ends. */
+  /**
+   * Under a finger, hand over to the real text whenever nothing moves. With a mouse the drawing
+   * stays, because letters that change hands under the pointer seem to change size.
+   */
   restAsText?: boolean;
   /** Appear and disappear without moving, for a word that two views share. */
   instant?: boolean;
   /** Text that is simply there from the start. The effect only answers the pointer. */
   still?: boolean;
-  /** How far off the text the pointer still counts, in css px. */
+  /**
+   * The pointer counts on the lines of letters, from their highest point to their lowest, and this
+   * many css px around them. Leave it out and it counts on the whole box.
+   */
   near?: number;
   /** The length effects are relative to. The font size unless given. */
   scale?: (box: DOMRect) => number;
@@ -161,7 +167,13 @@ export function useTextFx<T extends HTMLElement>(
     let over = false;
     let pressed = false;
     let grip: "over" | "held" | void;
+    /** where the pointer counts, from the top left of the text */
+    let spots: { x: number; y: number; w: number; h: number }[] = [];
+    /** the size and screen that the drawing was made for */
+    let made = "";
     const set = (v: string) => (r.dataset.fx = v);
+    const hands = matchMedia("(hover: none)");
+    const asText = () => !!opts.current.restAsText && hands.matches;
 
     /** Tells the effect where the pointer is, if it is on the text or right next to it. */
     const feel = () => {
@@ -171,13 +183,22 @@ export function useTextFx<T extends HTMLElement>(
         const b = t.getBoundingClientRect();
         const x = mouse.x - b.left;
         const y = mouse.y - b.top;
-        const by = grip === "held" ? Infinity : (opts.current.near ?? 0);
-        if (x > -by && y > -by && x < b.width + by && y < b.height + by)
+        const by = opts.current.near ?? 0;
+        if (
+          grip === "held" ||
+          spots.some(
+            (s) =>
+              x > s.x - by &&
+              y > s.y - by &&
+              x < s.x + s.w + by &&
+              y < s.y + s.h + by,
+          )
+        )
           p = { x, y, down: mouse.down && pressed, touch: mouse.touch };
       }
       if (!p && !over) return;
       over = !!p;
-      if (over && opts.current.restAsText) set("live");
+      if (over) set("live");
       grip = fx.point(p);
       r.style.cursor = grip ? (grip === "held" ? "grabbing" : "grab") : "";
       run(frame);
@@ -193,7 +214,7 @@ export function useTextFx<T extends HTMLElement>(
         opts.current.onShown?.();
       }
       if (!shown) set("off");
-      else if (opts.current.restAsText && !over) set("text");
+      else if (asText() && !over) set("text");
       return false;
     };
     const apply = () => {
@@ -202,7 +223,8 @@ export function useTextFx<T extends HTMLElement>(
       if (opts.current.still) {
         shown = want;
         fx.settle();
-        set("text");
+        set(asText() ? "text" : "live");
+        run(frame);
         feel();
       } else if (opts.current.instant) {
         shown = want;
@@ -254,11 +276,18 @@ export function useTextFx<T extends HTMLElement>(
       const bleed = Math.ceil(size * opts.current.bleed);
       const dpr = Math.min(devicePixelRatio || 1, 2);
       const g = c.getContext("2d");
+      spots =
+        opts.current.near === undefined
+          ? [{ x: 0, y: 0, w: box.width, h: box.height }]
+          : lines(t);
       let next: Effect | null = null;
       if (g && box.width && !calm.matches) {
         c.width = Math.ceil((box.width + bleed * 2) * dpr);
         c.height = Math.ceil((box.height + bleed * 2) * dpr);
-        c.style.cssText = `left:${box.left - home.left - bleed}px;top:${box.top - home.top - bleed}px;width:${c.width / dpr}px;height:${c.height / dpr}px`;
+        // In em, so that it grows and shrinks with the text until it is drawn again.
+        const em = parseFloat(getComputedStyle(c).fontSize);
+        const at = (px: number) => `${px / em}em`;
+        c.style.cssText = `left:${at(box.left - home.left - bleed)};top:${at(box.top - home.top - bleed)};width:${at(c.width / dpr)};height:${at(c.height / dpr)}`;
         next = await makeRef.current({
           text: t,
           g,
@@ -307,16 +336,20 @@ export function useTextFx<T extends HTMLElement>(
     addEventListener("pointerup", up);
     addEventListener("pointercancel", up);
 
-    let W = 0;
-    const ro = new ResizeObserver(() => {
-      const w = t.getBoundingClientRect().width;
-      if (Math.abs(w - W) < 0.5) return;
-      const first = !W;
-      W = w;
+    /** Draws it again if the text has another size now, or is on a screen of another density. */
+    const check = () => {
+      const w = Math.round(t.getBoundingClientRect().width * 2);
+      const now = `${w} ${getComputedStyle(t).fontSize} ${devicePixelRatio}`;
+      if (!w || now === made) return;
+      const first = !made;
+      made = now;
       clearTimeout(settleTimer);
       settleTimer = window.setTimeout(build, first ? 0 : 140);
-    });
-    ro.observe(t);
+    };
+    // The root, because browsers don't report the size of inline text.
+    const ro = new ResizeObserver(check);
+    ro.observe(r);
+    addEventListener("resize", check);
     let io: IntersectionObserver | undefined;
     if (opts.current.show === undefined) {
       io = new IntersectionObserver(
@@ -337,6 +370,7 @@ export function useTextFx<T extends HTMLElement>(
       clearTimeout(settleTimer);
       live.delete(frame);
       ro.disconnect();
+      removeEventListener("resize", check);
       io?.disconnect();
       calm.removeEventListener("change", build);
       unwatch();

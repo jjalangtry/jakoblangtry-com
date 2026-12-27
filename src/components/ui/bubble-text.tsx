@@ -70,7 +70,7 @@ export function BubbleText({
         },
       );
     },
-    { show, delay, instant, bleed: 0.4 + pull, near: 14, onShown },
+    { show, delay, instant, bleed: 0.4 + pull, near: 6, onShown },
     `${children} ${swell} ${pull} ${stagger} ${outline}`,
   );
   return (

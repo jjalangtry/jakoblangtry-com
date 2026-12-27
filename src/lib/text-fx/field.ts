@@ -82,6 +82,23 @@ export function readLettering(el: HTMLElement): Lettering {
   };
 }
 
+/** The lines of an element's text, each as wide and as high as its letters are painted. */
+export function lines(el: HTMLElement) {
+  const out: { y: number; l: number; r: number; t: number; b: number }[] = [];
+  for (const { y, box } of readLettering(el).letters) {
+    let at = out.find((o) => Math.abs(o.y - y) < 1);
+    if (!at) {
+      at = { y, l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
+      out.push(at);
+    }
+    at.l = Math.min(at.l, box.x);
+    at.r = Math.max(at.r, box.x + box.w);
+    at.t = Math.min(at.t, box.y);
+    at.b = Math.max(at.b, box.y + box.h);
+  }
+  return out.map(({ l, r, t, b }) => ({ x: l, y: t, w: r - l, h: b - t }));
+}
+
 /** Texels worth spending on the longest side of a shape, given its size on screen. */
 export const detail = (box: { w: number; h: number }, dpr: number) =>
   Math.min(240, Math.max(72, Math.max(box.w, box.h) * dpr * 1.15));

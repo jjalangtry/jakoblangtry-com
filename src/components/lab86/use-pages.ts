@@ -110,9 +110,6 @@ export function usePages(
       /** on the way to a side page further off: page `from` stands where page `via` belongs */
       hop: null as { from: number; via: number; to: number } | null,
     }));
-    const links = pages.map((p) =>
-      document.querySelector(`.index .inside a[href="#${p.el.id}"]`),
-    );
     let vw = 0;
     let vh = 0;
     let step = 1;
@@ -327,11 +324,7 @@ export function usePages(
       }
       if (i === current) return;
       current = i;
-      pages.forEach((p, j) => {
-        p.el.classList.toggle("on", j === i);
-        if (j === i) links[j]?.setAttribute("aria-current", "true");
-        else links[j]?.removeAttribute("aria-current");
-      });
+      pages.forEach((p, j) => p.el.classList.toggle("on", j === i));
     }
 
     /** Once everything is still, the address names the page on screen, to share or reload. */

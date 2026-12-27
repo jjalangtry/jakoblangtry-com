@@ -23,20 +23,8 @@ const Bubbles = (props: ComponentProps<typeof BubbleText>) => (
   />
 );
 
-/** The three kinds of work, in the order and the lettering their pages come in. */
+/** The three kinds of work, in the order their pages come in, with their lettering. */
 export const KINDS: Kind[] = [
-  {
-    name: "Projects",
-    to: "music",
-    what: "Products I make and run myself",
-    bg: "#8ed05f",
-    ink: "#10250b",
-    Lettering: Bubbles,
-    work: [
-      ["music", "Lab86 Music", "Song links for any app"],
-      ["albatross", "Albatross", "Email, calendar and tasks"],
-    ],
-  },
   {
     name: "Consulting",
     to: "statpearls",
@@ -47,6 +35,18 @@ export const KINDS: Kind[] = [
     work: [
       ["statpearls", "StatPearls", "Software consultant"],
       ["cardhunt", "CardHunt", "Head of engineering"],
+    ],
+  },
+  {
+    name: "Projects",
+    to: "music",
+    what: "Products I make and run myself",
+    bg: "#8ed05f",
+    ink: "#10250b",
+    Lettering: Bubbles,
+    work: [
+      ["music", "Lab86 Music", "Song links for any app"],
+      ["albatross", "Albatross", "Email, calendar and tasks"],
     ],
   },
   {
