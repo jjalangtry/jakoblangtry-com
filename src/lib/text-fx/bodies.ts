@@ -56,8 +56,8 @@ export interface BodyScene {
   shadow?: number;
   /** draw them flat, with an outline in this colour, instead of blown up */
   flat?: [number, number, number];
-  /** how wide a dent the pointer makes, relative to `size` */
-  dent?: number;
+  /** how far around the pointer a blown up body swells, relative to `size` */
+  swell?: number;
   /** how long one body takes to form, in seconds */
   span?: number;
   /** how far a body can be pulled out of place, relative to `size`. It springs back when let go. */
@@ -69,7 +69,7 @@ const GRID = 24;
 
 /**
  * Soft bodies that bubble in: air bubbles rise, find their places and merge into the shape.
- * They dent under the pointer, can be pulled out of place, and wobble when let go.
+ * They swell under the pointer, can be pulled out of place, and wobble when let go.
  */
 export async function bodies(
   specs: BodySpec[],
@@ -121,8 +121,9 @@ export async function bodies(
   let held = -1;
   const from = { x: 0, y: 0 };
   const pull = { x: 0, y: 0 };
-  const dent = { x: 0, y: 0, s: 0, v: 0 };
-  /** Flat letters rise and fatten near the pointer, like all lettering. Blown up ones dent. */
+  /** How much more air a blown up body holds: a little under the pointer, more when pressed. */
+  const puff = { x: 0, y: 0, s: 0, v: 0, body: -1 };
+  /** Flat letters rise and fatten near the pointer, like all lettering. Blown up ones swell. */
   const touch = scene.flat ? new Touch(scene.size) : null;
   const drop = () => {
     held = -1;
@@ -139,8 +140,9 @@ export async function bodies(
       let m = 1;
       let k = 0;
       const stretch = ((Math.abs(b.ox) - Math.abs(b.oy)) / size) * 0.3;
-      let sx = 1 + b.squash + stretch;
-      let sy = 1 - b.squash - stretch;
+      const grow = 1 + (bi === puff.body ? puff.s * 0.045 : 0);
+      let sx = grow + b.squash + stretch;
+      let sy = grow - b.squash - stretch;
       if (mode === "in") {
         const e = (t - b.at) / span;
         if (e <= 0) return null;
@@ -225,12 +227,12 @@ export async function bodies(
                     touch.reach,
                     touch.s,
                   ]
-                : hit === i || dent.s > 0.002
+                : i === puff.body
                   ? [
-                      dent.x - b.shape.cx - b.ox,
-                      dent.y - b.shape.cy - b.oy,
-                      size * (scene.dent ?? 0.16),
-                      i === hit ? dent.s : 0,
+                      puff.x - b.shape.cx - b.ox,
+                      puff.y - b.shape.cy - b.oy,
+                      size * (scene.swell ?? 0.3),
+                      puff.s * -0.3,
                     ]
                   : [0, 0, 1, 0],
               uTilt: ptr
@@ -268,7 +270,7 @@ export async function bodies(
       visible = false;
       t0 = now;
       ptr = null;
-      dent.s = dent.v = 0;
+      puff.s = puff.v = 0;
       drop();
     },
     settle() {
@@ -277,7 +279,9 @@ export async function bodies(
     },
     point(p) {
       touch?.point(p);
-      if (p && held < 0) {
+      const press = !!p?.down && !ptr?.down;
+      // What is pressed stays pressed until it is let go, however the hand moves.
+      if (p && held < 0 && (press || !p.down || !!touch)) {
         // The topmost body under the pointer takes the push.
         const at = all.findLastIndex((b) => {
           const x = Math.floor(
@@ -294,9 +298,10 @@ export async function bodies(
             b.hits[y * GRID + x] === 1
           );
         });
-        if (p.down && at >= 0) all[at].v += 1.6;
-        else if (!touch && at !== hit && at >= 0) all[at].v += 0.7;
+        if (touch && press && at >= 0) all[at].v += 1.6;
+        else if (!touch && !p.down && at !== hit && at >= 0) all[at].v += 0.7;
         hit = at;
+        if (at >= 0) puff.body = at;
         if (scene.pull && p.down && !p.touch && at >= 0) {
           held = at;
           from.x = p.x - all[at].ox;
@@ -315,8 +320,8 @@ export async function bodies(
         pull.y = y * give;
       }
       if (p) {
-        dent.x = p.x;
-        dent.y = p.y;
+        puff.x = p.x;
+        puff.y = p.y;
       }
       ptr = p;
       return held >= 0 ? "held" : hit >= 0 && scene.pull ? "over" : undefined;
@@ -330,10 +335,10 @@ export async function bodies(
       let busy = mode !== "rest";
       if (mode !== "out" && visible) {
         if (touch?.step(dt)) busy = true;
-        const goal = ptr && hit >= 0 ? (ptr.down ? 0.75 : 0.32) : 0;
-        dent.v += ((goal - dent.s) * 190 - dent.v * 11) * dt;
-        dent.s += dent.v * dt;
-        if (Math.abs(goal - dent.s) + Math.abs(dent.v) * 0.1 > 0.004)
+        const goal = ptr && hit >= 0 ? (ptr.down ? 1 : 0.3) : 0;
+        puff.v += ((goal - puff.s) * 190 - puff.v * 11) * dt;
+        puff.s += puff.v * dt;
+        if (Math.abs(goal - puff.s) + Math.abs(puff.v) * 0.1 > 0.004)
           busy = true;
         for (const [i, b] of all.entries()) {
           // Neighbours lean the way the held one is pulled.

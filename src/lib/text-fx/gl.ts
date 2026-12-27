@@ -53,7 +53,7 @@ vec2 F(vec2 p){
   }
   if(uDent.w!=0.){
     vec2 q=(p-uDent.xy)/uDent.z; float n=uDent.w*exp(-dot(q,q));
-    if(uFlat>0.) g.x+=n*uSize*.011; else g.y*=1.-n; // flat letters fatten, blown up ones dent
+    if(uFlat>0.) g.x+=n*uSize*.011; else g.y*=1.-n; // flat letters fatten, blown up ones swell (w is negative)
   }
   return g;
 }

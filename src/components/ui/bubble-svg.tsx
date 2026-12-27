@@ -33,7 +33,7 @@ export interface BubbleSvgProps extends React.ComponentProps<"span"> {
 
 /**
  * Inflates any flat SVG into one soft body with the drawing printed on it, colours, gradients and
- * all. It bubbles in, and gives under the pointer as a single thing.
+ * all. It bubbles in, swells under the pointer and puffs up when pressed, as a single thing.
  */
 export function BubbleSvg({
   markup,
@@ -168,7 +168,7 @@ async function inflate(s: Stage, gain: number) {
   );
   return bodies([{ at: 0, art: true, color: [0.5, 0.5, 0.5], gain, shape }], {
     ...s,
-    dent: 0.45,
+    swell: 0.6,
     art: { canvas: await artwork(svg, s), x: 0, y: 0, w: s.w, h: s.h },
   });
 }
