@@ -199,7 +199,7 @@
 .home span {
   align-self: center;
   margin-left: 10px;
-  font: var(--display-weight) 1.75em / 1 var(--display);
+  font: var(--display-weight) 2.5em / 1 var(--display);
 }
 .bar nav a[aria-current] {
   text-decoration: underline;
