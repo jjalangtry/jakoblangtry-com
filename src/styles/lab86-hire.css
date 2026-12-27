@@ -429,6 +429,27 @@ html:not(.paged, .fitting) .hold {
   margin-top: 1em;
   line-height: 1.4;
 }
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.close:hover {
+  background: color-mix(in srgb, var(--print) 10%, transparent);
+}
+.close svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
 .failed {
   margin-top: 0.8em;
   line-height: 1.4;
@@ -688,6 +709,13 @@ html:not(.paged, .fitting) .hold {
   }
   .paper .dear {
     display: none;
+  }
+  .close {
+    top: 3px;
+    right: 3px;
+  }
+  .dear + .who {
+    padding-right: 26px;
   }
   .wants {
     font-size: 1.42em;

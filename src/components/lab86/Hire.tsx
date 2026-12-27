@@ -5,6 +5,8 @@ import {
   useState,
   type CSSProperties,
   type FormEvent,
+  type MouseEvent,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/button";
@@ -217,6 +219,7 @@ export function Hire({
   pick,
   note,
   onPick,
+  onBack,
   children,
 }: {
   show: boolean;
@@ -224,12 +227,14 @@ export function Hire({
   /** what the page beside the hand wrote, for the letter of its card */
   note: Note | null;
   onPick: (pick: Pick) => void;
+  onBack: () => void;
   /** what lies under the hand */
   children: ReactNode;
 }) {
   const offer = OFFERS.find((o) => o.rank === pick);
   const hand = useRef<HTMLUListElement>(null);
   const letter = useRef<HTMLFormElement>(null);
+  const table = useRef<HTMLDivElement>(null);
   const put = (rank: Pick) => {
     onPick(rank);
     // On to the first blank, but not on a phone, where that would bring up the keyboard.
@@ -242,17 +247,51 @@ export function Hire({
         420,
       );
   };
-  const back = () => {
-    onPick(null);
+  // Back in the hand, by whichever way, the keyboard is on the card that was out.
+  const last = useRef<Pick>(null);
+  useEffect(() => {
+    const was = last.current;
+    last.current = pick;
+    const at = document.activeElement;
+    if (!was || pick || !show) return;
+    if (at !== document.body && !table.current?.contains(at)) return;
     const i = Math.max(
       0,
-      OFFERS.findIndex((o) => o.rank === pick),
+      OFFERS.findIndex((o) => o.rank === was),
     );
     hand.current?.querySelectorAll("button")[i]?.focus({ preventScroll: true });
+  }, [pick, show]);
+  useEffect(() => {
+    if (!pick || !show) return;
+    const key = (e: globalThis.KeyboardEvent) =>
+      e.key === "Escape" && !e.isComposing && onBack();
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [pick, show, onBack]);
+  // A press on the bare table puts the card back as well. It has to begin there too, or
+  // selecting what is in the letter could end it; and with a finger the first one only puts the
+  // keyboard away.
+  const bare = useRef(false);
+  const press = (e: PointerEvent) => {
+    bare.current =
+      !!pick &&
+      !(e.target as Element).closest(".card, .letter, h1") &&
+      !(
+        e.pointerType !== "mouse" &&
+        document.activeElement?.matches("input, textarea")
+      );
+  };
+  const release = (e: MouseEvent) => {
+    if (bare.current && !(e.target as Element).closest(".card, .letter, h1"))
+      onBack();
+    bare.current = false;
   };
   let k = 0;
   return (
     <div
+      ref={table}
+      onPointerDown={press}
+      onClick={release}
       className={cn(
         "felt",
         show && "dealt",
@@ -302,7 +341,7 @@ export function Hire({
                   <button
                     type="button"
                     aria-pressed={o.rank === pick}
-                    onClick={() => (o.rank === pick ? back() : put(o.rank))}
+                    onClick={() => (o.rank === pick ? onBack() : put(o.rank))}
                   >
                     {o.name}
                   </button>
@@ -329,7 +368,8 @@ export function Hire({
           ask={(offer ?? PLAIN).ask}
           play={offer?.play}
           note={note && note.rank === pick ? note.text : ""}
-          back={back}
+          open={!!pick}
+          back={onBack}
         />
       </div>
     </div>
@@ -351,6 +391,7 @@ function Letter({
   ask,
   play,
   note,
+  open,
   back,
 }: {
   form: React.RefObject<HTMLFormElement | null>;
@@ -358,6 +399,7 @@ function Letter({
   ask: string;
   play?: Offer["play"];
   note: string;
+  open: boolean;
   back: () => void;
 }) {
   const id = useId();
@@ -393,6 +435,16 @@ function Letter({
   useEffect(() => {
     if (state === "sent") done.current?.focus({ preventScroll: true });
   }, [state]);
+
+  // Once a sent one is off the table, the next is a new one.
+  useEffect(() => {
+    if (open || state !== "sent") return;
+    const t = setTimeout(() => {
+      setBy((b) => ({ ...b, message: "" }));
+      setState("writing");
+    }, 400);
+    return () => clearTimeout(t);
+  }, [open, state]);
 
   const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -486,9 +538,6 @@ function Letter({
           <Button className="go" disabled={state === "sending"}>
             {state === "sending" ? "Sending" : "Send letter"}
           </Button>
-          <Button type="button" className="go quiet" onClick={back}>
-            Pick another card
-          </Button>
         </div>
         {state === "failed" && (
           <p className="failed" role="alert">
@@ -497,22 +546,24 @@ function Letter({
             wrote already in it.
           </p>
         )}
+        <button
+          type="button"
+          className="close"
+          aria-label="Back to all cards"
+          onClick={back}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden>
+            <path d="M4 4l12 12M16 4 4 16" />
+          </svg>
+        </button>
       </form>
       <div className="reverse sent" inert={state !== "sent"}>
         <Mark />
         <p ref={done} tabIndex={-1}>
           Sent. I’ll write back to {by.email}.
         </p>
-        <Button
-          type="button"
-          className="go"
-          onClick={() => {
-            setBy((b) => ({ ...b, message: "" }));
-            setState("writing");
-            back();
-          }}
-        >
-          Write another
+        <Button type="button" className="go" onClick={back}>
+          Back to the cards
         </Button>
       </div>
     </div>

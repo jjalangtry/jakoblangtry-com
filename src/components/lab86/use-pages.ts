@@ -680,12 +680,12 @@ export function usePages(
       go(i, Math.max(0, side), now, straight);
     };
     /** the address of a link that has been followed before the browser says so */
-    let asked = "";
+    let asked: string | null = null;
     // For an address typed or pasted in, the browser is moving sideways to it as well, and would
     // cut a slide off halfway.
     const follows = () => {
       if (location.hash !== asked) visit(false, location.hash, true);
-      asked = "";
+      asked = null;
     };
     // Following the click itself gets there before the browser starts to scroll past every page on
     // the way. It still moves the address and the focus.
@@ -694,7 +694,7 @@ export function usePages(
       const a = (e.target as Element).closest?.('a[href^="#"]');
       const hash = a?.getAttribute("href");
       if (!hash) return;
-      asked = hash === location.hash ? "" : hash;
+      asked = hash === location.hash ? null : hash;
       if (paged) {
         root.style.scrollBehavior = "auto";
         setTimeout(() => (root.style.scrollBehavior = ""), 60);

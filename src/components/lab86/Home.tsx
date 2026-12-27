@@ -23,9 +23,10 @@ import { Mark } from "./Mark";
 import { Bird, Cards, Note, Pack, Transceiver } from "./Objects";
 import { KINDS, Split } from "./Split";
 import { DETAILS, type Detail } from "./details";
-import { cardFor, Hire, type Pick } from "./Hire";
+import { cardFor, Hire } from "./Hire";
 import { Begin, PLAYS, type Note as Written } from "./Plays";
 import { usePages, type PageColors } from "./use-pages";
+import { usePick } from "./use-pick";
 
 const COLORS: PageColors[] = [
   { bg: "#cbe2b8", ink: "#163a19", soft: "#2f7a2c" },
@@ -123,13 +124,16 @@ export default function Home() {
   const main = useRef<HTMLElement>(null);
   const ground = useRef<HTMLCanvasElement>(null);
   const at = usePages(main, ground, TONES);
-  const [pick, setPick] = useState<Pick>(null);
+  const { pick, take, back, bring } = usePick();
   const [note, setNote] = useState<Written | null>(null);
   /** From a page beside the hand to the letter, with what it wrote. */
-  const begin = useCallback((n: Written) => {
-    setNote(n);
-    setPick(n.rank);
-  }, []);
+  const begin = useCallback(
+    (n: Written) => {
+      setNote(n);
+      bring(n.rank);
+    },
+    [bring],
+  );
   const shown = (i: number) =>
     at.paged ? at.active === i : at.seen.includes(i);
 
@@ -197,7 +201,7 @@ export default function Home() {
                   at.near === JAKOB ? "jakob" : id,
                   side?.id,
                 );
-                if (card) setPick(card);
+                if (card) bring(card);
               }}
             >
               Hire me
@@ -221,7 +225,8 @@ export default function Home() {
                   show={shown(HIRE)}
                   pick={pick}
                   note={note}
-                  onPick={setPick}
+                  onPick={take}
+                  onBack={back}
                 >
                   <nav
                     className="seen"
@@ -564,7 +569,7 @@ export default function Home() {
               <ul className="links">
                 <li>
                   <Button asChild className="go">
-                    <a href="#hire" onClick={() => setPick("J")}>
+                    <a href="#hire" onClick={() => bring("J")}>
                       Hire me
                     </a>
                   </Button>
@@ -590,13 +595,20 @@ export default function Home() {
       <nav
         className="index"
         aria-label="Work"
-        hidden={!working && !(at.near === HIRE && at.side[HIRE])}
+        hidden={!working && !(at.near === HIRE && (at.side[HIRE] || pick))}
       >
         {at.near === HIRE ? (
-          <a className="back" href="#hire">
-            <Chevron d="M12.5 4 6.5 10l6 6" />
-            All cards
-          </a>
+          at.side[HIRE] ? (
+            <a className="back" href="#hire">
+              <Chevron d="M12.5 4 6.5 10l6 6" />
+              All cards
+            </a>
+          ) : (
+            <button type="button" className="back" onClick={back}>
+              <Chevron d="M12.5 4 6.5 10l6 6" />
+              All cards
+            </button>
+          )
         ) : (
           PARTS.map(({ name, pages }) => (
             <span
