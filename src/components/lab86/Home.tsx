@@ -459,7 +459,7 @@ export default function Home() {
               mean.
             </li>
             <li>
-              A page for each of nearly 200,000 cards, so looking one up in
+              A page for each of more than 180,000 cards, so looking one up in
               Google leads to its price.
             </li>
             <li>Releases that can be undone, and backups that get checked.</li>

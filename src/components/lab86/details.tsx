@@ -861,7 +861,7 @@ export const DETAILS: Record<string, Detail[]> = {
       text: (
         <>
           <p>
-            Nearly 200,000 cards have a page of their own, so a collector who
+            More than 180,000 cards have a page of their own, so a collector who
             looks one up in Google lands on its price and not on a search box.
           </p>
           <p>
