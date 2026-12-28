@@ -1,0 +1,328 @@
+---
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow, nosnippet");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,nosnippet" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Copy Paste · Lab86</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong
+          ><svg
+            width="24"
+            height="26"
+            viewBox="0 0 24 26"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            aria-hidden="true"
+            ><rect x="2" y="2" width="14" height="17" rx="2"></rect><rect
+              x="8"
+              y="7"
+              width="14"
+              height="17"
+              rx="2"
+              fill="#ffcd56"></rect></svg
+          > Lab86</strong
+        ><span>SHARED CLIPBOARD</span>
+      </header>
+      <h1>Copy Paste</h1>
+      <p>
+        Paste text here and press <b>Save</b>. Open this page on the other
+        computer and press <b>Copy</b>.
+      </p>
+      <section>
+        <div class="bar">
+          <span id="count">Plain text</span><button id="refresh"
+            >↻ Refresh</button
+          >
+        </div>
+        <textarea
+          id="pad"
+          aria-label="Shared plain text"
+          placeholder="Paste or type here…"
+          wrap="off"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          disabled></textarea>
+        <div class="bar actions">
+          <button id="clear" disabled>Clear</button><button id="copy" disabled
+            >Copy</button
+          ><button id="save" disabled>Save</button>
+        </div>
+      </section>
+      <div id="status" role="status">Loading…</div>
+      <footer>
+        <b>Public clipboard.</b> Anyone with this address can read or replace the
+        text. It expires 10 minutes after saving. Keep passwords and private data
+        out.
+      </footer>
+    </main>
+    <script>
+      const pad = document.querySelector<HTMLTextAreaElement>("#pad")!;
+      const button = (id: string) =>
+        document.querySelector<HTMLButtonElement>(id)!;
+      const save = button("#save"),
+        copy = button("#copy"),
+        clear = button("#clear"),
+        refresh = button("#refresh");
+      const status = document.querySelector("#status")!,
+        count = document.querySelector("#count")!;
+      let saved = "",
+        revision = "",
+        expires = 0,
+        busy = false,
+        loaded = false;
+      function update() {
+        const text = pad.value;
+        count.textContent = text.length
+          ? text.length.toLocaleString() +
+            " chars · " +
+            text.split("\n").length +
+            " lines"
+          : "Plain text";
+        pad.disabled = !loaded;
+        pad.readOnly = busy;
+        refresh.disabled = busy;
+        save.disabled = busy || !loaded || !text || text === saved;
+        clear.disabled = busy || !loaded || !(text || saved);
+        copy.disabled = busy || !text;
+      }
+      function describe() {
+        status.textContent =
+          pad.value !== saved
+            ? "Unsaved changes"
+            : expires
+              ? "Saved · Expires at " + new Date(expires).toLocaleTimeString()
+              : "Clipboard empty";
+      }
+      async function sync(text?: string) {
+        if (busy) return;
+        busy = true;
+        update();
+        status.textContent = text === undefined ? "Loading…" : "Saving…";
+        try {
+          const result = await fetch("/api/copypaste", {
+            cache: "no-store",
+            ...(text === undefined
+              ? {}
+              : {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ text, revision }),
+                }),
+          });
+          if (result.status === 409)
+            throw Error(
+              "Another device changed the clipboard. Copy your draft before refreshing.",
+            );
+          if (result.status === 413)
+            throw Error(
+              "Text too large. Try a smaller section (under 256 KB).",
+            );
+          if (!result.ok)
+            throw Error("Could not reach the clipboard. Try again.");
+          const slot = await result.json();
+          saved = pad.value = slot.text;
+          revision = slot.revision;
+          expires = slot.expires;
+          loaded = true;
+          describe();
+        } catch (error) {
+          status.textContent =
+            error instanceof Error ? error.message : "Try again.";
+        } finally {
+          busy = false;
+          update();
+        }
+      }
+      pad.oninput = () => {
+        describe();
+        update();
+      };
+      save.onclick = () => sync(pad.value);
+      refresh.onclick = () => {
+        if (
+          pad.value === saved ||
+          confirm("Discard unsaved changes and reload?")
+        )
+          sync();
+      };
+      clear.onclick = () => {
+        if (confirm("Clear the shared clipboard and this draft?")) sync("");
+      };
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(pad.value);
+          status.textContent = "Copied to clipboard.";
+        } catch {
+          pad.focus();
+          pad.select();
+          status.textContent = "Text selected. Press Ctrl+C or ⌘C to copy.";
+        }
+      };
+      pad.onkeydown = (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          if (!save.disabled) save.click();
+        }
+      };
+      setInterval(() => {
+        if (!busy && expires && Date.now() >= expires) {
+          if (pad.value === saved) pad.value = "";
+          saved = revision = "";
+          expires = 0;
+          update();
+          status.textContent = pad.value
+            ? "Previous save expired. Draft kept locally."
+            : "Expired. Refresh to check for new text.";
+        }
+      }, 1000);
+      sync();
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f7f6f1;
+        color: #20241f;
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(880px, 92%);
+        margin: auto;
+        padding: clamp(20px, 5vh, 60px) 0;
+      }
+      header,
+      strong,
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid #d2d4cb;
+        padding-bottom: 16px;
+      }
+      strong {
+        font-size: 21px;
+        letter-spacing: -1px;
+        gap: 9px;
+      }
+      header span,
+      #count {
+        font:
+          12px ui-monospace,
+          monospace;
+        color: #566156;
+      }
+      header span {
+        letter-spacing: 1.3px;
+      }
+      h1 {
+        font-size: clamp(40px, 6vw, 64px);
+        letter-spacing: -0.064em;
+        margin: 30px 0 8px;
+        line-height: 1.05;
+      }
+      p {
+        margin: 0 0 24px;
+        color: #50574d;
+      }
+      section {
+        border: 1px solid #c5c9bf;
+        border-radius: 15px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 5px 16px #28371d08;
+      }
+      .bar {
+        padding: 8px 16px;
+        gap: 10px;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        height: clamp(240px, 39vh, 560px);
+        resize: vertical;
+        border: solid #e0e3da;
+        border-width: 1px 0;
+        padding: 18px;
+        color: inherit;
+        font:
+          16px/1.6 ui-monospace,
+          Consolas,
+          monospace;
+        tab-size: 4;
+        white-space: pre;
+      }
+      textarea:focus {
+        outline: 2px solid #93721a;
+        outline-offset: -2px;
+      }
+      button {
+        font: 600 15px system-ui;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        border-radius: 9px;
+        padding: 9px 5px;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      button:enabled:hover {
+        filter: brightness(0.92);
+        text-decoration: underline;
+      }
+      .actions {
+        padding: 14px;
+      }
+      #clear {
+        margin-right: auto;
+        color: #8a392c;
+      }
+      #copy,
+      #save {
+        padding: 12px clamp(18px, 4vw, 36px);
+      }
+      #copy {
+        background: #ffcd56;
+      }
+      #save {
+        background: #203c32;
+        color: white;
+      }
+      #status,
+      footer {
+        font-size: 14px;
+        color: #586055;
+        margin-top: 12px;
+      }
+      #status {
+        color: #275444;
+        font-weight: 600;
+      }
+      footer {
+        margin-top: 24px;
+        max-width: 66ch;
+      }
+    </style>
+  </body>
+</html>
